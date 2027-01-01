@@ -1,22 +1,31 @@
 package dev.taiphuong.motif.core.render.code.touching
 
 import dev.taiphuong.motif.core.render.code.BlockCode
+import dev.taiphuong.motif.core.render.code.heightWhenStretched
 import dev.taiphuong.motif.core.render.code.pickedModifier
 import dev.taiphuong.motif.core.render.code.smallerWhilePressedModifier
 import dev.taiphuong.motif.core.render.code.texts
 import dev.taiphuong.motif.domain.design.blocks.Block
+import dev.taiphuong.motif.domain.design.blocks.PlacedBlock
 
 internal fun choiceCode(block: Block, function: String): BlockCode =
     BlockCode("Choice(${block.texts()})", function, pickedModifier, smallerWhilePressedModifier)
 
-internal val joinedChoice = """
+internal fun joinedChoiceCode(placed: PlacedBlock): BlockCode = BlockCode(
+    "Choice(${placed.block.texts()}${placed.heightWhenStretched()})",
+    joinedChoice,
+    pickedModifier,
+    smallerWhilePressedModifier,
+)
+
+private val joinedChoice = """
 @Composable
-private fun Choice(vararg words: String) {
+private fun Choice(vararg words: String, height: Dp = 46.dp) {
     var pickedIndex by remember { mutableIntStateOf(0) }
     Row(
         Modifier
             .fillMaxWidth()
-            .height(46.dp)
+            .height(height)
             .selectableGroup()
             .background(FillColor, ChoiceCorners)
             .border(OutlineWidth, TextColor, ChoiceCorners)

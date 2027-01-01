@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.core.render.code.reading
 
 import dev.taiphuong.motif.core.render.code.BlockCode
+import dev.taiphuong.motif.core.render.code.heightWhenStretched
 import dev.taiphuong.motif.core.render.code.text
 import dev.taiphuong.motif.domain.design.blocks.CountLines
 import dev.taiphuong.motif.domain.design.blocks.PlacedBlock
@@ -17,13 +18,20 @@ internal fun twoSidesCode(placed: PlacedBlock, countNumberLines: CountLines, fun
         .minOf { bigValueSize(block.value(it), numberWidth, countNumberLines) }
         .coerceAtMost(LARGEST_NUMBER)
     val texts = (0..3).joinToString { block.text(it) }
-    return BlockCode("TwoSides($texts, size = ${size.roundToInt()}.sp)", functions)
+    return BlockCode("TwoSides($texts, size = ${size.roundToInt()}.sp${placed.heightWhenStretched()})", functions)
 }
 
 internal val sidesWithLine = """
 @Composable
-private fun TwoSides(firstName: String, first: String, secondName: String, second: String, size: TextUnit) {
-    Row(Modifier.height(90.dp)) {
+private fun TwoSides(
+    firstName: String,
+    first: String,
+    secondName: String,
+    second: String,
+    size: TextUnit,
+    height: Dp = 90.dp,
+) {
+    Row(Modifier.height(height)) {
         Side(firstName, first, size, Modifier.weight(1f))
         Box(Modifier.width(1.5.dp).fillMaxHeight().background(LineColor))
         Side(secondName, second, size, Modifier.weight(1f))
@@ -64,8 +72,15 @@ private fun Side(name: String, number: String, size: TextUnit, modifier: Modifie
 
 internal val filledSides = """
 @Composable
-private fun TwoSides(firstName: String, first: String, secondName: String, second: String, size: TextUnit) {
-    Row(Modifier.height(118.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+private fun TwoSides(
+    firstName: String,
+    first: String,
+    secondName: String,
+    second: String,
+    size: TextUnit,
+    height: Dp = 118.dp,
+) {
+    Row(Modifier.height(height), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Side(firstName, first, size, OnPrimary, Modifier.weight(1f).background(Primary, CardCorners))
         Side(secondName, second, size, OnAccent, Modifier.weight(1f).background(Accent, CardCorners))
     }

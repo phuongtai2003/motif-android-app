@@ -61,6 +61,9 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
         return rows.filter { it.feedId != null || it.seenAt != null }.sortedByDescending { it.id }.take(count)
     }
 
+    override suspend fun newestNotHidden(count: Int): List<DesignEntity> =
+        newestOfFeed(count = Int.MAX_VALUE).filter { it.hiddenAt == null }.take(count)
+
     override suspend fun emptyFeed() {
         checkWritable()
         write { rows -> rows.map { it.copy(feedId = null, position = null) } }

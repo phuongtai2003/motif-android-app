@@ -1,11 +1,14 @@
 package dev.taiphuong.motif.core.render.code.touching
 
 import dev.taiphuong.motif.core.render.code.BlockCode
+import dev.taiphuong.motif.core.render.code.heightWhenStretched
 import dev.taiphuong.motif.core.render.code.text
-import dev.taiphuong.motif.domain.design.blocks.Block
+import dev.taiphuong.motif.domain.design.blocks.PlacedBlock
 
-internal fun sliderCode(block: Block, function: String): BlockCode =
-    BlockCode("ValueSlider(${block.text(0)}, ${block.value(1)})", function)
+internal fun sliderCode(placed: PlacedBlock, function: String): BlockCode = BlockCode(
+    "ValueSlider(${placed.block.text(0)}, ${placed.block.value(1)}${placed.heightWhenStretched()})",
+    function,
+)
 
 internal val sliderWithThumb = slider(
     """
@@ -50,8 +53,8 @@ internal val sliderAsBlock = slider(
 
 private fun slider(track: String): String = $$"""
 @Composable
-private fun ValueSlider(name: String, percent: Int) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun ValueSlider(name: String, percent: Int, height: Dp = 56.dp) {
+    Column(Modifier.fillMaxWidth().height(height), verticalArrangement = Arrangement.SpaceBetween) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = name,

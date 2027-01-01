@@ -303,6 +303,21 @@ class RoomDesignRepositoryTest {
     }
 
     @Test
+    fun `the newest designs that are not hidden are those that Feed had without unreadable ones`() = runTest {
+        val seenRow = secondRow.copy(id = 5, feedId = null, position = null, seenAt = NOW)
+        val hiddenRow = row(id = 6, title = "Slow Harbor").copy(hiddenAt = NOW)
+        val neverInFeed = row(id = 7, title = "Saved copy").copy(feedId = null, position = null, bookmarkedAt = NOW)
+        val oldest = row(id = 1, title = "Oldest")
+        val designDao = FakeDesignDao(listOf(neverInFeed, hiddenRow, unreadableRow, seenRow, firstRow, oldest))
+        val repository = repositoryOf(designDao)
+
+        assertEquals(listOf("Lemon Press", "Tidal Glass"), repository.newestNotHidden(count = 3)?.map { it.title })
+
+        designDao.failsReads = true
+        assertNull(repository.newestNotHidden(count = 3))
+    }
+
+    @Test
     fun `a quick mix fails and writes nothing when the newest designs can't be read`() = runTest {
         designDao.failsReads = true
         val readTastes = ReadTastes(FakeTasteRepository(), FakeTasteSettingsRepository())

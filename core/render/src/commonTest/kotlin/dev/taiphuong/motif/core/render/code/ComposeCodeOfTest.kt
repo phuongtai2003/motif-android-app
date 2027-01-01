@@ -124,6 +124,18 @@ class ComposeCodeOfTest {
         assertFalse("verticalScroll" in code)
     }
 
+    @Test
+    fun `a gauge on the page and one on a panel do not share the name of a function`() {
+        val recipe = recipeOf(
+            lines = "ring: 20\ntitle: Soup\n> ring: 64",
+            BlockLook.RING_GAUGE,
+            palette = midnight.copy(surface = "#FFFFFF"),
+        )
+        val functions = Regex("""fun [\w.]+\(""").findAll(composeCodeOf(recipe).body).map { it.value }.toList()
+
+        assertEquals(functions.distinct(), functions)
+    }
+
     private fun codeOfEveryLook(): List<ComposeCode> =
         listOf(everyKind, everyKindWithNumbers, everyKindToTouch).flatMap { lines ->
             val kinds = checkNotNull(readBlocks(lines, ComponentType.SCREEN)).kinds

@@ -27,6 +27,8 @@ interface DesignRepository {
 
     suspend fun newestOfFeed(count: Int): List<Design>?
 
+    suspend fun newestNotHidden(count: Int): List<Design>?
+
     suspend fun addToFeed(recipes: List<Recipe>, source: DesignSource): FeedWriteResult
 
     suspend fun startFeedAgain(recipes: List<Recipe>): FeedWriteResult

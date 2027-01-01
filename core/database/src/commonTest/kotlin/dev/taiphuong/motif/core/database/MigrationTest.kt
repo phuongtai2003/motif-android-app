@@ -45,6 +45,13 @@ private val versionThreeRows = versionTwoRows + mapOf(
             ),
 )
 
+private val versionFourRows = versionThreeRows + mapOf(
+    "tag_weights" to listOf(
+        "'STYLE', 'minimal', 600, 1.5, 0.0",
+        "'TONE', 'warm', 610, -0.25, 1.0",
+    ),
+)
+
 private val tagWeightsWithAnswers = listOf(
     listOf("STYLE", "minimal", "600", "1.5", "0.0"),
     listOf("STYLE", "neon", null, "0.0", "0.5"),
@@ -81,6 +88,17 @@ class MigrationTest {
         assertOtherRowsStay(versionThreeSchema, versionThreeRows, newColumnsOfDesigns = emptyList())
 
         assertEquals(tagWeightsWithAnswers, rowsOf("tag_weights"))
+    }
+
+    @Test
+    fun `a file of version 4 keeps every row and gets an empty table for the guesses`() = runTest {
+        assertOtherRowsStay(versionFourSchema, versionFourRows, newColumnsOfDesigns = emptyList())
+
+        assertEquals(
+            listOf(listOf("STYLE", "minimal", "600", "1.5", "0.0"), listOf("TONE", "warm", "610", "-0.25", "1.0")),
+            rowsOf("tag_weights"),
+        )
+        assertEquals(emptyList(), rowsOf("guess_attempts"))
     }
 
     private suspend fun assertOtherRowsStay(

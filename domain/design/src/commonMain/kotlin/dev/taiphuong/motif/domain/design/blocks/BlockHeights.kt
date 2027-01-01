@@ -77,6 +77,10 @@ internal class BlockHeights(private val countLines: CountLines) {
         BlockKind.LOADER -> fixed(loaderHeight(block, look, width))
     }
 
+    fun roomInLowListRows(list: Block, look: BlockLook, width: Float): Int = list.lines
+        .filter { row -> row.first().isEmpty() }
+        .sumOf { row -> (pictureHeightInList(look) - listTextHeight(row, look, width)).coerceAtLeast(0) }
+
     private fun fixed(height: Int) = BlockHeight(height.toFloat())
 
     private fun headingHeight(block: Block, look: BlockLook, width: Float): Int =
@@ -144,6 +148,17 @@ internal class BlockHeights(private val countLines: CountLines) {
     }
 
     private fun listRowHeight(row: List<String>, look: BlockLook, width: Float): Int {
+        val padding = when (look) {
+            BlockLook.LIST_CARDS -> 24
+            BlockLook.LIST_LINES -> 20
+            else -> 0
+        }
+        return maxOf(pictureHeightInList(look), listTextHeight(row, look, width)) + padding
+    }
+
+    private fun pictureHeightInList(look: BlockLook): Int = if (look == BlockLook.LIST_STICKERS) 44 else 28
+
+    private fun listTextHeight(row: List<String>, look: BlockLook, width: Float): Int {
         val rowWidth = if (look == BlockLook.LIST_CARDS) width - 28 else width
         val pictureWidth = when {
             row.first().isEmpty() -> 0
@@ -157,12 +172,7 @@ internal class BlockHeights(private val countLines: CountLines) {
         val textHeight = textHeight(row[1], rowTitleStyle, textWidth, mostLines = 2) +
             textHeight(row.getOrElse(2) { "" }, smallStyle, textWidth, mostLines = 1)
         val valueHeight = textHeight(value, smallBoldStyle, valueWidth, mostLines = 2)
-        val padding = when (look) {
-            BlockLook.LIST_CARDS -> 24
-            BlockLook.LIST_LINES -> 20
-            else -> 0
-        }
-        return maxOf(if (look == BlockLook.LIST_STICKERS) 44 else 28, textHeight, valueHeight) + padding
+        return maxOf(textHeight, valueHeight)
     }
 
     private fun checklistHeight(block: Block, width: Float): BlockHeight {

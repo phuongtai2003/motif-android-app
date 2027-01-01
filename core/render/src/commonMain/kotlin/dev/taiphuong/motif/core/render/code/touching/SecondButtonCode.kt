@@ -1,13 +1,14 @@
 package dev.taiphuong.motif.core.render.code.touching
 
 import dev.taiphuong.motif.core.render.code.BlockCode
+import dev.taiphuong.motif.core.render.code.heightWhenStretched
 import dev.taiphuong.motif.core.render.code.pressableModifier
 import dev.taiphuong.motif.core.render.code.smallerWhilePressedModifier
 import dev.taiphuong.motif.core.render.code.text
-import dev.taiphuong.motif.domain.design.blocks.Block
+import dev.taiphuong.motif.domain.design.blocks.PlacedBlock
 
-internal fun secondButtonCode(block: Block, function: String): BlockCode = BlockCode(
-    "SecondButton(${block.text(0)}, onClick = {})",
+internal fun secondButtonCode(placed: PlacedBlock, function: String): BlockCode = BlockCode(
+    "SecondButton(${placed.block.text(0)}, onClick = {}${placed.heightWhenStretched()})",
     function,
     pressableModifier,
     smallerWhilePressedModifier,
@@ -15,11 +16,11 @@ internal fun secondButtonCode(block: Block, function: String): BlockCode = Block
 
 internal val softSecondButton = """
 @Composable
-private fun SecondButton(text: String, onClick: () -> Unit) {
+private fun SecondButton(text: String, onClick: () -> Unit, height: Dp = 48.dp) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .height(height)
             .pressable(onClick)
             .background(FillColor, ButtonCorners)
             .border(BorderWidth, TextColor, ButtonCorners)
@@ -41,11 +42,11 @@ private fun SecondButton(text: String, onClick: () -> Unit) {
 
 internal val underlinedSecondButton = """
 @Composable
-private fun SecondButton(text: String, onClick: () -> Unit) {
+private fun SecondButton(text: String, onClick: () -> Unit, height: Dp = 34.dp) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(34.dp)
+            .height(height)
             .pressable(onClick)
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,

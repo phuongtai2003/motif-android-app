@@ -1,29 +1,35 @@
 package dev.taiphuong.motif.core.render.code.touching
 
 import dev.taiphuong.motif.core.render.code.BlockCode
+import dev.taiphuong.motif.core.render.code.heightWhenStretched
 import dev.taiphuong.motif.core.render.code.kotlinText
 import dev.taiphuong.motif.core.render.code.pickedModifier
 import dev.taiphuong.motif.core.render.code.smallerWhilePressedModifier
-import dev.taiphuong.motif.domain.design.blocks.Block
+import dev.taiphuong.motif.domain.design.blocks.PlacedBlock
 
-internal fun navigationCode(block: Block, function: String): BlockCode {
-    val items = block.lines.first().joinToString { item ->
+internal fun navigationCode(placed: PlacedBlock, function: String): BlockCode {
+    val items = placed.block.lines.first().joinToString { item ->
         val startsWithLetter = item.first().isLetterOrDigit()
         val icon = if (startsWithLetter) item.take(1) else item.substringBefore(' ')
         val name = if (startsWithLetter) item else item.substringAfter(' ', "")
         "${kotlinText(icon)} to ${kotlinText(name)}"
     }
-    return BlockCode("NavigationRow($items)", function, pickedModifier, smallerWhilePressedModifier)
+    return BlockCode(
+        "NavigationRow($items${placed.heightWhenStretched()})",
+        function,
+        pickedModifier,
+        smallerWhilePressedModifier,
+    )
 }
 
 internal val navigationWithPill = """
 @Composable
-private fun NavigationRow(vararg items: Pair<String, String>) {
+private fun NavigationRow(vararg items: Pair<String, String>, height: Dp = 68.dp) {
     var pickedIndex by remember { mutableIntStateOf(0) }
     Row(
         Modifier
             .fillMaxWidth()
-            .height(68.dp)
+            .height(height)
             .selectableGroup()
             .background(FillColor, NavigationCorners)
             .border(BorderWidth, TextColor, NavigationCorners)
@@ -70,9 +76,9 @@ private fun NavigationRow(vararg items: Pair<String, String>) {
 
 internal val navigationWithLine = """
 @Composable
-private fun NavigationRow(vararg items: Pair<String, String>) {
+private fun NavigationRow(vararg items: Pair<String, String>, height: Dp = 68.dp) {
     var pickedIndex by remember { mutableIntStateOf(0) }
-    Row(Modifier.fillMaxWidth().height(68.dp).selectableGroup().padding(horizontal = 4.dp)) {
+    Row(Modifier.fillMaxWidth().height(height).selectableGroup().padding(horizontal = 4.dp)) {
         items.forEachIndexed { index, (icon, name) ->
             val isPicked = index == pickedIndex
             Column(
@@ -108,12 +114,12 @@ private fun NavigationRow(vararg items: Pair<String, String>) {
 
 internal val floatingNavigation = """
 @Composable
-private fun NavigationRow(vararg items: Pair<String, String>) {
+private fun NavigationRow(vararg items: Pair<String, String>, height: Dp = 68.dp) {
     var pickedIndex by remember { mutableIntStateOf(0) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(68.dp)
+            .height(height)
             .selectableGroup()
             .background(FillColor, CircleShape)
             .border(BorderWidth, TextColor, CircleShape)

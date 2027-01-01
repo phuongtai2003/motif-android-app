@@ -103,6 +103,12 @@ internal class RoomDesignRepository(
         null
     }
 
+    override suspend fun newestNotHidden(count: Int): List<Design>? = try {
+        designDao.newestNotHidden(count).mapNotNull { it.toDesign() }
+    } catch (_: SQLiteException) {
+        null
+    }
+
     override suspend fun addToFeed(recipes: List<Recipe>, source: DesignSource): FeedWriteResult =
         writeOr(FeedWriteResult.Failed) {
             designDao.insertAtEndOfFeed(newRows(recipes, source))

@@ -382,8 +382,15 @@ private fun Paragraph(text: String) {
 }
 
 @Composable
-private fun TwoSides(firstName: String, first: String, secondName: String, second: String, size: TextUnit) {
-    Row(Modifier.height(118.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+private fun TwoSides(
+    firstName: String,
+    first: String,
+    secondName: String,
+    second: String,
+    size: TextUnit,
+    height: Dp = 118.dp,
+) {
+    Row(Modifier.height(height), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Side(firstName, first, size, OnPrimary, Modifier.weight(1f).background(Primary, CardCorners))
         Side(secondName, second, size, OnAccent, Modifier.weight(1f).background(Accent, CardCorners))
     }
@@ -870,8 +877,8 @@ private fun SwitchTrack(isOn: Boolean) {
 }
 
 @Composable
-private fun ValueSlider(name: String, percent: Int) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun ValueSlider(name: String, percent: Int, height: Dp = 56.dp) {
+    Column(Modifier.fillMaxWidth().height(height), verticalArrangement = Arrangement.SpaceBetween) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = name,
@@ -1051,11 +1058,11 @@ private fun Loader(text: String) {
 }
 
 @Composable
-private fun MainButton(text: String, onClick: () -> Unit) {
+private fun MainButton(text: String, onClick: () -> Unit, height: Dp = 52.dp) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(height)
             .pressable(onClick)
             .background(Primary, ButtonCorners)
             .padding(horizontal = 14.dp),
@@ -1074,12 +1081,12 @@ private fun MainButton(text: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun NavigationRow(vararg items: Pair<String, String>) {
+private fun NavigationRow(vararg items: Pair<String, String>, height: Dp = 68.dp) {
     var pickedIndex by remember { mutableIntStateOf(0) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(68.dp)
+            .height(height)
             .selectableGroup()
             .background(FillColor, CircleShape)
             .padding(horizontal = 8.dp),

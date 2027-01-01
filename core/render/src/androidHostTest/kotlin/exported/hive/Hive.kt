@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -68,12 +69,12 @@ fun HiveBar(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun NavigationRow(vararg items: Pair<String, String>) {
+private fun NavigationRow(vararg items: Pair<String, String>, height: Dp = 68.dp) {
     var pickedIndex by remember { mutableIntStateOf(0) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(68.dp)
+            .height(height)
             .selectableGroup()
             .background(FillColor, CircleShape)
             .padding(horizontal = 8.dp),

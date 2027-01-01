@@ -57,7 +57,7 @@ Practice:
 - **AC-16** With a Gemma model, 80% of the details in 20 new guesses are found, and at most 5 are wrong. Without a model, 65%.
 - **AC-17** A design that was guessed comes back only when no other is left.
 - **AC-18** The result shows the average of the last 10 guesses and the details that are left out most often.
-- **AC-19** The typed text survives rotation and an app kill. Motif doesn't store it after "Check".
+- **AC-19** The typed text survives rotation, and on Android an app kill. Motif doesn't store it after "Check".
 
 App icon:
 

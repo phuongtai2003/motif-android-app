@@ -34,9 +34,11 @@ import dev.taiphuong.motif.core.render.code.reading.checklistCode
 import dev.taiphuong.motif.core.render.code.reading.coloredBigValue
 import dev.taiphuong.motif.core.render.code.reading.coloredTitle
 import dev.taiphuong.motif.core.render.code.reading.filledBigValue
+import dev.taiphuong.motif.core.render.code.reading.filledHeader
 import dev.taiphuong.motif.core.render.code.reading.filledSides
 import dev.taiphuong.motif.core.render.code.reading.filledTags
 import dev.taiphuong.motif.core.render.code.reading.flowerShape
+import dev.taiphuong.motif.core.render.code.reading.headerWithLine
 import dev.taiphuong.motif.core.render.code.reading.itemOnCard
 import dev.taiphuong.motif.core.render.code.reading.itemWithBox
 import dev.taiphuong.motif.core.render.code.reading.itemWithCircle
@@ -61,8 +63,8 @@ import dev.taiphuong.motif.core.render.code.reading.quote
 import dev.taiphuong.motif.core.render.code.reading.sceneCode
 import dev.taiphuong.motif.core.render.code.reading.sidesWithLine
 import dev.taiphuong.motif.core.render.code.reading.tableCode
-import dev.taiphuong.motif.core.render.code.reading.tableWithHeader
-import dev.taiphuong.motif.core.render.code.reading.tableWithLines
+import dev.taiphuong.motif.core.render.code.reading.tableRow
+import dev.taiphuong.motif.core.render.code.reading.tableRowWithPadding
 import dev.taiphuong.motif.core.render.code.reading.twoSidesCode
 import dev.taiphuong.motif.core.render.code.touching.buttonCode
 import dev.taiphuong.motif.core.render.code.touching.buttonWithShadow
@@ -72,11 +74,12 @@ import dev.taiphuong.motif.core.render.code.touching.calendarWithTiles
 import dev.taiphuong.motif.core.render.code.touching.choiceCode
 import dev.taiphuong.motif.core.render.code.touching.choiceInRows
 import dev.taiphuong.motif.core.render.code.touching.choiceOfChips
+import dev.taiphuong.motif.core.render.code.touching.fieldCode
 import dev.taiphuong.motif.core.render.code.touching.fieldWithLine
 import dev.taiphuong.motif.core.render.code.touching.filledButton
 import dev.taiphuong.motif.core.render.code.touching.filledField
 import dev.taiphuong.motif.core.render.code.touching.floatingNavigation
-import dev.taiphuong.motif.core.render.code.touching.joinedChoice
+import dev.taiphuong.motif.core.render.code.touching.joinedChoiceCode
 import dev.taiphuong.motif.core.render.code.touching.joinedStepper
 import dev.taiphuong.motif.core.render.code.touching.keysAsTiles
 import dev.taiphuong.motif.core.render.code.touching.keysCode
@@ -106,6 +109,9 @@ import dev.taiphuong.motif.domain.design.blocks.Block
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.blocks.CountLines
 import dev.taiphuong.motif.domain.design.blocks.PlacedBlock
+import dev.taiphuong.motif.domain.design.blocks.extraHeight
+import dev.taiphuong.motif.domain.design.blocks.guessLinesInWidestFont
+import kotlin.math.roundToInt
 
 private const val NARROWEST_SCENE = 200f
 
@@ -166,9 +172,9 @@ internal fun codeOf(placed: PlacedBlock, isAloneInRow: Boolean, countNumberLines
 
         BlockLook.CHECKLIST_CIRCLES -> checklistCode(placed, itemWithCircle)
 
-        BlockLook.TABLE_LINES -> tableCode(block, tableWithLines)
+        BlockLook.TABLE_LINES -> tableCode(block, headerWithLine, tableRow)
 
-        BlockLook.TABLE_HEADER -> tableCode(block, tableWithHeader)
+        BlockLook.TABLE_HEADER -> tableCode(block, filledHeader, tableRowWithPadding)
 
         BlockLook.TAGS_OUTLINED -> BlockCode("Tags(${block.texts()})", outlinedTags)
 
@@ -210,29 +216,29 @@ internal fun codeOf(placed: PlacedBlock, isAloneInRow: Boolean, countNumberLines
 
         BlockLook.STARS_NUMBER -> starsCode(block, starsWithNumber)
 
-        BlockLook.BUTTON_FILLED -> buttonCode(block, filledButton)
+        BlockLook.BUTTON_FILLED -> buttonCode(placed, filledButton)
 
-        BlockLook.BUTTON_OUTLINED -> buttonCode(block, outlinedButton)
+        BlockLook.BUTTON_OUTLINED -> buttonCode(placed, outlinedButton)
 
-        BlockLook.BUTTON_SHADOW -> buttonCode(block, buttonWithShadow)
+        BlockLook.BUTTON_SHADOW -> buttonCode(placed, buttonWithShadow)
 
-        BlockLook.SECOND_BUTTON_UNDERLINED -> secondButtonCode(block, underlinedSecondButton)
+        BlockLook.SECOND_BUTTON_UNDERLINED -> secondButtonCode(placed, underlinedSecondButton)
 
-        BlockLook.SECOND_BUTTON_SOFT -> secondButtonCode(block, softSecondButton)
+        BlockLook.SECOND_BUTTON_SOFT -> secondButtonCode(placed, softSecondButton)
 
-        BlockLook.FIELD_OUTLINED -> BlockCode("Field(${block.text(0)})", outlinedField)
+        BlockLook.FIELD_OUTLINED -> fieldCode(placed, outlinedField)
 
-        BlockLook.FIELD_FILLED -> BlockCode("Field(${block.text(0)})", filledField)
+        BlockLook.FIELD_FILLED -> fieldCode(placed, filledField)
 
-        BlockLook.FIELD_LINE -> BlockCode("Field(${block.text(0)})", fieldWithLine)
+        BlockLook.FIELD_LINE -> fieldCode(placed, fieldWithLine)
 
         BlockLook.SWITCH_ROUND -> switchCode(block, roundSwitch)
 
         BlockLook.SWITCH_SQUARE -> switchCode(block, squareSwitch)
 
-        BlockLook.SLIDER_THUMB -> sliderCode(block, sliderWithThumb)
+        BlockLook.SLIDER_THUMB -> sliderCode(placed, sliderWithThumb)
 
-        BlockLook.SLIDER_BLOCK -> sliderCode(block, sliderAsBlock)
+        BlockLook.SLIDER_BLOCK -> sliderCode(placed, sliderAsBlock)
 
         BlockLook.STEPPER_ROUND -> stepperCode(block, stepperWithRoundButtons)
 
@@ -244,7 +250,7 @@ internal fun codeOf(placed: PlacedBlock, isAloneInRow: Boolean, countNumberLines
 
         BlockLook.KEYS_ROUND -> keysCode(placed, roundKeys)
 
-        BlockLook.CHOICE_JOINED -> choiceCode(block, joinedChoice)
+        BlockLook.CHOICE_JOINED -> joinedChoiceCode(placed)
 
         BlockLook.CHOICE_CHIPS -> choiceCode(block, choiceOfChips)
 
@@ -254,11 +260,11 @@ internal fun codeOf(placed: PlacedBlock, isAloneInRow: Boolean, countNumberLines
 
         BlockLook.CALENDAR_TILES -> calendarCode(placed, calendarWithTiles)
 
-        BlockLook.NAVIGATION_PILL -> navigationCode(block, navigationWithPill)
+        BlockLook.NAVIGATION_PILL -> navigationCode(placed, navigationWithPill)
 
-        BlockLook.NAVIGATION_FLOATING -> navigationCode(block, floatingNavigation)
+        BlockLook.NAVIGATION_FLOATING -> navigationCode(placed, floatingNavigation)
 
-        BlockLook.NAVIGATION_LINE -> navigationCode(block, navigationWithLine)
+        BlockLook.NAVIGATION_LINE -> navigationCode(placed, navigationWithLine)
 
         BlockLook.LOADER_RING -> loaderCode(block, loaderRing)
 
@@ -269,6 +275,9 @@ internal fun codeOf(placed: PlacedBlock, isAloneInRow: Boolean, countNumberLines
 }
 
 internal fun Block.text(index: Int): String = kotlinText(value(index))
+
+internal fun PlacedBlock.heightWhenStretched(): String =
+    if (extraHeight(guessLinesInWidestFont).roundToInt() > 0) ", height = ${frame.height.roundToInt()}.dp" else ""
 
 internal fun Block.texts(): String = lines.first().joinToString { kotlinText(it) }
 

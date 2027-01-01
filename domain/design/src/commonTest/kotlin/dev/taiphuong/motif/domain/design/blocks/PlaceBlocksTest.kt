@@ -102,6 +102,17 @@ class PlaceBlocksTest {
         assertEquals(24f, short.extraHeight(guessLinesInWidestFont), ROUNDING)
     }
 
+    @Test
+    fun `a list without pictures also spreads the room of its low rows`() {
+        val extraHeights = listOf(BlockLook.LIST_STICKERS, BlockLook.LIST_LINES, BlockLook.LIST_CARDS).map { look ->
+            val list = screenOf("item: Eggs\nitem: Milk\nitem: Bread").copy(looks = mapOf(BlockKind.LIST to look))
+            val page = placeBlocks(list, 20, 360f, 740f, guessLinesInWidestFont)
+            page.blocks.single().extraHeight(guessLinesInWidestFont)
+        }
+
+        assertEquals(listOf(96f, 48f, 48f), extraHeights)
+    }
+
     private fun screenOf(lines: String): BlockArrangement = checkNotNull(readBlocks(lines, ComponentType.SCREEN))
 
     private fun List<List<BlockRow>>.kinds(): List<List<BlockKind>> =

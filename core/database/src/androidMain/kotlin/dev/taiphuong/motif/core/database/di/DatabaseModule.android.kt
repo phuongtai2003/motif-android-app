@@ -40,6 +40,7 @@ actual val databaseModule: Module = module {
     factory { get<MotifDatabase>().designDao() }
     factory { get<MotifDatabase>().collectionDao() }
     factory { get<MotifDatabase>().tasteDao() }
+    factory { get<MotifDatabase>().guessDao() }
     factoryOf(::KeystorePassphraseCipher) bind PassphraseCipher::class
     factory { WholeFileCheck { newDatabase() } } bind DatabaseFileCheck::class
 }

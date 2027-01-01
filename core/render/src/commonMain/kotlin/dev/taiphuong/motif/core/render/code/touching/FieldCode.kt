@@ -1,12 +1,20 @@
 package dev.taiphuong.motif.core.render.code.touching
 
+import dev.taiphuong.motif.core.render.code.BlockCode
+import dev.taiphuong.motif.core.render.code.heightWhenStretched
+import dev.taiphuong.motif.core.render.code.text
+import dev.taiphuong.motif.domain.design.blocks.PlacedBlock
+
+internal fun fieldCode(placed: PlacedBlock, function: String): BlockCode =
+    BlockCode("Field(${placed.block.text(0)}${placed.heightWhenStretched()})", function)
+
 internal val outlinedField = """
 @Composable
-private fun Field(hint: String) {
+private fun Field(hint: String, height: Dp = 52.dp) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(height)
             .border(OutlineWidth, TextColor, FieldCorners)
             .padding(horizontal = 18.dp),
         contentAlignment = Alignment.CenterStart,
@@ -25,11 +33,11 @@ private fun Field(hint: String) {
 
 internal val filledField = """
 @Composable
-private fun Field(hint: String) {
+private fun Field(hint: String, height: Dp = 52.dp) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(height)
             .background(FillColor, FieldCorners)
             .border(BorderWidth, TextColor, FieldCorners)
             .padding(horizontal = 18.dp),
@@ -49,8 +57,8 @@ private fun Field(hint: String) {
 
 internal val fieldWithLine = """
 @Composable
-private fun Field(hint: String) {
-    Box(Modifier.fillMaxWidth().height(52.dp), contentAlignment = Alignment.CenterStart) {
+private fun Field(hint: String, height: Dp = 52.dp) {
+    Box(Modifier.fillMaxWidth().height(height), contentAlignment = Alignment.CenterStart) {
         Text(
             text = hint,
             modifier = Modifier.padding(horizontal = 2.dp),

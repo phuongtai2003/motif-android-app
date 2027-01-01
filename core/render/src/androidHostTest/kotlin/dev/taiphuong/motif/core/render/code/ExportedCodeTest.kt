@@ -16,7 +16,7 @@ class ExportedCodeTest {
         val changed = exportedDesigns.filter { it.codeInPackage() != it.fileIn(EXPORTED_FOLDER).textOrNull() }
         changed.forEach { design ->
             val newFile = design.fileIn(NEW_FOLDER)
-            newFile.parentFile.mkdirs()
+            newFile.parentFile?.mkdirs()
             newFile.writeText(design.codeInPackage())
         }
         val names = changed.joinToString(" ") { "$NEW_FOLDER/${it.name}" }

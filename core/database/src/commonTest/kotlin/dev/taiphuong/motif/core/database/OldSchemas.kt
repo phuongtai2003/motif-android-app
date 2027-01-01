@@ -34,8 +34,14 @@ private val tablesOfVersionTwo = tablesOfVersionOne + listOf(
 internal val versionTwoSchema = tablesOfVersionTwo +
     versionSchema(version = 2, identityHash = "ccadea2d527a6d7ad23b5cfdd600b8ce")
 
-internal val versionThreeSchema = tablesOfVersionTwo + "ALTER TABLE `designs` ADD COLUMN `blocksJson` TEXT" +
+private val tablesOfVersionThree = tablesOfVersionTwo + "ALTER TABLE `designs` ADD COLUMN `blocksJson` TEXT"
+
+internal val versionThreeSchema = tablesOfVersionThree +
     versionSchema(version = 3, identityHash = "2667abd1156c2b12331ef78708fd7094")
+
+internal val versionFourSchema = tablesOfVersionThree +
+    "ALTER TABLE `tag_weights` ADD COLUMN `answered` REAL NOT NULL DEFAULT 0" +
+    versionSchema(version = 4, identityHash = "02c38ee151922f64d6cf75892499b67a")
 
 private fun versionSchema(version: Int, identityHash: String) = listOf(
     "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",

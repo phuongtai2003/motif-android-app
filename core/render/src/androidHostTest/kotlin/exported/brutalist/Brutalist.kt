@@ -591,8 +591,15 @@ private fun ParagraphOnPanel(text: String) {
 }
 
 @Composable
-private fun TwoSides(firstName: String, first: String, secondName: String, second: String, size: TextUnit) {
-    Row(Modifier.height(118.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+private fun TwoSides(
+    firstName: String,
+    first: String,
+    secondName: String,
+    second: String,
+    size: TextUnit,
+    height: Dp = 118.dp,
+) {
+    Row(Modifier.height(height), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Side(firstName, first, size, OnPrimary, Modifier.weight(1f).background(Primary, Corners))
         Side(secondName, second, size, OnAccent, Modifier.weight(1f).background(Accent, Corners))
     }
@@ -701,28 +708,6 @@ private fun TableRow(vararg cells: String) {
                 color = TextColor,
                 fontSize = 14.sp,
                 fontWeight = if (column == 0) FontWeight.Bold else FontWeight.Normal,
-                textAlign = if (column > 0 && column == cells.lastIndex) TextAlign.End else TextAlign.Start,
-                lineHeight = 20.sp,
-                overflow = TextOverflow.Ellipsis,
-                maxLines = 2,
-            )
-        }
-    }
-}
-
-@Composable
-private fun HeaderRowOnPanel(vararg cells: String) {
-    Row(
-        modifier = Modifier.background(Primary, HeaderCorners).padding(vertical = 9.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        cells.forEachIndexed { column, cell ->
-            Text(
-                text = cell,
-                modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                color = TextColorOnPanel,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
                 textAlign = if (column > 0 && column == cells.lastIndex) TextAlign.End else TextAlign.Start,
                 lineHeight = 20.sp,
                 overflow = TextOverflow.Ellipsis,
@@ -1185,8 +1170,8 @@ private fun SwitchTrackOnPanel(isOn: Boolean) {
 }
 
 @Composable
-private fun ValueSlider(name: String, percent: Int) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun ValueSlider(name: String, percent: Int, height: Dp = 56.dp) {
+    Column(Modifier.fillMaxWidth().height(height), verticalArrangement = Arrangement.SpaceBetween) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = name,
@@ -1353,8 +1338,8 @@ private fun KeyOnPanel(text: String, modifier: Modifier) {
 }
 
 @Composable
-private fun Field(hint: String) {
-    Box(Modifier.fillMaxWidth().height(52.dp), contentAlignment = Alignment.CenterStart) {
+private fun Field(hint: String, height: Dp = 52.dp) {
+    Box(Modifier.fillMaxWidth().height(height), contentAlignment = Alignment.CenterStart) {
         Text(
             text = hint,
             modifier = Modifier.padding(horizontal = 2.dp),
@@ -1401,8 +1386,8 @@ private fun Choice(vararg words: String) {
 }
 
 @Composable
-private fun MainButton(text: String, onClick: () -> Unit) {
-    Box(Modifier.fillMaxWidth().height(58.dp).pressable(onClick)) {
+private fun MainButton(text: String, onClick: () -> Unit, height: Dp = 58.dp) {
+    Box(Modifier.fillMaxWidth().height(height).pressable(onClick)) {
         Box(Modifier.fillMaxSize().padding(start = 6.dp, top = 6.dp).background(TextColorOnPanel, Corners))
         Box(
             modifier = Modifier
