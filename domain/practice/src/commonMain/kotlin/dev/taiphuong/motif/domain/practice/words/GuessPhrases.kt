@@ -19,7 +19,7 @@ private const val LINES = "border, outline, line, frame"
 private val phrasesOfTypes = mapOf(
     ComponentType.SCREEN to "screen, page, app",
     ComponentType.CARD to "card, widget, tile",
-    ComponentType.BUTTON to "button, cta",
+    ComponentType.BUTTON to "button, pill button, cta",
     ComponentType.INPUT to
         "input, input field, text field, text box, field, search, search bar, search field, search box",
     ComponentType.TOGGLE to "toggle, switch, toggle switch",
@@ -52,7 +52,7 @@ private val phrasesOfBlocks = mapOf(
     BlockKind.PROGRESS to "progress, progress bar, progress line, loading bar",
     BlockKind.PLAYER to "player, play, playback, audio, sound wave, waveform, music player, play button",
     BlockKind.STARS to "star, rating, star rating",
-    BlockKind.BUTTON to "button, cta",
+    BlockKind.BUTTON to "button, pill button, cta",
     BlockKind.SECOND_BUTTON to "link, second button, secondary button, text button, outline button, outlined button, " +
         "underlined, underlined text, underlined link",
     BlockKind.FIELD to "field, input, input field, text field, text box, textbox, search, search bar, search field, " +
@@ -76,7 +76,7 @@ private val phrasesOfLook = mapOf(
     Meaning.Font("mono") to
         "mono, mono font, monospace, monospaced, monospace font, typewriter, terminal, code font, " +
         "coding font",
-    Meaning.Corners.ROUND to "rounded, rounder, soft corner, pill shape, pill shaped",
+    Meaning.Corners.ROUND to "rounded, rounder, soft corner, pill shape, pill shaped, pill button",
     Meaning.Corners.SHARP to "sharp, angular, no rounding, not rounded, no rounded corner, no round corner, " +
         "without rounded corner, without round corner",
     Meaning.Space.TIGHT to "tight, compact, dense, little space, narrow spacing",

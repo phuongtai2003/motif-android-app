@@ -2,6 +2,7 @@ package dev.taiphuong.motif.domain.practice.words
 
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
+import dev.taiphuong.motif.domain.design.prompt.DetailKind
 import dev.taiphuong.motif.domain.practice.model.Meaning
 import dev.taiphuong.motif.domain.practice.model.Meaning.Block
 import dev.taiphuong.motif.domain.practice.model.Meaning.Type
@@ -102,6 +103,24 @@ class GuessReaderTest {
             assertMeanings(it, Meaning.Corners.SHARP)
         }
         assertMeanings("almost solid", Meaning.SeeThrough)
+    }
+
+    @Test
+    fun `text right after a color is the color of the letters and not a block`() {
+        assertMeanings("cream text")
+        assertEquals(listOf(setOf(DetailKind.TEXT_COLOR)), readPhrases("cream text").colors.map { it.allowedKinds })
+        assertMeanings("cream, text", Block(BlockKind.TEXT))
+    }
+
+    @Test
+    fun `a pill button is a round button and no caption`() {
+        assertMeanings(
+            "white pill button",
+            Type(ComponentType.BUTTON),
+            Block(BlockKind.BUTTON),
+            Meaning.Corners.ROUND,
+        )
+        assertEquals(listOf("white"), colorsOf("white pill button"))
     }
 
     private fun partsAndType(): Array<Meaning> = arrayOf(

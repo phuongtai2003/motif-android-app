@@ -87,14 +87,21 @@ private val tonesByWord =
 
 private val toneWords = tonesByWord.keys + setOf("bright", "muted")
 
-internal fun colorsIn(words: List<String?>): List<NamedColor> = words.mapIndexedNotNull { place, word ->
-    colorNamed(word)?.let { name ->
-        val wordsBefore = words.take(place).takeLastWhile(::isToneOrColor)
-        val tone = wordsBefore.mapNotNull { tonesByWord[it] }.lastOrNull()
-        val namesBefore = wordsBefore.map { colorNamed(it) ?: it }
-        NamedColor(hexOf(name, tone), name, tone, words = (namesBefore + name).joinToString(" "))
+internal fun colorsIn(words: List<String>, freeWords: List<String?>): List<NamedColor> =
+    freeWords.mapIndexedNotNull { place, word ->
+        colorNamed(word)?.let { name ->
+            val wordsBefore = freeWords.take(place).takeLastWhile(::isToneOrColor)
+            val tone = wordsBefore.mapNotNull { tonesByWord[it] }.lastOrNull()
+            val namesBefore = wordsBefore.map { colorNamed(it) ?: it }
+            NamedColor(
+                hex = hexOf(name, tone),
+                name = name,
+                tone = tone,
+                words = (namesBefore + name).joinToString(" "),
+                allowedKinds = kindsAllowedBy(listOf(words.getOrNull(place + 1))),
+            )
+        }
     }
-}
 
 internal fun saysDarkWithoutColor(words: List<String?>): Boolean = words.indices.any { place ->
     words[place] == "dark" && words.drop(place + 1).takeWhile(::isToneOrColor).none { colorNamed(it) != null }
@@ -102,11 +109,15 @@ internal fun saysDarkWithoutColor(words: List<String?>): Boolean = words.indices
 
 internal fun colorsNamedBy(colors: List<NamedColor>, hexByKind: Map<DetailKind, String>): Set<DetailKind> =
     colors.flatMap { color ->
-        val nearest = hexByKind.values.filter { colorName(it) == color.words }
-            .ifEmpty { hexByKind.values.filter { colorDistance(color.hex, it) < NEAR_BELOW || color.hasNameOf(it) } }
+        val allowed = hexByKind.filterKeys { it in color.allowedKinds }
+        val nearest = allowed.values.filter { colorName(it) == color.words }
+            .ifEmpty { allowed.values.filter { colorDistance(color.hex, it) < NEAR_BELOW || color.hasNameOf(it) } }
             .minByOrNull { colorDistance(color.hex, it) }
-        if (nearest == null) emptySet() else hexByKind.filterValues { looksTheSame(it, nearest) }.keys
+        if (nearest == null) emptySet() else allowed.filterValues { looksTheSame(it, nearest) }.keys
     }.toSet()
+
+internal fun isTextAfterColor(words: List<String>, place: Int): Boolean =
+    words[place].isFormOf("text") && colorNamed(words.getOrNull(place - 1)) != null
 
 private fun isToneOrColor(word: String?): Boolean = word in toneWords || colorNamed(word) != null
 

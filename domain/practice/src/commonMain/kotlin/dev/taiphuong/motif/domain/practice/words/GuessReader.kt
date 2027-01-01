@@ -8,12 +8,14 @@ private const val MOST_WORDS_BETWEEN = 2
 private val endsOfStretches = charArrayOf(',', '.', ';', ':', '?', '!', '(', ')', '[', ']', '{', '}', '\n', '\r')
 
 internal fun readPhrases(guess: String): ReadGuess {
-    val stretches = guess.withOffWhiteAsOneWord().split(*endsOfStretches).map { readStretch(wordsIn(it)) }
+    val stretches = stretchesIn(guess.withOffWhiteAsOneWord()).map(::readStretch)
     return ReadGuess(stretches.flatMap { it.meanings }.toSet(), stretches.flatMap { it.colors })
 }
 
 private fun readStretch(words: List<String>): ReadGuess {
-    val freeWords: MutableList<String?> = words.toMutableList()
+    val freeWords = words.mapIndexed { place, word ->
+        word.takeUnless { isTextAfterColor(words, place) }
+    }.toMutableList()
     val meanings = mutableSetOf<Meaning>()
     guessPhrases.forEach { phrase ->
         freeWords.indices.forEach { start ->
@@ -25,11 +27,13 @@ private fun readStretch(words: List<String>): ReadGuess {
         }
     }
     if (saysDarkWithoutColor(freeWords)) meanings += Meaning.Dark
-    return ReadGuess(meanings, colorsIn(freeWords))
+    return ReadGuess(meanings, colorsIn(words, freeWords))
 }
 
 private fun String.withOffWhiteAsOneWord(): String =
     listOf("off-white", "off white").fold(lowercase()) { text, color -> text.replace(color, "offwhite") }
+
+internal fun stretchesIn(text: String): List<List<String>> = text.split(*endsOfStretches).map(::wordsIn)
 
 internal fun wordsIn(text: String): List<String> = text.lowercase()
     .map { if (it.isLetterOrDigit()) it else ' ' }

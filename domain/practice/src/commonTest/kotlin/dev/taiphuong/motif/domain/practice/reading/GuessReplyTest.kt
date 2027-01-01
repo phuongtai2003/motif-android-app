@@ -2,11 +2,13 @@ package dev.taiphuong.motif.domain.practice.reading
 
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
+import dev.taiphuong.motif.domain.design.prompt.DetailKind
 import dev.taiphuong.motif.domain.practice.model.Meaning
 import dev.taiphuong.motif.domain.practice.model.Meaning.Block
 import dev.taiphuong.motif.domain.practice.model.Meaning.Type
 import dev.taiphuong.motif.domain.practice.model.NamedColor
 import dev.taiphuong.motif.domain.practice.model.ReadGuess
+import dev.taiphuong.motif.domain.practice.model.colorKinds
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -64,8 +66,8 @@ class GuessReplyTest {
             "shape: sharp corners\nparts: button, list, menu = menu bar"
 
         assertEquals(
-            ReadGuess(setOf(Type(ComponentType.BUTTON)), listOf(NamedColor("#00ff00"))),
-            readGuessReply(reply, guess),
+            setOf(Type(ComponentType.BUTTON)) to listOf("#00ff00"),
+            readGuessReply(reply, guess).let { read -> read.meanings to read.colors.map { it.hex } },
         )
         assertEquals(setOf(Block(BlockKind.BUTTON)), readGuessReply("parts: button, list", guess).meanings)
     }
@@ -75,6 +77,21 @@ class GuessReplyTest {
         val guess = "a bordered card that feels like spring"
 
         assertEquals(ReadGuess(), readGuessReply("colors: red = #DC2626\nparts: ring = ring", guess))
+    }
+
+    @Test
+    fun `a color of a reply goes to the part that stands in its quote or right after it in the guess`() {
+        val guess = "light blue button, white text on black, button"
+        val reply = "colors: light blue = #ADD8E6; white text = #FFFFFF; black = #000000"
+
+        assertEquals(
+            listOf(
+                setOf(DetailKind.MAIN_COLOR, DetailKind.SECOND_COLOR),
+                setOf(DetailKind.TEXT_COLOR),
+                colorKinds,
+            ),
+            readGuessReply(reply, guess).colors.map { it.allowedKinds },
+        )
     }
 
     @Test

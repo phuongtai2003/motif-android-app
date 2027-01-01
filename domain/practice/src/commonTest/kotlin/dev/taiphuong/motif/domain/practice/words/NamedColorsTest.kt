@@ -49,7 +49,7 @@ class NamedColorsTest {
     @Test
     fun `a near color counts for its part and a far one for none`() {
         assertEquals(setOf(MAIN_COLOR), named("salmon"))
-        assertEquals(setOf(MAIN_COLOR), named("salmon background"))
+        assertEquals(setOf(MAIN_COLOR), named("salmon title"))
         assertEquals(emptySet(), named("blue"))
         assertEquals(setOf(MAIN_COLOR), colorsNamedBy(listOf(NamedColor(SALMON)), colors))
     }
@@ -101,6 +101,34 @@ class NamedColorsTest {
 
         assertEquals(setOf(MAIN_COLOR), named("deep red", colors))
         assertEquals(setOf(SECOND_COLOR), named("dark red", colors))
+    }
+
+    @Test
+    fun `a color goes only to the parts that the word right after it names`() {
+        val colors = mapOf(
+            BACKGROUND to "#FFFFFF",
+            PANELS to "#FDFDFD",
+            MAIN_COLOR to "#8FB8F5",
+            SECOND_COLOR to "#C4B5FD",
+            TEXT_COLOR to "#BBD4FC",
+        )
+
+        assertEquals(setOf(MAIN_COLOR), named("light blue button", colors))
+        assertEquals(setOf(TEXT_COLOR), named("light blue title", colors))
+        val whiteText = colors + (TEXT_COLOR to "#FFFFFF")
+        assertEquals(setOf(MAIN_COLOR, TEXT_COLOR), named("light blue button, white text", whiteText))
+        assertEquals(setOf(SECOND_COLOR), named("lavender accents", colors))
+        assertEquals(setOf(BACKGROUND, PANELS), named("white cards", colors))
+        assertEquals(setOf(TEXT_COLOR), named("light blue letters", colors))
+        assertEquals(setOf(BACKGROUND, PANELS), named("white, text", colors))
+    }
+
+    @Test
+    fun `a color that looks the same does not count for a part that is not allowed`() {
+        val whites = mapOf(BACKGROUND to "#FFFFFF", TEXT_COLOR to "#FFFFFF")
+
+        assertEquals(setOf(TEXT_COLOR), named("white text", whites))
+        assertEquals(setOf(BACKGROUND, TEXT_COLOR), named("white title", whites))
     }
 
     private fun named(guess: String, hexByKind: Map<DetailKind, String> = colors): Set<DetailKind> =

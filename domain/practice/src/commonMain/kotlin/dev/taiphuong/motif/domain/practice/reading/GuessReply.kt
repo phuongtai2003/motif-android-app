@@ -5,6 +5,8 @@ import dev.taiphuong.motif.domain.design.model.isHexColor
 import dev.taiphuong.motif.domain.practice.model.Meaning
 import dev.taiphuong.motif.domain.practice.model.NamedColor
 import dev.taiphuong.motif.domain.practice.model.ReadGuess
+import dev.taiphuong.motif.domain.practice.words.kindsAllowedBy
+import dev.taiphuong.motif.domain.practice.words.stretchesIn
 import dev.taiphuong.motif.domain.practice.words.wordsIn
 
 private const val DIGITS_OF_A_COLOR = 6
@@ -29,7 +31,7 @@ internal fun readGuessReply(reply: String, guess: String): ReadGuess {
         }
     return ReadGuess(
         meanings = answers.mapNotNull(::meaningOf).toSet(),
-        colors = answers.filter { it.key == "colors" }.mapNotNull { colorIn(it.value) },
+        colors = answers.filter { it.key == "colors" }.mapNotNull { colorIn(it, guess) },
     )
 }
 
@@ -62,7 +64,13 @@ private fun typeOf(value: String): ComponentType? =
 
 private fun nameOf(value: String): String = value.uppercase().replace(' ', '_')
 
-private fun colorIn(value: String): NamedColor? {
-    val hex = "#" + value.substringAfter('#', missingDelimiterValue = "").take(DIGITS_OF_A_COLOR)
-    return if (isHexColor(hex)) NamedColor(hex) else null
+private fun colorIn(answer: Answer, guess: String): NamedColor? {
+    val hex = "#" + answer.value.substringAfter('#', missingDelimiterValue = "").take(DIGITS_OF_A_COLOR)
+    if (!isHexColor(hex)) return null
+    val quote = wordsIn(answer.quote)
+    return NamedColor(hex, allowedKinds = kindsAllowedBy(quote + wordAfter(quote, guess)))
+}
+
+private fun wordAfter(quote: List<String>, guess: String): String? = stretchesIn(guess).firstNotNullOfOrNull { words ->
+    words.windowed(quote.size + 1).find { it.dropLast(1) == quote }?.last()
 }
