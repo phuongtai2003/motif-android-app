@@ -278,7 +278,7 @@ private struct TwoSides: View {
     let secondName: String
     let second: String
     let size: CGFloat
-    var height: CGFloat = 90
+    @ScaledMetric var height: CGFloat = 90
 
     var body: some View {
         HStack(spacing: 0) {
@@ -521,6 +521,13 @@ private struct TextStyle: ViewModifier {
     @ScaledMetric var size: CGFloat
     @ScaledMetric var lineHeight: CGFloat
     let weight: Font.Weight
+
+    init(size: CGFloat, lineHeight: CGFloat, weight: Font.Weight) {
+        let growsLike: Font.TextStyle = size < 24 ? .body : .largeTitle
+        _size = ScaledMetric(wrappedValue: size, relativeTo: growsLike)
+        _lineHeight = ScaledMetric(wrappedValue: lineHeight, relativeTo: growsLike)
+        self.weight = weight
+    }
 
     func body(content: Content) -> some View {
         let extra = lineHeight - size * 1.193

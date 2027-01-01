@@ -171,6 +171,13 @@ private struct TextStyle: ViewModifier {
     @ScaledMetric var lineHeight: CGFloat
     let weight: Font.Weight
 
+    init(size: CGFloat, lineHeight: CGFloat, weight: Font.Weight) {
+        let growsLike: Font.TextStyle = size < 24 ? .body : .largeTitle
+        _size = ScaledMetric(wrappedValue: size, relativeTo: growsLike)
+        _lineHeight = ScaledMetric(wrappedValue: lineHeight, relativeTo: growsLike)
+        self.weight = weight
+    }
+
     func body(content: Content) -> some View {
         let extra = lineHeight - size * 1.193
         content
