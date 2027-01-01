@@ -72,9 +72,9 @@ class PromptViewModelTest {
     fun `the sheet has the design with all its values for the code`() {
         val viewModel = promptOf(design.id)
 
-        viewModel.onIntent(PromptIntent.SelectView(PromptView.CODE))
+        viewModel.onIntent(PromptIntent.SelectView(PromptView.COMPOSE))
 
-        assertEquals(PromptView.CODE, viewModel.state.value.view)
+        assertEquals(PromptView.COMPOSE, viewModel.state.value.view)
         assertEquals(design.recipe.resolved(musicCard03), viewModel.state.value.recipe)
     }
 

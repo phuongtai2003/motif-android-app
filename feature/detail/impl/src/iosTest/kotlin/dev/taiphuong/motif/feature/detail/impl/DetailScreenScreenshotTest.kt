@@ -181,17 +181,24 @@ class DetailScreenScreenshotTest {
     ) { scrollToPrompt() }
 
     @Test
-    fun codePrompt() = capture("codePrompt", brothBuddyCodeState, darkTheme = false) { scrollToPrompt("Compose code") }
+    fun composePrompt() = capture("composePrompt", brothBuddyComposeState, darkTheme = false) {
+        scrollToPrompt("Compose code")
+    }
 
     @Test
-    fun codePromptWide() = capture(
-        name = "codePromptWide",
-        state = brothBuddyCodeState,
+    fun composePromptWide() = capture(
+        name = "composePromptWide",
+        state = brothBuddyComposeState,
         darkTheme = false,
         widthDp = 840,
         heightDp = 600,
         density = 2f,
     ) { scrollToPrompt("Compose code") }
+
+    @Test
+    fun swiftUiPrompt() = capture("swiftUiPrompt", brothBuddySwiftUiState, darkTheme = false) {
+        scrollToPrompt("SwiftUI code")
+    }
 
     private fun SkikoComposeUiTest.scrollToPrompt(heading: String = "Prompt") {
         onNodeWithText("Font").performScrollTo()

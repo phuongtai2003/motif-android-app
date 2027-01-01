@@ -56,7 +56,7 @@ class PreviewsTest {
     }
 
     @Test
-    fun `the preview of the code shows its first lines without Koin`() {
+    fun `the preview of the Compose code shows its first lines without Koin`() {
         composeRule.setContent { ComposeCodePreview() }
 
         composeRule.onNodeWithText("private val Background", substring = true).assertIsDisplayed()

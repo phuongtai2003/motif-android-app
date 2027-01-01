@@ -51,7 +51,11 @@ internal fun VaguePromptPreview() = PreviewOf(vaguePreviewState)
 
 @Preview(widthDp = 412, heightDp = 915)
 @Composable
-internal fun ComposeCodePreview() = PreviewOf(previewState.copy(view = PromptView.CODE))
+internal fun ComposeCodePreview() = PreviewOf(previewState.copy(view = PromptView.COMPOSE))
+
+@Preview(widthDp = 412, heightDp = 915)
+@Composable
+internal fun SwiftUiCodePreview() = PreviewOf(previewState.copy(view = PromptView.SWIFT_UI))
 
 @Composable
 private fun PreviewOf(state: PromptUiState) {

@@ -183,7 +183,8 @@ internal val brothBuddyVagueState = brothBuddyState.withVaguePrompt(
         ),
     ),
 )
-internal val brothBuddyCodeState = brothBuddyState.copy(promptView = PromptView.CODE)
+internal val brothBuddyComposeState = brothBuddyState.copy(promptView = PromptView.COMPOSE)
+internal val brothBuddySwiftUiState = brothBuddyState.copy(promptView = PromptView.SWIFT_UI)
 internal val ringRingVagueState = ringRingState.withVaguePrompt(
     corners = "sharp corners",
     border = "thick border",

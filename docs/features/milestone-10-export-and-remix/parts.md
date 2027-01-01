@@ -11,7 +11,7 @@ Criteria are in `requirements.md`, shared decisions in `plan.md`, the screens in
 | 3 | Remix in Customize | AC-8 to 14 | Nothing | Medium | Done |
 | 4 | Compose export | AC-1 to 4 | Part 2 | Big | Done |
 | 5 | Practice | AC-15 to 19 | Part 2 | Big | Done |
-| 6 | SwiftUI export | AC-23 to 26 | Part 4 | Big | In work |
+| 6 | SwiftUI export | AC-23 to 26 | Part 4 | Big | Done |
 
 Parts 1, 2 and 3 can run at the same time, and so can 4 and 5 after part 2. Each part is useful on its own. The milestone is done when all six are.
 

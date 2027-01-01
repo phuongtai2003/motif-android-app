@@ -11,7 +11,7 @@ Nothing new to learn in the places that exist: one row of buttons in the Prompt 
 ## Flow
 
 ```
-                         ┌─ Prompt ──── Full │ Vague │ Code ── Copy
+                         ┌─ Prompt ──── Full │ Vague │ Compose │ SwiftUI ── Copy
 Feed, Library ── REEL ───┤
                          └─ Customize ─ Remix ── new version ── bookmark ── Library
 
@@ -27,24 +27,25 @@ Settings ── Appearance ── App icon
 **Prompt sheet**
 
 ```
-┌──────────────────────┐
-│ ● Prompt       [Copy]│
-│ [Full][✓ Vague][Code]│  ChoiceButtons, inside the panel
-│ Design a nice playful│
-│ screen called “…”.   │
-│ These fit it just as…│
-│ ┌────┐ ┌────┐ ┌────┐ │  three designs, same parts and style
-│ └────┘ └────┘ └────┘ │
-└──────────────────────┘
-┌──────────────────────┐
-│ ✹ What it leaves open│
-│ (cream background) … │  chips in the colors of the marked words
-└──────────────────────┘
+┌───────────────────────────────────┐
+│ ● Prompt                   [Copy] │
+│ [Full][✓ Vague][Compose][SwiftUI] │  ChoiceButtons, inside the panel
+│ Design a nice playful             │
+│ screen called “…”.                │
+│ These fit it just as…             │
+│ ┌────┐ ┌────┐ ┌────┐              │  three designs, same parts and style
+│ └────┘ └────┘ └────┘              │
+└───────────────────────────────────┘
+┌───────────────────────────────────┐
+│ ✹ What it leaves open             │
+│ (cream background) …              │  chips in the colors of the marked words
+└───────────────────────────────────┘
 ```
 
-- "Code" has the heading "Compose code". It shows the first 20 lines of the file without its imports in a monospace font, and scrolls sideways. "Show all 168 lines" below opens the rest. A line above says "Copy adds the 44 imports."
+- "Compose" has the heading "Compose code". It shows the first 20 lines of the file without its imports in a monospace font, and scrolls sideways. "Show all 168 lines" below opens the rest. A line above says "Copy adds the 44 imports."
+- "SwiftUI" has the heading "SwiftUI code" and looks the same. It shows the file from its first line on, so the line about imports is missing.
 - The menu "Include screen sizes" belongs only to "Full".
-- In Customize the same panel has the same three buttons. There, marked words still lead to their control.
+- In Customize the same panel has the same four buttons. There, marked words still lead to their control.
 
 **Remix,** the first panel in Customize
 
@@ -101,7 +102,7 @@ Only styles that exist. Found details have `primaryContainer` with a check, left
 
 ## Interactions
 
-- Changing between Full, Vague and Code keeps the sheet at the top, and the sheet grows with its usual motion.
+- Changing between Full, Vague, Compose and SwiftUI keeps the sheet at the top, and the sheet grows with its usual motion.
 - A new version moves into the row, and the design on the stage changes as after a Shuffle.
 - The three designs in "Vague" can't be pressed. They stay the same while the sheet is open.
 
@@ -109,7 +110,7 @@ Only styles that exist. Found details have `primaryContainer` with a check, left
 
 | Where | Text |
 |---|---|
-| Prompt sheet | "Full", "Vague", "Code". "These fit it just as well:", "What it leaves open". "Compose code", "Copy adds the {n} imports.", "Show all {n} lines", "Show less" |
+| Prompt sheet | "Full", "Vague", "Compose", "SwiftUI". "These fit it just as well:", "What it leaves open". "Compose code", "SwiftUI code", "Copy adds the {n} imports.", "Show all {n} lines", "Show less" |
 | Vague prompt | "Design a nice {style} {type} called “{name}”." |
 | Remix | "Calmer", "Warmer", "Darker", "Lighter", "Bolder", "More playful". "Or say what should change". "Making it “{wish}”". "Original" |
 | Remix, no model | "Say “calmer” and the model finds new colors, font and shapes. It needs an AI model that makes every type." |
@@ -121,7 +122,7 @@ Only styles that exist. Found details have `primaryContainer` with a check, left
 - Each chip of a result reads its state: "Found, cream background". The score is read first when the result appears.
 - A version reads as "Warmer, version 2 of 3", an icon as "Blueberry, app icon", each with its selected state.
 - Code is one text for the screen reader, with "Copy" before it.
-- At 200% font size the three buttons stay in one row, and the chips wrap.
+- At 200% font size the four buttons stay in one row, and the chips wrap.
 
 ## Open points
 

@@ -1,7 +1,8 @@
 package dev.taiphuong.motif.feature.detail.impl.prompt
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import dev.taiphuong.motif.feature.detail.impl.brothBuddyCodeState
+import dev.taiphuong.motif.feature.detail.impl.brothBuddyComposeState
+import dev.taiphuong.motif.feature.detail.impl.brothBuddySwiftUiState
 import dev.taiphuong.motif.feature.detail.impl.brothBuddyVagueState
 import dev.taiphuong.motif.feature.detail.impl.iosPicture
 import dev.taiphuong.motif.feature.detail.impl.ringRingVagueState
@@ -34,16 +35,31 @@ class PromptScreenshotTest {
     fun vagueButton() = capture("vagueButton", darkTheme = false, sheetStateOf(ringRingVagueState))
 
     @Test
-    fun codeLight() = capture("codeLight", darkTheme = false, sheetStateOf(brothBuddyCodeState))
+    fun composeLight() = capture("composeLight", darkTheme = false, sheetStateOf(brothBuddyComposeState))
 
     @Test
-    fun codeDark() = capture("codeDark", darkTheme = true, sheetStateOf(brothBuddyCodeState))
+    fun composeDark() = capture("composeDark", darkTheme = true, sheetStateOf(brothBuddyComposeState))
 
     @Test
-    fun codeLargeFont() = capture(
-        name = "codeLargeFont",
+    fun composeLargeFont() = capture(
+        name = "composeLargeFont",
         darkTheme = false,
-        state = sheetStateOf(brothBuddyCodeState),
+        state = sheetStateOf(brothBuddyComposeState),
+        heightDp = 1500,
+        fontScale = 2f,
+    )
+
+    @Test
+    fun swiftUiLight() = capture("swiftUiLight", darkTheme = false, sheetStateOf(brothBuddySwiftUiState))
+
+    @Test
+    fun swiftUiDark() = capture("swiftUiDark", darkTheme = true, sheetStateOf(brothBuddySwiftUiState))
+
+    @Test
+    fun swiftUiLargeFont() = capture(
+        name = "swiftUiLargeFont",
+        darkTheme = false,
+        state = sheetStateOf(brothBuddySwiftUiState),
         heightDp = 1500,
         fontScale = 2f,
     )

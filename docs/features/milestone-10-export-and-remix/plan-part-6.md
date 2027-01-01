@@ -2,7 +2,7 @@
 
 Status: Approved
 
-The Prompt panel gets a fourth button, "SwiftUI". It shows the design as SwiftUI code, and "Copy" copies a whole Swift file that compiles as it is. "Code" is called "Compose" from then on.
+Issue #437. The Prompt panel gets a fourth button, "SwiftUI". It shows the design as SwiftUI code, and "Copy" copies a whole Swift file that compiles as it is. "Code" is called "Compose" from then on.
 
 ## Criteria
 
@@ -67,7 +67,7 @@ CodePanel(code: String, importsToAdd: Int?)               // was ComposeCodePane
 - **Fonts:** the system fonts of the iPhone, `default`, `.serif` and `.monospaced`. Motif on an iPhone draws the same families.
 - **Texts** always reach `Text` as a `String`, never as a literal. A literal would read `*` and `%@` as formatting. In the file, `\`, `"`, line breaks and tabs are escaped.
 - **Numbers** have the size that the Compose export picks, and `minimumScaleFactor(0.5)`, so a wide one shrinks.
-- **Text inside a ring** doesn't grow with the text size, because the ring doesn't.
+- **Text inside a large ring** doesn't grow with the text size, because the ring doesn't.
 - **Pressing** is one `ButtonStyle`. Parts that can be pressed keep their state as in the app, with Apple's words for the screen reader (`isSelected`, `isToggle`).
 - **No comma after the last argument,** which Swift allows only since 6.1.
 
@@ -78,7 +78,7 @@ CodePanel(code: String, importsToAdd: Int?)               // was ComposeCodePane
 - **Four buttons,** "Full", "Vague", "Compose", "SwiftUI", in the sheet and in Customize. The panel still opens with "Full", and nothing new is stored.
 - **"SwiftUI"** has the heading "SwiftUI code", a plain "Copy", the first 20 lines and "Show all {n} lines". There is no line about imports, because the code starts with its only one.
 - **"Show all"** closes again when another button is tapped, as today.
-- At 200% font size the four buttons stay in one row. For that, the smallest text of `ChoiceButtons` goes from 8 to 7 sp.
+- At 200% font size the four buttons stay in one row. For that, the smallest text of `ChoiceButtons` is 8 dp instead of 8 sp, so it can shrink further only when the phone's text is enlarged. A size counts only when the whole label fits on its line.
 
 ## Steps
 
@@ -89,7 +89,7 @@ Check of each step: the tests of `:core:render`, and of `:feature:detail:impl` i
 - [x] 1. Move what only Compose needs from `code/` to `code/compose/`, with its four folders, because `code/` may hold 12 files at most. Take the shared half out of `ComposeCodeOf.kt`, `CodeValues.kt` and `PageCode.kt` into `CodeLanguage.kt`, `BlocksCode.kt`, `PlacedPage.kt`, `PanelCircles.kt` and `BlockSizes.kt` (new, in `code/`). The 13 exported Kotlin files must not change
 - [x] 2. `code/swiftui/`: `SwiftUiCodeOf.kt`, `SwiftUiLanguage.kt`, `SwiftUiNames.kt`, `SwiftUiPage.kt`, `SwiftUiPanel.kt`, `SwiftUiHelpers.kt`, `SwiftUiPieces.kt`
 - [x] 3. `code/swiftui/reading/`: one file for each kind, 12 as in Compose
-- [x] 4. The exported files and the check on the Mac, see below. Its first run on the Mac is still open
+- [x] 4. The exported files and the check on the Mac, see below
 
 **2. `milestone-10/6b-swiftui-all-blocks`, hidden**
 
@@ -98,8 +98,8 @@ Check of each step: the tests of `:core:render`, and of `:feature:detail:impl` i
 
 **3. `milestone-10/6c-swiftui-button`**
 
-- [ ] 7. `PromptContract.kt`, `PromptPanel.kt`, `CodePanel.kt` (was `ComposeCodePanel.kt`), `ChoiceButtons.kt`, `strings.xml`, `PromptPreview.kt`, `design.md`
-- [ ] 8. Android pictures and iOS twins
+- [x] 7. `PromptContract.kt`, `PromptPanel.kt`, `CodePanel.kt` (was `ComposeCodePanel.kt`), `ChoiceButtons.kt`, `strings.xml`, `PromptPreview.kt`, `design.md`
+- [x] 8. Android pictures and iOS twins
 
 ## How the code is proven
 
@@ -140,12 +140,12 @@ Decisions 1 and 2, the Gradle task that calls Xcode's compiler, and the script i
 - **Every look now exists three times:** in the app, in Compose and in SwiftUI. Who changes a look changes all three. `swiftUiPieceOf` without `else` finds a missing look, and only T-6 finds one that looks different.
 - **The type check runs only on a Mac,** so a fault in a Swift piece that was written on Linux shows up there first.
 - **Lines are guessed as in Compose,** so a picture, a chart or a panel can stand a little higher or lower than in the app.
-- **At 200% font size on a phone 360 dp wide** "Compose" may not fit even at 7 sp. Step 7 tries it first.
+- **At 200% font size on a phone 360 dp wide** the labels fit, but "Compose" is small.
 - **Step 1 changes working Compose code.** Its 13 exported files show any difference.
 
 ## Checks
 
 One review after the second pull request: about 600 odd designs exported and type-checked in bulk, as for Compose, where that found three faults. Security testing is left out, for the reasons of part 4.
 
-- [ ] Review
-- [ ] Testing
+- [x] Review, 2027-01-01: 818 odd designs exported and compiled in Swift 5 and 6 mode. Three faults, all fixed with a test
+- [x] Testing, 2027-01-01: ready on both platforms. A file copied on the iPhone simulator and all 13 exported files build in a new Xcode project (T-10), also with Swift 6 after one fix

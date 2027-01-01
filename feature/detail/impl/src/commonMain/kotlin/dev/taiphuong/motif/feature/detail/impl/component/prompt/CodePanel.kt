@@ -20,7 +20,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.theme.CodeTextStyle
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
-import dev.taiphuong.motif.core.render.code.compose.ComposeCode
 import dev.taiphuong.motif.feature.detail.impl.Res
 import dev.taiphuong.motif.feature.detail.impl.detail_copy_adds_imports
 import dev.taiphuong.motif.feature.detail.impl.detail_show_all_lines
@@ -30,16 +29,18 @@ import org.jetbrains.compose.resources.stringResource
 private const val FIRST_LINES = 20
 
 @Composable
-internal fun ComposeCodePanel(code: ComposeCode) {
+internal fun CodePanel(code: String, importsToAdd: Int?) {
     var showsAll by rememberSaveable { mutableStateOf(false) }
-    val lines = code.shown.trimEnd().lines()
+    val lines = code.trimEnd().lines()
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = stringResource(Res.string.detail_copy_adds_imports, code.imports.size.withPhoneDigits()),
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (importsToAdd != null) {
+            Text(
+                text = stringResource(Res.string.detail_copy_adds_imports, importsToAdd.withPhoneDigits()),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         CodeText(lines = if (showsAll) lines else lines.take(FIRST_LINES))
         if (lines.size > FIRST_LINES) {
             TextButton(onClick = { showsAll = !showsAll }) {

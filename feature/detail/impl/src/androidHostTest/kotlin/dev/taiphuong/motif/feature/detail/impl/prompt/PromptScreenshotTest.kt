@@ -3,7 +3,8 @@ package dev.taiphuong.motif.feature.detail.impl.prompt
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.taiphuong.motif.feature.detail.impl.brothBuddyCodeState
+import dev.taiphuong.motif.feature.detail.impl.brothBuddyComposeState
+import dev.taiphuong.motif.feature.detail.impl.brothBuddySwiftUiState
 import dev.taiphuong.motif.feature.detail.impl.brothBuddyVagueState
 import dev.taiphuong.motif.feature.detail.impl.ringRingVagueState
 import org.junit.Rule
@@ -40,14 +41,24 @@ class PromptScreenshotTest {
     fun vagueButton() = capture(darkTheme = false, sheetStateOf(ringRingVagueState))
 
     @Test
-    fun codeLight() = capture(darkTheme = false, sheetStateOf(brothBuddyCodeState))
+    fun composeLight() = capture(darkTheme = false, sheetStateOf(brothBuddyComposeState))
 
     @Test
-    fun codeDark() = capture(darkTheme = true, sheetStateOf(brothBuddyCodeState))
+    fun composeDark() = capture(darkTheme = true, sheetStateOf(brothBuddyComposeState))
 
     @Test
     @Config(qualifiers = "w412dp-h1500dp-xhdpi", fontScale = 2f)
-    fun codeLargeFont() = capture(darkTheme = false, sheetStateOf(brothBuddyCodeState))
+    fun composeLargeFont() = capture(darkTheme = false, sheetStateOf(brothBuddyComposeState))
+
+    @Test
+    fun swiftUiLight() = capture(darkTheme = false, sheetStateOf(brothBuddySwiftUiState))
+
+    @Test
+    fun swiftUiDark() = capture(darkTheme = true, sheetStateOf(brothBuddySwiftUiState))
+
+    @Test
+    @Config(qualifiers = "w412dp-h1500dp-xhdpi", fontScale = 2f)
+    fun swiftUiLargeFont() = capture(darkTheme = false, sheetStateOf(brothBuddySwiftUiState))
 
     private fun capture(darkTheme: Boolean) {
         composeRule.setContent { PromptPicture(darkTheme) }
