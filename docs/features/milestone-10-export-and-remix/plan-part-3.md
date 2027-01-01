@@ -117,9 +117,9 @@ Check for each step: the tests of the changed module.
 
 | ID | Covers | Level | Given, when, then | Test file |
 |---|---|---|---|---|
-| T-1 | AC-9 | Database | A remix, then a remix of it: both have the first version as parent, `observeVersions` of each of the three gives all three in order with their wishes. A new repository on the same database gives the same | `RoomDesignRepositoryTest` |
-| T-2 | AC-10 | Database | A remix is not in Feed, History or Library. After Save it is in Library only | `RoomDesignRepositoryTest` |
-| T-3 | AC-9 | Database | With changes by hand both are stored, or neither when writing fails. After 30 days an unsaved remix is gone, a saved one stays and so does its first version | `RoomDesignRepositoryTest` |
+| T-1 | AC-9 | Repository | A remix, then a remix of it: both have the first version as parent, `observeVersions` of each of the three gives all three in order with their wishes. A new repository on the same database gives the same | `RoomDesignRepositoryTest` |
+| T-2 | AC-10 | Repository | A remix is not in Feed, History or Library. After Save it is in Library only | `RoomDesignRepositoryTest` |
+| T-3 | AC-9 | Repository | With changes by hand both are stored, or neither when writing fails. After 30 days an unsaved remix is gone, a saved one stays and so does its first version | `RoomDesignRepositoryTest` |
 | T-4 | AC-8 | Unit | Each of the 72 older real replies on a design with blocks and on a template: texts, order, looks, name and every locked value stay | `RemixReplyTest` |
 | T-5 | AC-11 | Unit | 1,000 random replies with random locks, solid and see-through panels: texts 4.5:1 and buttons 1.9:1, or the colors of before | `RemixTokensTest` |
 | T-6 | Reading | Unit | Limits, single colors, a half last line, an unknown font, a wish for a shape only | `RemixReplyTest` |
@@ -155,10 +155,10 @@ The changed architecture rule (decision 2). No new library, no change of the tab
 
 ## Checks
 
-Pull request 1:
-- [ ] Review
-- [ ] Testing
-- [ ] Security testing
+Pull request 1, 2027-01-01:
+- [x] Review: four problems, all fixed (4e2c5ef)
+- [x] Testing: ready on both platforms (4e2c5ef). That the versions are still there after the app was closed is tried by hand in T-15
+- [x] Security testing: ready, no problem (dc3c799)
 
 Pull request 2:
 - [ ] Review
