@@ -69,12 +69,6 @@ func loadReadyWidget(for design: Design?, in root: URL? = WidgetStorage.folder) 
     return WidgetStorage.readyWidget(id: parsed.widgetId, title: parsed.title, in: root)
 }
 
-func gregorianCalendar(timeZone: TimeZone = .autoupdatingCurrent) -> Calendar {
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = timeZone
-    return calendar
-}
-
 func usesTwelveHourClock(locale: Locale = .autoupdatingCurrent) -> Bool {
     let format = DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: locale) ?? ""
     return usesTwelveHourFormat(format)
@@ -101,11 +95,6 @@ func clockCharacters(for date: Date, calendar: Calendar, usesTwelveHour: Bool) -
         : String(format: "%02d", hourValue)
     let minute = String(format: "%02d", minuteValue)
     return (hour + ":" + minute).map(String.init)
-}
-
-func dayIdentifier(for date: Date, calendar: Calendar) -> String {
-    let parts = calendar.dateComponents([.year, .month, .day], from: date)
-    return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
 }
 
 func nearestArea(in areas: [[Int]], for size: CGSize) -> WidgetAreaSize? {

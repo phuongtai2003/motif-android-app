@@ -7,29 +7,29 @@ struct Design: AppEntity {
 
     let id: String
     let title: String
-    let kind: String
+    let detail: String
 
     var widgetId: Int? {
         parseDesignIdentifier(id)?.widgetId
     }
 
     var displayRepresentation: DisplayRepresentation {
-        if kind.isEmpty {
+        if detail.isEmpty {
             return DisplayRepresentation(title: "\(title)")
         }
-        return DisplayRepresentation(title: "\(title)", subtitle: "\(kind)")
+        return DisplayRepresentation(title: "\(title)", subtitle: "\(detail)")
     }
 
-    init(id: String, title: String, kind: String) {
+    init(id: String, title: String, detail: String) {
         self.id = id
         self.title = title
-        self.kind = kind
+        self.detail = detail
     }
 
     init(ready: ReadyWidget) {
         self.id = designIdentifier(widgetId: ready.id, title: ready.sheet.title)
         self.title = ready.sheet.title
-        self.kind = widgetKindLabel(for: ready.sheet.kind)
+        self.detail = designDetail(for: ready.sheet)
     }
 }
 
@@ -63,6 +63,15 @@ func parseDesignIdentifier(_ identifier: String) -> (widgetId: Int, title: Strin
     return (widgetId, title)
 }
 
+func designDetail(for sheet: WidgetSheet) -> String {
+    let today = dayIdentifier(for: .now, calendar: gregorianCalendar())
+    let countdownStart = "Countdown, "
+    if let sentence = sheet.days.first(where: { $0.day == today })?.sentence, sentence.hasPrefix(countdownStart) {
+        return String(sentence.dropFirst(countdownStart.count))
+    }
+    return widgetKindLabel(for: sheet.kind)
+}
+
 func widgetKindLabel(for kind: String) -> String {
     switch kind {
     case "CLOCK": "Clock widget"
@@ -83,11 +92,11 @@ func suggestedDesigns(in root: URL? = WidgetStorage.folder) -> [Design] {
 func resolveDesigns(for identifiers: [String], in root: URL? = WidgetStorage.folder) -> [Design] {
     identifiers.map { identifier in
         guard let parsed = parseDesignIdentifier(identifier) else {
-            return Design(id: identifier, title: "Design", kind: "")
+            return Design(id: identifier, title: "Design", detail: "")
         }
         if let ready = WidgetStorage.readyWidget(id: parsed.widgetId, title: parsed.title, in: root) {
             return Design(ready: ready)
         }
-        return Design(id: identifier, title: parsed.title, kind: "")
+        return Design(id: identifier, title: parsed.title, detail: "")
     }
 }

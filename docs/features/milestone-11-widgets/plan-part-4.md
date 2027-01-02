@@ -102,7 +102,7 @@ struct PickDesign: WidgetConfigurationIntent { @Parameter(title: "Design") var d
 | The picked copy is gone | "Make a widget in Motif", never another design |
 | No design made ready yet | "Make a widget in Motif" |
 
-The picker lists only copies that can be shown, newest first (from the same function that finds the newest one), with the title and the kind below it.
+The picker lists only copies that can be shown, newest first (from the same function that finds the newest one), with the title and the kind below it. A countdown shows its days and text there, such as “12 days until Japan”, because two countdowns can come from one design.
 
 **What iOS gets**
 
