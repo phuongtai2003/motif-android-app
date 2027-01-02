@@ -25,11 +25,13 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.taiphuong.motif.core.render.EmojiFont
 import dev.taiphuong.motif.core.render.blocks.withFontOf
 import dev.taiphuong.motif.core.render.designTextStyle
 import dev.taiphuong.motif.core.render.toDesignTokens
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.widget.model.LiveText
+import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.TextPlate
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -198,6 +200,7 @@ private fun MeasureScope.placePlatePiece(
 private fun LiveText.textStyle(): TextStyle = TextStyle(
     color = Color(color),
     fontSize = size.sp,
+    fontFamily = if (name == LiveTextName.SKY || name == LiveTextName.HOUR_SKY) EmojiFont else null,
     fontWeight = if (isBold || isCapitals) FontWeight.Bold else FontWeight.Normal,
     letterSpacing = letterSpacing.sp,
     lineHeight = (size * LINE_HEIGHT_MULTIPLIER).sp,

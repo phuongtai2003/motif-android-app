@@ -22,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import dev.taiphuong.motif.core.render.widget.HomeWidgetPage
 import dev.taiphuong.motif.core.render.widget.LiveTexts
+import dev.taiphuong.motif.core.testing.fixture.copenhagen
+import dev.taiphuong.motif.core.testing.fixture.hottestWeather
 import dev.taiphuong.motif.domain.design.blocks.ARRANGED_TEMPLATE
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.blocks.defaultTokens
@@ -34,9 +36,11 @@ import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.LiveText
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.PageKey
+import dev.taiphuong.motif.domain.widget.model.WeatherTexts
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
+import dev.taiphuong.motif.domain.widget.rule.weatherWithoutForecast
 import kotlin.math.abs
 import kotlin.test.assertEquals
 import kotlinx.datetime.LocalDate
@@ -51,6 +55,9 @@ import org.xmlpull.v1.XmlPullParser
 private const val DENSITY = 3
 private const val COLOR_DIFF_THRESHOLD = 60
 private const val MAX_PIXEL_OFFSET = 1
+private const val MAX_WEATHER_OFFSET = 2
+
+private data class Pictures(val drawn: Bitmap, val written: Bitmap, val bare: Bitmap, val texts: List<LiveText>)
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -59,6 +66,7 @@ class WrittenTextTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
+    private var content by mutableStateOf<@Composable () -> Unit>({})
     private val sampleDay = LocalDate(2027, 5, 14)
     private val countdownTarget = LocalDate(2027, 5, 26)
     private val words = mapOf(
@@ -68,6 +76,8 @@ class WrittenTextTest {
         LiveTextName.DAY to "14",
         LiveTextName.DAYS_LEFT to "12",
     )
+    private val weatherWithoutValues =
+        weatherWithoutForecast(copenhagen.name).copy(highAndLow = hottestWeather.highAndLow)
     private val fonts = listOf("sans", "serif", "mono")
     private val areas = listOf(
         WidgetArea(406, 225),
@@ -79,11 +89,7 @@ class WrittenTextTest {
 
     @Test
     fun `written texts in three fonts, loudest looks and five areas sit within one pixel of drawn texts`() {
-        var content by mutableStateOf<@Composable () -> Unit>({})
-        composeRule.setContent {
-            Box(Modifier.fillMaxSize().wrapContentSize(Alignment.TopStart, unbounded = true)) { content() }
-        }
-        val views = WidgetViews(composeRule.activity)
+        showContent()
         val problems = mutableListOf<String>()
 
         val widgets = listOf(
@@ -132,56 +138,31 @@ class WrittenTextTest {
                     WidgetSetup.None
                 }
                 val widget = HomeWidget(HomeWidgetId(1), recipe, setup)
-                areas.forEach { area ->
-                    val widthPx = area.width * DENSITY
-                    val heightPx = area.height * DENSITY
-                    val live = LiveTexts()
-                    val full = renderCompose(widthPx, heightPx) {
-                        content = { HomeWidgetPage(recipe, area, sampleDay, liveTexts = null) }
-                    }
-                    val bare = renderCompose(widthPx, heightPx) {
-                        content = { HomeWidgetPage(recipe, area, sampleDay, liveTexts = live) }
-                    }
-                    val texts = live.all()
-                    val page = WidgetPage(area, PageKey("always"), texts, ByteArray(0))
-                    val remoteViews = views.pageView(widget, DecodedPage(page, bare), sampleDay)
-                    val writtenBitmap = renderRemoteViews(remoteViews, texts, widthPx, heightPx)
+                areas.forEach { area -> problems += problemsOf("$label $font $area", widget, area) }
+            }
+        }
 
-                    val composeBounds = diffBounds(full, bare)
-                    val writtenBounds = diffBounds(writtenBitmap, bare)
-                    if (composeBounds == null || writtenBounds == null) {
-                        problems += "$label $font $area: missing diff compose=$composeBounds written=$writtenBounds"
-                    } else {
-                        val offsets = listOf(
-                            abs(composeBounds.left - writtenBounds.left),
-                            abs(composeBounds.top - writtenBounds.top),
-                            abs(composeBounds.right - writtenBounds.right),
-                            abs(composeBounds.bottom - writtenBounds.bottom),
-                        )
-                        if (offsets.any { it > MAX_PIXEL_OFFSET }) {
-                            problems +=
-                                "$label $font $area: compose=$composeBounds written=$writtenBounds offsets=$offsets"
-                        }
-                    }
-                    texts.forEach { text ->
-                        val region = regionOf(text, widthPx, heightPx)
-                        val composePart = diffBounds(full, bare, region)
-                        val writtenPart = diffBounds(writtenBitmap, bare, region)
-                        if (composePart == null || writtenPart == null) {
-                            problems +=
-                                "$label $font $area ${text.name}: missing part diff compose=$composePart written=$writtenPart"
-                        } else {
-                            val offsets = listOf(
-                                abs(composePart.left - writtenPart.left),
-                                abs(composePart.top - writtenPart.top),
-                                abs(composePart.right - writtenPart.right),
-                                abs(composePart.bottom - writtenPart.bottom),
-                            )
-                            if (offsets.any { it > MAX_PIXEL_OFFSET }) {
-                                problems +=
-                                    "$label $font $area ${text.name}: compose=$composePart written=$writtenPart offsets=$offsets"
-                            }
-                        }
+        assertEquals(emptyList(), problems)
+    }
+
+    @Test
+    fun `each pixel of written weather lies within two pixels of drawn weather in three fonts and five areas`() {
+        showContent()
+        val problems = mutableListOf<String>()
+        val looks = listOf(
+            listOf(BlockLook.CAPTION_CHIP, BlockLook.BIG_VALUE_COLORED),
+            listOf(BlockLook.CAPTION_CAPITALS, BlockLook.BIG_VALUE_FILLED),
+        )
+
+        looks.forEach { (caption, value) ->
+            val baseRecipe = loudRecipe(WidgetKind.WEATHER, "label: Copenhagen", caption, value)
+            fonts.forEach { font ->
+                val recipe = baseRecipe.copy(tokens = baseRecipe.tokens + ("font" to TokenValue.Option(font)))
+                val widget = HomeWidget(HomeWidgetId(1), recipe, WidgetSetup.Weather(copenhagen))
+                listOf(hottestWeather, weatherWithoutValues).forEach { weather ->
+                    areas.forEach { area ->
+                        val pictures = picturesOf(widget, area, weather)
+                        problems += pictures.strayPixels().map { "${weather.temperature} $value $font $area: $it" }
                     }
                 }
             }
@@ -192,11 +173,7 @@ class WrittenTextTest {
 
     @Test
     fun `the written marker encloses the whole word Friday in all three fonts`() {
-        var content by mutableStateOf<@Composable () -> Unit>({})
-        composeRule.setContent {
-            Box(Modifier.fillMaxSize().wrapContentSize(Alignment.TopStart, unbounded = true)) { content() }
-        }
-        val views = WidgetViews(composeRule.activity)
+        showContent()
         val problems = mutableListOf<String>()
         val darkBackground = listOf("#101010", "#202020", "#C8452B", "#F2A541", "#FFFFFF")
         val baseRecipe = loudRecipe(
@@ -216,12 +193,13 @@ class WrittenTextTest {
                 val heightPx = area.height * DENSITY
                 val live = LiveTexts()
                 val bare = renderCompose(widthPx, heightPx) {
-                    content = { HomeWidgetPage(recipe, area, sampleDay, liveTexts = live) }
+                    HomeWidgetPage(recipe, area, sampleDay, liveTexts = live)
                 }
                 val texts = live.all()
                 val weekday = texts.single { it.name == LiveTextName.WEEKDAY }
                 val plate = checkNotNull(weekday.plate)
                 val page = WidgetPage(area, PageKey("en-US"), texts, ByteArray(0))
+                val views = WidgetViews(composeRule.activity)
                 val remoteViews = views.pageView(widget, DecodedPage(page, bare), sampleDay)
                 val writtenBitmap = renderRemoteViews(remoteViews, texts, widthPx, heightPx)
 
@@ -305,8 +283,75 @@ class WrittenTextTest {
         }
     }
 
-    private fun renderCompose(widthPx: Int, heightPx: Int, set: () -> Unit): Bitmap {
-        set()
+    private fun showContent() {
+        composeRule.setContent {
+            Box(Modifier.fillMaxSize().wrapContentSize(Alignment.TopStart, unbounded = true)) { content() }
+        }
+    }
+
+    private fun picturesOf(widget: HomeWidget, area: WidgetArea, weather: WeatherTexts? = null): Pictures {
+        val widthPx = area.width * DENSITY
+        val heightPx = area.height * DENSITY
+        val live = LiveTexts()
+        val drawn = renderCompose(widthPx, heightPx) {
+            HomeWidgetPage(widget.recipe, area, sampleDay, liveTexts = null, weather = weather)
+        }
+        val bare = renderCompose(widthPx, heightPx) {
+            HomeWidgetPage(widget.recipe, area, sampleDay, liveTexts = live, weather = weather)
+        }
+        val texts = live.all()
+        val page = WidgetPage(area, PageKey("always"), texts, ByteArray(0))
+        val remoteViews =
+            WidgetViews(composeRule.activity).pageView(widget, DecodedPage(page, bare), sampleDay, weather)
+        return Pictures(drawn, renderRemoteViews(remoteViews, texts, widthPx, heightPx), bare, texts)
+    }
+
+    private fun Pictures.strayPixels(): List<String> {
+        val drawnInk = inkOf(drawn, bare)
+        val writtenInk = inkOf(written, bare)
+        return listOfNotNull(
+            drawnInk.find { it.isFarFrom(writtenInk) }?.let { "drawn at $it but not written" },
+            writtenInk.find { it.isFarFrom(drawnInk) }?.let { "written at $it but not drawn" },
+        )
+    }
+
+    private fun inkOf(picture: Bitmap, bare: Bitmap): Set<Pair<Int, Int>> {
+        val wholePicture = Rect(0, 0, bare.width - 1, bare.height - 1)
+        val pixels = picture.pixelsIn(wholePicture)
+        val barePixels = bare.pixelsIn(wholePicture)
+        return pixels.indices.filter { isInk(pixels[it], barePixels[it]) }
+            .map { it % bare.width to it / bare.width }
+            .toSet()
+    }
+
+    private fun Pair<Int, Int>.isFarFrom(ink: Set<Pair<Int, Int>>): Boolean {
+        val offsets = -MAX_WEATHER_OFFSET..MAX_WEATHER_OFFSET
+        return offsets.none { down -> offsets.any { right -> first + right to second + down in ink } }
+    }
+
+    private fun problemsOf(label: String, widget: HomeWidget, area: WidgetArea): List<String> {
+        val (drawn, written, bare, texts) = picturesOf(widget, area)
+        return listOfNotNull(problemBetween(label, diffBounds(drawn, bare), diffBounds(written, bare))) +
+            texts.mapNotNull { text ->
+                val region = regionOf(text, bare.width, bare.height)
+                val drawnPart = diffBounds(drawn, bare, region)
+                problemBetween("$label ${text.name}", drawnPart, diffBounds(written, bare, region))
+            }
+    }
+
+    private fun problemBetween(label: String, drawn: Rect?, written: Rect?): String? {
+        if (drawn == null || written == null) return "$label: missing diff drawn=$drawn written=$written"
+        val offsets = listOf(
+            abs(drawn.left - written.left),
+            abs(drawn.top - written.top),
+            abs(drawn.right - written.right),
+            abs(drawn.bottom - written.bottom),
+        )
+        return "$label: drawn=$drawn written=$written offsets=$offsets".takeIf { offsets.any { it > MAX_PIXEL_OFFSET } }
+    }
+
+    private fun renderCompose(widthPx: Int, heightPx: Int, page: @Composable () -> Unit): Bitmap {
+        content = page
         composeRule.waitForIdle()
         return composeRule.activity.window.decorView.renderToBitmap(widthPx, heightPx)
     }
@@ -384,17 +429,19 @@ class WrittenTextTest {
         for (y in region.top..region.bottom) {
             for (x in region.left..region.right) {
                 val index = (y - region.top) * regionWidth + x - region.left
-                val p1 = pixelsOfA[index]
-                val p2 = pixelsOfB[index]
-                val diff = abs(Color.red(p1) - Color.red(p2)) +
-                    abs(Color.green(p1) - Color.green(p2)) +
-                    abs(Color.blue(p1) - Color.blue(p2))
-                if (diff > COLOR_DIFF_THRESHOLD) {
+                if (isInk(pixelsOfA[index], pixelsOfB[index])) {
                     bounds = bounds?.apply { union(x, y) } ?: Rect(x, y, x, y)
                 }
             }
         }
         return bounds
+    }
+
+    private fun isInk(pixel: Int, barePixel: Int): Boolean {
+        val diff = abs(Color.red(pixel) - Color.red(barePixel)) +
+            abs(Color.green(pixel) - Color.green(barePixel)) +
+            abs(Color.blue(pixel) - Color.blue(barePixel))
+        return diff > COLOR_DIFF_THRESHOLD
     }
 
     private fun Bitmap.pixelsIn(region: Rect): IntArray {

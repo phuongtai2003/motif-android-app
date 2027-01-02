@@ -93,7 +93,7 @@ private fun FloatingItem(item: String, isPicked: Boolean, colors: BlockColors, m
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Emoji(iconOf(item), 21.sp, if (isPicked) colors.onPrimary else colors.textOnFill)
+        Emoji(iconOf(item), 21.sp, color = if (isPicked) colors.onPrimary else colors.textOnFill)
         if (isPicked) {
             BlockText(nameOf(item), BlockTextStyle.SmallBold, colors.onPrimary, colorToken = "primary")
         }
@@ -115,7 +115,7 @@ private fun BarItem(item: String, isPicked: Boolean, look: BlockLook, colors: Bl
             modifier = Modifier.size(56.dp, 32.dp).pickedItem(isPicked && !isLine, colors),
             contentAlignment = Alignment.Center,
         ) {
-            Emoji(iconOf(item), 19.sp, itemColor(isPicked, isLine, colors))
+            Emoji(iconOf(item), 19.sp, color = itemColor(isPicked, isLine, colors))
         }
         BlockText(
             text = nameOf(item),

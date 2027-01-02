@@ -37,6 +37,7 @@ import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.design.widget.WidgetSize
 import dev.taiphuong.motif.domain.design.widget.blocksAt
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
+import dev.taiphuong.motif.domain.widget.model.WeatherTexts
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.number
@@ -51,8 +52,10 @@ internal class WidgetDesign(
     val day: LocalDate,
     daysLeft: Int = EXAMPLE_DAYS_LEFT,
     val names: DayNames? = null,
+    val weather: WeatherTexts? = null,
 ) {
-    private val blocks: Map<BlockKind, Block> = arrangement.blocksAt(day, daysLeft).associateBy { it.kind }
+    private val blocks: Map<BlockKind, Block> =
+        (arrangement.blocksAt(day, daysLeft) + weather?.blocks().orEmpty()).associateBy { it.kind }
 
     val weekday: String
         get() = names?.weekdays?.get(day.dayOfWeek.isoDayNumber - 1) ?: block(BlockKind.HEADING).value(0)
@@ -68,6 +71,11 @@ internal class WidgetDesign(
     fun lookOf(kind: BlockKind): BlockLook = arrangement.lookOf(kind)
 }
 
+private fun WeatherTexts.blocks(): List<Block> = listOf(
+    Block(BlockKind.BIG_VALUE, listOf(listOf(temperature, highAndLow))),
+    Block(BlockKind.PICTURE, listOf(listOf(sky))),
+)
+
 @Composable
 internal fun WidgetView(
     arrangement: BlockArrangement,
@@ -78,10 +86,11 @@ internal fun WidgetView(
     day: LocalDate = rememberToday(),
     daysLeft: Int = EXAMPLE_DAYS_LEFT,
     names: DayNames? = null,
+    weather: WeatherTexts? = null,
 ) {
     val colors = remember(tokens) { tokens.widgetColors() }
-    val design = remember(arrangement, tokens, colors, day, daysLeft, names) {
-        WidgetDesign(arrangement, tokens, colors.blocks, day, daysLeft, names)
+    val design = remember(arrangement, tokens, colors, day, daysLeft, names, weather) {
+        WidgetDesign(arrangement, tokens, colors.blocks, day, daysLeft, names, weather)
     }
     CompositionLocalProvider(
         LocalTextStyle provides designTextStyle.withFontOf(tokens),

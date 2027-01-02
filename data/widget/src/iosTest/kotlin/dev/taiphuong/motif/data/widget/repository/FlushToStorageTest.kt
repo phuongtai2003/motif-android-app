@@ -16,6 +16,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.convert
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -24,6 +25,10 @@ import okio.IOException
 import okio.Path
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLIsExcludedFromBackupKey
+import platform.posix.chmod
+
+private const val READ_ONLY = "500"
+private const val READ_AND_WRITE = "700"
 
 class FlushToStorageTest {
     private val fileSystem = FileSystem.SYSTEM
@@ -87,6 +92,33 @@ class FlushToStorageTest {
         val values = NSURL.fileURLWithPath(widgetsFolder.toString())
             .resourceValuesForKeys(listOf(NSURLIsExcludedFromBackupKey), error = null)
         assertEquals(true, values?.get(NSURLIsExcludedFromBackupKey))
+    }
+
+    @Test
+    fun `a folder that can not be kept out of the backup counts as missing until it can`() {
+        val widgetsFolder = folder / "widgets"
+        fileSystem.createDirectories(widgetsFolder)
+        setPermissions(widgetsFolder, READ_ONLY)
+
+        assertFailsWith<IOException> { ensureWidgetFolder(folder) }
+
+        setPermissions(widgetsFolder, READ_AND_WRITE)
+        assertEquals(widgetsFolder, ensureWidgetFolder(folder))
+    }
+
+    @Test
+    fun `a folder that is out of the backup already is found when nothing can be written`() {
+        val widgetsFolder = ensureWidgetFolder(folder)
+        setPermissions(widgetsFolder, READ_ONLY)
+
+        assertEquals(widgetsFolder, ensureWidgetFolder(folder))
+
+        setPermissions(widgetsFolder, READ_AND_WRITE)
+    }
+
+    @OptIn(ExperimentalForeignApi::class)
+    private fun setPermissions(path: Path, permissions: String) {
+        assertEquals(0, chmod("$path", permissions.toInt(radix = 8).convert()))
     }
 
     private fun newTestFolder(): Path {

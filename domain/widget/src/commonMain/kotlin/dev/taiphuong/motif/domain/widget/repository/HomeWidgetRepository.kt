@@ -3,6 +3,7 @@ package dev.taiphuong.motif.domain.widget.repository
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.widget.model.DayDesign
 import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
+import dev.taiphuong.motif.domain.widget.model.Forecast
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.PageKey
@@ -40,6 +41,10 @@ interface HomeWidgetRepository {
     suspend fun savePage(id: HomeWidgetId, page: WidgetPage): Boolean
 
     suspend fun saveDays(id: HomeWidgetId, days: WidgetDays): Boolean
+
+    suspend fun saveForecast(id: HomeWidgetId, forecast: Forecast): Boolean
+
+    suspend fun forecastOf(id: HomeWidgetId): Forecast?
 
     suspend fun deletePage(id: HomeWidgetId, area: WidgetArea, key: PageKey)
 

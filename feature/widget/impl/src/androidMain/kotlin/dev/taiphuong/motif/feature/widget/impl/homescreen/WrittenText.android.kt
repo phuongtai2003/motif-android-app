@@ -11,6 +11,7 @@ import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.LiveText
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.TextPlate
+import dev.taiphuong.motif.domain.widget.model.WeatherTexts
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.rule.daysLeftOn
 import dev.taiphuong.motif.feature.widget.impl.R
@@ -22,9 +23,19 @@ private const val BOLD_WEIGHT = 700
 private const val WEEKDAY_FORMAT = "EEEE"
 private const val MONTH_FORMAT = "LLLL"
 private const val DAY_FORMAT = "d"
+private val unroundedText =
+    Paint(Paint.ANTI_ALIAS_FLAG).flags or Paint.LINEAR_TEXT_FLAG or Paint.SUBPIXEL_TEXT_FLAG
+private val clockTexts = setOf(LiveTextName.TIME, LiveTextName.WEEKDAY, LiveTextName.MONTH, LiveTextName.DAY)
+private val skyTexts = setOf(LiveTextName.SKY, LiveTextName.HOUR_SKY)
 
-internal fun Context.writtenText(text: LiveText, widget: HomeWidget, area: WidgetArea, day: LocalDate): RemoteViews {
-    val font = widget.writtenFont()
+internal fun Context.writtenText(
+    text: LiveText,
+    widget: HomeWidget,
+    area: WidgetArea,
+    day: LocalDate,
+    weather: WeatherTexts? = null,
+): RemoteViews {
+    val font = if (text.name in skyTexts) WrittenFont.SANS else widget.writtenFont()
     return RemoteViews(packageName, font.layoutFor(text)).apply {
         setTextViewTextSize(R.id.live, DIP, text.size)
         setTextColor(R.id.live, text.color)
@@ -37,11 +48,34 @@ internal fun Context.writtenText(text: LiveText, widget: HomeWidget, area: Widge
         }
         when (text.name) {
             LiveTextName.TIME -> Unit
+
             LiveTextName.WEEKDAY -> setClockFormat(WEEKDAY_FORMAT)
+
             LiveTextName.MONTH -> setClockFormat(MONTH_FORMAT)
+
             LiveTextName.DAY -> setClockFormat(DAY_FORMAT)
+
             LiveTextName.DAYS_LEFT -> setTextViewText(R.id.live, "${widget.daysLeftOn(day)}")
+
+            else -> {
+                setInt(R.id.live, "setPaintFlags", unroundedText)
+                setTextViewText(R.id.live, weather?.valueOf(text))
+            }
         }
+    }
+}
+
+private fun WeatherTexts.valueOf(text: LiveText): String? {
+    val nextTime = hours.getOrNull(text.number)
+    return when (text.name) {
+        LiveTextName.TEMPERATURE -> temperature
+        LiveTextName.HIGH_AND_LOW -> highAndLow
+        LiveTextName.SKY -> sky
+        LiveTextName.SOURCE -> source
+        LiveTextName.HOUR -> nextTime?.hour
+        LiveTextName.HOUR_SKY -> nextTime?.sky
+        LiveTextName.HOUR_DEGREES -> nextTime?.degrees
+        else -> null
     }
 }
 
@@ -80,33 +114,37 @@ private enum class WrittenFont(
     val normalClock: Int,
     val boldClock: Int,
     val capitalsClock: Int,
-    val boldNumber: Int,
+    val normalText: Int,
+    val boldText: Int,
 ) {
     SANS(
         family = "sans-serif",
         normalClock = R.layout.widget_clock_sans_normal,
         boldClock = R.layout.widget_clock_sans_bold,
         capitalsClock = R.layout.widget_clock_sans_capitals,
-        boldNumber = R.layout.widget_text_sans_bold,
+        normalText = R.layout.widget_text_sans_normal,
+        boldText = R.layout.widget_text_sans_bold,
     ),
     SERIF(
         family = "serif",
         normalClock = R.layout.widget_clock_serif_normal,
         boldClock = R.layout.widget_clock_serif_bold,
         capitalsClock = R.layout.widget_clock_serif_capitals,
-        boldNumber = R.layout.widget_text_serif_bold,
+        normalText = R.layout.widget_text_serif_normal,
+        boldText = R.layout.widget_text_serif_bold,
     ),
     MONO(
         family = "monospace",
         normalClock = R.layout.widget_clock_mono_normal,
         boldClock = R.layout.widget_clock_mono_bold,
         capitalsClock = R.layout.widget_clock_mono_capitals,
-        boldNumber = R.layout.widget_text_mono_bold,
+        normalText = R.layout.widget_text_mono_normal,
+        boldText = R.layout.widget_text_mono_bold,
     ),
     ;
 
     fun layoutFor(text: LiveText): Int = when {
-        text.name == LiveTextName.DAYS_LEFT -> boldNumber
+        text.name !in clockTexts -> if (text.isBold) boldText else normalText
         text.isCapitals -> capitalsClock
         text.isBold -> boldClock
         else -> normalClock

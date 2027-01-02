@@ -15,6 +15,8 @@ sealed interface WidgetSetup {
     data object None : WidgetSetup
 
     data class Countdown(val day: LocalDate) : WidgetSetup
+
+    data class Weather(val city: City) : WidgetSetup
 }
 
 data class HomeWidget(override val id: HomeWidgetId, val recipe: Recipe, val setup: WidgetSetup) : WidgetCopy {

@@ -9,6 +9,8 @@ private const val IOS_NUMBERS =
     "core/designsystem/src/iosMain/kotlin/dev/taiphuong/motif/core/designsystem/Decimals.ios.kt"
 private const val IOS_WIDGET_LANGUAGE =
     "feature/widget/impl/src/iosMain/kotlin/dev/taiphuong/motif/feature/widget/impl/homescreen/PhoneLanguage.ios.kt"
+private const val IOS_WEATHER_CONNECTION =
+    "data/widget/src/iosMain/kotlin/dev/taiphuong/motif/data/widget/weather/UrlSessionWeatherConnection.ios.kt"
 
 class SharedCodeRulesTest {
     private val modulesThatAreNotShared = listOf("app/build.gradle.kts", "architecture-tests/build.gradle.kts")
@@ -236,10 +238,13 @@ class SharedCodeRulesTest {
         val domainFile = "domain/design/src/iosMain/kotlin/Planted.ios.kt"
         val domainFileWithDatabase = "domain/settings/src/iosMain/kotlin/Planted.ios.kt"
         val dataFile = "data/generation/src/iosMain/kotlin/Planted.ios.kt"
+        val widgetFile = "data/widget/src/iosMain/kotlin/Planted.ios.kt"
         val sources = mapOf(
             domainFile to "import platform.Foundation.NSString\nimport platform.UIKit.UIDevice",
             domainFileWithDatabase to "import sqlcipher.sqlite3_open_v2",
             dataFile to "import platform.Security.SecItemAdd\nval view = platform.WebKit.WKWebView()",
+            widgetFile to "import platform.darwin.NSObject",
+            IOS_WEATHER_CONNECTION to "import platform.Foundation.NSURLSession\nimport platform.darwin.NSObject",
             "domain/settings/src/iosMain/kotlin/Language.ios.kt" to "import platform.Foundation.NSLocale",
             "data/generation/src/iosMain/kotlin/Engine.ios.kt" to "import litertlm.litert_lm_engine_create",
             "core/database/src/iosMain/kotlin/Driver.ios.kt" to "import sqlcipher.sqlite3_open_v2",
@@ -252,6 +257,7 @@ class SharedCodeRulesTest {
                 domainFile to setOf("platform.UIKit"),
                 domainFileWithDatabase to setOf("sqlcipher"),
                 dataFile to setOf("platform.Security", "platform.WebKit"),
+                widgetFile to setOf("platform.darwin"),
             ),
             otherIosLibraries(sources),
         )
@@ -340,6 +346,7 @@ class SharedCodeRulesTest {
     private fun allowedIosLibraries(path: String): Set<String> = when {
         path == IOS_START_VIEW -> setOf("platform.UIKit")
         path == IOS_NUMBERS || path == IOS_WIDGET_LANGUAGE -> setOf("platform.Foundation")
+        path == IOS_WEATHER_CONNECTION -> iosLibrariesOfTheDomain + "platform.darwin"
         path.startsWith("data/generation/") -> iosLibrariesOfTheModelCode
         path.startsWith("core/database/") -> iosLibrariesOfTheDatabase
         pathInScreenModule.matches(path) -> emptySet()
