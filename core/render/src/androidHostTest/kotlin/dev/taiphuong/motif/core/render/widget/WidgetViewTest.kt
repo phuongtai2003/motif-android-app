@@ -24,12 +24,22 @@ import dev.taiphuong.motif.core.render.blocks.BlocksPalette
 import dev.taiphuong.motif.core.render.blocks.BlocksStyle
 import dev.taiphuong.motif.core.render.blocks.warm
 import dev.taiphuong.motif.core.render.toDesignTokens
+import dev.taiphuong.motif.core.testing.fixture.copenhagen
+import dev.taiphuong.motif.core.testing.fixture.hottestWeather
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.design.widget.WidgetSize
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
+import dev.taiphuong.motif.domain.widget.model.LiveTextName.HIGH_AND_LOW
+import dev.taiphuong.motif.domain.widget.model.LiveTextName.HOUR
+import dev.taiphuong.motif.domain.widget.model.LiveTextName.HOUR_DEGREES
+import dev.taiphuong.motif.domain.widget.model.LiveTextName.HOUR_SKY
+import dev.taiphuong.motif.domain.widget.model.LiveTextName.SKY
+import dev.taiphuong.motif.domain.widget.model.LiveTextName.SOURCE
+import dev.taiphuong.motif.domain.widget.model.LiveTextName.TEMPERATURE
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.rule.weatherWithoutForecast
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -51,19 +61,34 @@ class WidgetViewTest {
 
     @Test
     fun `no text leaves a widget or covers its picture and no value is cut in any font and size`() {
-        var widget by mutableStateOf(loudWidgets.first())
-        composeRule.setContent { key(widget) { widget.Draw() } }
+        assertEquals(emptyList(), problemsOf(loudWidgets))
+    }
 
-        val problems = loudWidgets.flatMap { next ->
-            widget = next
-            composeRule.waitForIdle()
-            val texts = composeRule
-                .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true)
-                .fetchSemanticsNodes()
-            next.problemsOf(texts, composeRule.density.density)
+    @Test
+    fun `live weather and the longest cities are whole in any font and size`() {
+        assertEquals(emptyList(), problemsOf(liveWeatherWidgets))
+    }
+
+    @Test
+    fun `live weather has one place and size for each text whatever the forecast says`() {
+        var weather by mutableStateOf(hottestWeather)
+        var liveTexts by mutableStateOf(LiveTexts())
+        composeRule.setContent {
+            key(liveTexts) {
+                HomeWidgetPage(cityInChip, WidgetArea(338, 354), sampleDay, liveTexts, weather = weather)
+            }
         }
+        composeRule.waitForIdle()
+        val textsOfHotDay = liveTexts.all()
 
-        assertEquals(emptyList(), problems)
+        weather = weatherWithoutForecast(copenhagen.name)
+        liveTexts = LiveTexts()
+        composeRule.waitForIdle()
+
+        val oneOfEach = listOf(TEMPERATURE, HIGH_AND_LOW, SKY, SOURCE).map { it to 0 }
+        val fourOfEach = listOf(HOUR, HOUR_SKY, HOUR_DEGREES).flatMap { name -> List(4) { name to it } }
+        assertEquals((oneOfEach + fourOfEach).toSet(), textsOfHotDay.map { it.name to it.number }.toSet())
+        assertEquals(textsOfHotDay.toSet(), liveTexts.all().toSet())
     }
 
     @Test
@@ -271,6 +296,19 @@ class WidgetViewTest {
         }
 
         assertEquals(emptyList(), problems)
+    }
+
+    private fun problemsOf(widgets: List<LoudWidget>): List<String> {
+        var widget by mutableStateOf(widgets.first())
+        composeRule.setContent { key(widget) { widget.Draw() } }
+        return widgets.flatMap { next ->
+            widget = next
+            composeRule.waitForIdle()
+            val texts = composeRule
+                .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true)
+                .fetchSemanticsNodes()
+            next.problemsOf(texts, composeRule.density.density)
+        }
     }
 
     private fun pixels(): IntArray = composeRule.onRoot().captureToImage().toPixelMap().buffer

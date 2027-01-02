@@ -11,8 +11,11 @@ import dev.taiphuong.motif.core.testing.fixture.strawberryClock
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.widget.model.City
 import dev.taiphuong.motif.domain.widget.model.DayDesign
 import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
+import dev.taiphuong.motif.domain.widget.model.Forecast
+import dev.taiphuong.motif.domain.widget.model.ForecastHour
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.LiveText
@@ -40,6 +43,8 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -102,6 +107,22 @@ private const val DAYS_OF_EARLIER_VERSION = """
     }
 """
 
+private const val PAGE_OF_EARLIER_VERSION = """
+    {
+      "version": 1,
+      "texts": [
+        {
+          "name": "DAYS_LEFT", "left": 12.5, "baseline": 84.0, "width": 110.0, "size": 56.0, "isBold": true,
+          "letterSpacing": -1.2, "color": -1, "isCentered": false, "isCapitals": false
+        }
+      ],
+      "pieces": []
+    }
+"""
+
+private const val FORECAST_OF_ONE_HOUR =
+    """{"version":1,"loadedAt":1810281600,"hours":[{"start":1810281600,"celsius":8.4,"code":51,"isDay":true}]}"""
+
 private val daysOfCountdown = WidgetDays(
     areas = listOf(WidgetArea(160, 160)),
     background = -1,
@@ -122,17 +143,33 @@ class FileHomeWidgetRepositoryTest {
     private var failJsonWrite = false
     private var failDelete = false
     private val operations = mutableListOf<String>()
+    private val openedFiles = mutableListOf<String>()
     private val rawFileSystem: FileSystem = FileSystem.SYSTEM
     private val firstDay = LocalDate(2027, 1, 2)
     private val dayDesigns = listOf(
         DayDesign(DesignId(12), sampleBlocks.first().recipe),
         DayDesign(DesignId(5), sampleDesign(5, "Quiet Tide").recipe),
     )
+    private val lagoonWeather = sampleWidgets.single { it.blocks?.widget == WidgetKind.WEATHER }
+    private val hoiAn = City("Hội An", "Quảng Nam", "Việt Nam", 15.88, 108.33, "Asia/Ho_Chi_Minh")
+    private val forecast = Forecast(
+        loadedAt = Instant.parse("2027-05-14T08:20:00Z"),
+        hours = List(192) {
+            ForecastHour(
+                Instant.parse("2027-05-13T17:00:00Z") + it.hours,
+                it / 4.0 - 20,
+                code = it % 4,
+                isDay =
+                    it % 2 == 0,
+            )
+        },
+    )
     private val folder: Path = newTestFolder()
     private val fileSystem: FileSystem = object : ForwardingFileSystem(rawFileSystem) {
         override fun source(file: Path): Source {
             if (failHomeRead && file == folder / "home.json") throw IOException("I/O error")
             if (file == unreadableFile) throw IOException("I/O error")
+            openedFiles += file.name
             return super.source(file)
         }
 
@@ -694,6 +731,125 @@ class FileHomeWidgetRepositoryTest {
     }
 
     @Test
+    fun `the city of a weather widget is stored with the copy`() = runTest {
+        val widget = assertNotNull(repository.makeReady(lagoonWeather, WidgetSetup.Weather(hoiAn)))
+
+        assertEquals(listOf<WidgetCopy>(widget), repository.widgets())
+        assertEquals(WidgetAtPlace.Found(widget), repository.widgetAt(PlaceId(7)))
+    }
+
+    @Test
+    fun `a damaged city never costs the widget copy`() = runTest {
+        val widget = assertNotNull(repository.makeReady(lagoonWeather, WidgetSetup.Weather(hoiAn)))
+        val whole = rawFileSystem.read(widgetFileOf(widget)) { readUtf8() }
+        val city = whole.substring(whole.indexOf("\"city\":"))
+
+        listOf(
+            "\"city\":null}",
+            "\"city\":{}}",
+            "\"city\":\"Hoi An\"}",
+            city.replace("15.88", "915.88"),
+            city.replace("108.33", "null"),
+            city.replace("\"name\"", "\"title\""),
+        ).forEach { damaged ->
+            rawFileSystem.write(widgetFileOf(widget)) { writeUtf8(whole.replace(city, damaged)) }
+
+            assertEquals(listOf<WidgetCopy>(widget.copy(setup = WidgetSetup.None)), repository.widgets(), damaged)
+        }
+    }
+
+    @Test
+    fun `a page of an earlier version is read and the number of a text is stored`() = runTest {
+        val widget = assertNotNull(repository.makeReady(lagoonWeather, WidgetSetup.Weather(hoiAn)))
+        val area = WidgetArea(406, 225)
+        val key = PageKey("always")
+        val widgetFolder = folder / "${widget.id.value}"
+        rawFileSystem.write(widgetFolder / "406x225 always.png") { write(byteArrayOf(9, 8, 7)) }
+        rawFileSystem.write(widgetFolder / "406x225 always.json") { writeUtf8(PAGE_OF_EARLIER_VERSION) }
+
+        val text = assertNotNull(repository.page(widget.id, area, key)).texts.single()
+        val third = text.copy(name = LiveTextName.HOUR, number = 2)
+        assertTrue(repository.savePage(widget.id, WidgetPage(area, key, listOf(third), byteArrayOf(1))))
+
+        assertEquals(0, text.number)
+        assertEquals(listOf(third), assertNotNull(repository.page(widget.id, area, key)).texts)
+    }
+
+    @Test
+    fun `a forecast is stored and replaced and deleted with the copy`() = runTest {
+        val widget = assertNotNull(repository.makeReady(lagoonWeather, WidgetSetup.Weather(hoiAn)))
+        assertNull(repository.forecastOf(widget.id))
+
+        assertTrue(repository.saveForecast(widget.id, forecast))
+        assertEquals(forecast, repository.forecastOf(widget.id))
+
+        val newer = Forecast(forecast.loadedAt + 3.hours, forecast.hours.drop(1))
+        assertTrue(repository.saveForecast(widget.id, newer))
+        repository.keepPages(widget.id, emptyMap())
+        assertEquals(newer, repository.forecastOf(widget.id))
+
+        repository.makeReady(strawberryClock, WidgetSetup.None)
+        repeat(3) { repository.makeReady(strawberryClock, WidgetSetup.None) }
+        repository.keepOnly { emptySet() }
+        assertNull(repository.forecastOf(widget.id))
+        assertFalse(rawFileSystem.exists(folder / "${widget.id.value}"))
+        assertFalse(repository.saveForecast(widget.id, forecast))
+        assertFalse(rawFileSystem.exists(folder / "${widget.id.value}"))
+    }
+
+    @Test
+    fun `a forecast that can not be written leaves the old one whole`() = runTest {
+        val widget = assertNotNull(repository.makeReady(lagoonWeather, WidgetSetup.Weather(hoiAn)))
+        assertTrue(repository.saveForecast(widget.id, forecast))
+        failJsonWrite = true
+
+        assertFalse(repository.saveForecast(widget.id, Forecast(forecast.loadedAt + 3.hours, emptyList())))
+
+        assertEquals(forecast, repository.forecastOf(widget.id))
+    }
+
+    @Test
+    fun `a damaged forecast is none`() = runTest {
+        val widget = assertNotNull(repository.makeReady(lagoonWeather, WidgetSetup.Weather(hoiAn)))
+        val file = folder / "${widget.id.value}" / "forecast.json"
+        rawFileSystem.write(file) { writeUtf8(FORECAST_OF_ONE_HOUR) }
+        assertEquals(8.4, assertNotNull(repository.forecastOf(widget.id)).hours.single().celsius)
+
+        listOf(
+            "",
+            "{half",
+            "[]",
+            FORECAST_OF_ONE_HOUR.replace("8.4", "null"),
+            FORECAST_OF_ONE_HOUR.replace("8.4", "1e999"),
+            FORECAST_OF_ONE_HOUR.replace("8.4", "\"8.4\""),
+            FORECAST_OF_ONE_HOUR.replace("51", "5.1"),
+            FORECAST_OF_ONE_HOUR.replace("\"loadedAt\":1810281600", "\"loadedAt\":1e300"),
+            FORECAST_OF_ONE_HOUR.replace("\"start\":1810281600", "\"start\":-1"),
+        ).forEach { damaged ->
+            rawFileSystem.write(file) { writeUtf8(damaged) }
+
+            assertNull(repository.forecastOf(widget.id), damaged)
+        }
+        unreadableFile = file
+        assertNull(repository.forecastOf(widget.id))
+    }
+
+    @Test
+    fun `a forecast file over 64 KB is none and is not opened`() = runTest {
+        val widget = assertNotNull(repository.makeReady(lagoonWeather, WidgetSetup.Weather(hoiAn)))
+        val file = folder / "${widget.id.value}" / "forecast.json"
+        val spaces = " ".repeat(64 * 1024 - FORECAST_OF_ONE_HOUR.length)
+        rawFileSystem.write(file) { writeUtf8(FORECAST_OF_ONE_HOUR + spaces) }
+        assertNotNull(repository.forecastOf(widget.id))
+        openedFiles.clear()
+
+        rawFileSystem.write(file) { writeUtf8("$FORECAST_OF_ONE_HOUR$spaces ") }
+
+        assertNull(repository.forecastOf(widget.id))
+        assertEquals(emptyList(), openedFiles)
+    }
+
+    @Test
     fun `widgets lists copies newest first and works inside keepOnly without deadlocking`() = runTest {
         assertEquals(emptyList(), repository.widgets())
         val first = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
@@ -742,6 +898,8 @@ class FileHomeWidgetRepositoryTest {
         assertEquals(emptySet(), unreachable.areasOf(id, key))
         assertFalse(unreachable.savePage(id, WidgetPage(area, key, emptyList(), byteArrayOf(1))))
         assertFalse(unreachable.saveDays(id, WidgetDays(listOf(area), -1, -16777216, emptyList())))
+        assertFalse(unreachable.saveForecast(id, forecast))
+        assertNull(unreachable.forecastOf(id))
         unreachable.deletePage(id, area, key)
         unreachable.keepPages(id, emptyMap())
     }

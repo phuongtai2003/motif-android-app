@@ -5,6 +5,7 @@ import dev.taiphuong.motif.data.widget.mapper.HomeIndex
 import dev.taiphuong.motif.data.widget.mapper.StoredPiece
 import dev.taiphuong.motif.data.widget.mapper.daysToJson
 import dev.taiphuong.motif.data.widget.mapper.pageToJson
+import dev.taiphuong.motif.data.widget.mapper.parseForecast
 import dev.taiphuong.motif.data.widget.mapper.parseHomeIndex
 import dev.taiphuong.motif.data.widget.mapper.parsePage
 import dev.taiphuong.motif.data.widget.mapper.parseWidgetCopy
@@ -12,6 +13,7 @@ import dev.taiphuong.motif.data.widget.mapper.toJson
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.widget.model.DayDesign
 import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
+import dev.taiphuong.motif.domain.widget.model.Forecast
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.PageKey
@@ -38,6 +40,8 @@ import okio.Path
 private const val HOME_FILE = "home.json"
 private const val WIDGET_FILE = "widget.json"
 private const val DAYS_FILE = "days.json"
+private const val FORECAST_FILE = "forecast.json"
+private const val MAX_FORECAST_BYTES = 64L * 1024
 private const val PNG_EXTENSION = ".png"
 private const val JSON_EXTENSION = ".json"
 private const val TEMP_EXTENSION = ".tmp"
@@ -266,6 +270,29 @@ internal class FileHomeWidgetRepository(
         }
     }
 
+    override suspend fun saveForecast(id: HomeWidgetId, forecast: Forecast): Boolean = withContext(dispatcher) {
+        lock.withLock {
+            try {
+                val root = folder()
+                readWidget(root, id) ?: return@withLock false
+                writeTextAtomically(root / "${id.value}" / FORECAST_FILE, forecast.toJson())
+                true
+            } catch (_: IOException) {
+                false
+            }
+        }
+    }
+
+    override suspend fun forecastOf(id: HomeWidgetId): Forecast? = withContext(dispatcher) {
+        try {
+            val file = folder() / "${id.value}" / FORECAST_FILE
+            val size = fileSystem.metadataOrNull(file)?.size ?: return@withContext null
+            if (size > MAX_FORECAST_BYTES) null else parseForecast(fileSystem.read(file) { readUtf8() })
+        } catch (_: IOException) {
+            null
+        }
+    }
+
     private fun copiesIn(root: Path): List<WidgetCopy> = fileSystem.list(root)
         .mapNotNull { it.name.toLongOrNull() }
         .sortedDescending()
@@ -312,6 +339,7 @@ internal class FileHomeWidgetRepository(
     private fun keptEntryNames(pages: Map<WidgetArea, Set<PageKey>>): Set<String> = buildSet {
         add(WIDGET_FILE)
         add(DAYS_FILE)
+        add(FORECAST_FILE)
         pages.forEach { (area, keys) ->
             keys.forEach { key ->
                 val base = "${area.width}x${area.height} ${key.value}"

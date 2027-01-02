@@ -25,6 +25,7 @@ import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.rule.daysLeftOn
 import dev.taiphuong.motif.domain.widget.rule.recipeOn
+import dev.taiphuong.motif.domain.widget.rule.weatherWithoutForecast
 import dev.taiphuong.motif.feature.widget.impl.Res
 import dev.taiphuong.motif.feature.widget.impl.widget_save_a_design_first
 import kotlinx.datetime.LocalDate
@@ -40,7 +41,15 @@ internal fun WidgetCopyPage(
 ) {
     when (widget) {
         is HomeWidget ->
-            HomeWidgetPage(widget.recipe, area, day, liveTexts, daysLeft = widget.daysLeftOn(day), names = names)
+            HomeWidgetPage(
+                recipe = widget.recipe,
+                area = area,
+                day = day,
+                liveTexts = liveTexts,
+                daysLeft = widget.daysLeftOn(day),
+                names = names,
+                weather = widget.weatherWithoutForecast(),
+            )
 
         is DesignOfTheDay -> {
             val recipe = widget.recipeOn(day)

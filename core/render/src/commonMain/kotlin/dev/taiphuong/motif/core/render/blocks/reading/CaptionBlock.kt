@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.taiphuong.motif.core.render.blocks.BlockColors
@@ -15,7 +16,8 @@ import dev.taiphuong.motif.core.render.part
 import dev.taiphuong.motif.domain.design.blocks.Block
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 
-private val CapitalsStyle = BlockTextStyle.SmallBold.copy(fontSize = 11.5.sp, letterSpacing = 1.1.sp)
+internal val CapitalsStyle = BlockTextStyle.SmallBold.copy(fontSize = 11.5.sp, letterSpacing = 1.1.sp)
+internal val ChipPadding = 12.dp
 
 @Composable
 internal fun CaptionBlock(block: Block, look: BlockLook, colors: BlockColors) {
@@ -28,13 +30,13 @@ internal fun CaptionBlock(block: Block, look: BlockLook, colors: BlockColors) {
 }
 
 @Composable
-private fun CaptionChip(text: String, colors: BlockColors) {
+internal fun CaptionChip(text: String, colors: BlockColors, style: TextStyle = BlockTextStyle.SmallBold) {
     Box(
         Modifier
             .part("accent")
             .background(colors.accent, CircleShape)
-            .padding(horizontal = 12.dp, vertical = 5.dp),
+            .padding(horizontal = ChipPadding, vertical = 5.dp),
     ) {
-        BlockText(text, BlockTextStyle.SmallBold, colors.onAccent, colorToken = "accent")
+        BlockText(text, style, colors.onAccent, colorToken = "accent")
     }
 }

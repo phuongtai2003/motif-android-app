@@ -16,10 +16,14 @@ import dev.taiphuong.motif.domain.widget.WidgetPainter
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.LiveText
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
+import dev.taiphuong.motif.domain.widget.model.Sky
 import dev.taiphuong.motif.domain.widget.model.TextPicture
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
+import dev.taiphuong.motif.domain.widget.rule.NO_FORECAST
+import dev.taiphuong.motif.domain.widget.rule.NO_VALUE
+import dev.taiphuong.motif.domain.widget.rule.WEATHER_SOURCE
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineDispatcher
@@ -83,7 +87,7 @@ internal class IosWidgetPainter(
     }
 
     private suspend fun piecesOf(recipe: Recipe, texts: List<LiveText>, names: DayNames): List<TextPicture> {
-        val namedPieces = texts.flatMap { piecesFor(it, names) }
+        val namedPieces = texts.filter { it.number == 0 }.flatMap { piecesFor(it, names) }
         if (namedPieces.isEmpty()) return emptyList()
         val places = mutableMapOf<Int, PiecePlace>()
         val width = sheetWidth(namedPieces)
@@ -133,19 +137,32 @@ internal class IosWidgetPainter(
 
     private fun piecesFor(live: LiveText, names: DayNames): List<NamedPiece> {
         val digits = (0..9).map { NamedPiece("$it", TextPiece(live, it.withPhoneDigits())) }
+        val colon = NamedPiece(":", TextPiece(live, ":", isBetweenDigits = true))
         return when (live.name) {
-            LiveTextName.TIME ->
-                digits +
-                    NamedPiece(":", TextPiece(live, ":", isBetweenDigits = true)) +
-                    NamedPiece("-", TextPiece(live, "–"))
+            LiveTextName.TIME -> digits + colon + NamedPiece("-", TextPiece(live, "–"))
 
             LiveTextName.WEEKDAY -> wordPieces(live, names.weekdays)
 
             LiveTextName.MONTH -> wordPieces(live, names.months)
 
             LiveTextName.DAY, LiveTextName.DAYS_LEFT -> digits
+
+            LiveTextName.TEMPERATURE, LiveTextName.HOUR_DEGREES -> digits + textPieces(live, listOf("-", "°", NO_VALUE))
+
+            LiveTextName.HIGH_AND_LOW -> digits + textPieces(live, listOf("-", "°", "▲", "▼", " ", NO_FORECAST))
+
+            LiveTextName.HOUR -> digits + colon + textPieces(live, listOf(" AM", " PM", NO_VALUE))
+
+            LiveTextName.SOURCE ->
+                digits + colon + textPieces(live, listOf(" AM", " PM", " · $WEATHER_SOURCE", WEATHER_SOURCE))
+
+            LiveTextName.SKY, LiveTextName.HOUR_SKY ->
+                textPieces(live, Sky.entries.flatMap { listOf(it.day, it.night) }.distinct())
         }
     }
+
+    private fun textPieces(live: LiveText, texts: List<String>): List<NamedPiece> =
+        texts.map { NamedPiece(it, TextPiece(live, it)) }
 
     private fun wordPieces(live: LiveText, words: List<String>): List<NamedPiece> =
         words.mapIndexed { index, word ->

@@ -18,14 +18,17 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isUnspecified
+import dev.taiphuong.motif.core.render.blocks.Emoji
 import dev.taiphuong.motif.core.render.toDesignTokens
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.widget.EXAMPLE_DAYS_LEFT
 import dev.taiphuong.motif.domain.widget.model.LiveText
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.TextPlate
+import dev.taiphuong.motif.domain.widget.model.WeatherTexts
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import kotlinx.datetime.LocalDate
 
@@ -44,7 +47,7 @@ class LiveTexts {
     internal var scale: Float = 1f
     internal var originX: Float = 0f
     internal var originY: Float = 0f
-    internal val texts = linkedMapOf<LiveTextName, LiveText>()
+    internal val texts = linkedMapOf<Pair<LiveTextName, Int>, LiveText>()
     internal val plates = mutableMapOf<LiveTextName, TextPlate>()
 
     fun all(): List<LiveText> = texts.values.map { text ->
@@ -64,6 +67,7 @@ fun HomeWidgetPage(
     modifier: Modifier = Modifier,
     daysLeft: Int = EXAMPLE_DAYS_LEFT,
     names: DayNames? = null,
+    weather: WeatherTexts? = null,
 ) {
     val tokens = remember(recipe) { recipe.toDesignTokens() }
     val size = area.size
@@ -94,6 +98,7 @@ fun HomeWidgetPage(
                 day = day,
                 daysLeft = daysLeft,
                 names = names,
+                weather = if (liveTexts == null) weather else weather?.let { widestWeather },
             )
         }
     }
@@ -121,6 +126,7 @@ internal fun Modifier.liveText(
     color: Color,
     isCentered: Boolean = false,
     isCapitals: Boolean = false,
+    number: Int = 0,
 ): Modifier {
     val live = LocalLiveTexts.current ?: return this
     if (name == null) return this
@@ -134,7 +140,7 @@ internal fun Modifier.liveText(
     return drawWithContent { }
         .onGloballyPositioned { coordinates ->
             val (x, y) = coordinates.positionInRoot()
-            live.texts[name] = LiveText(
+            live.texts[name to number] = LiveText(
                 name = name,
                 left = (x - live.originX) / live.rootDensity,
                 baseline = (y + baseline[0] - live.originY) / live.rootDensity,
@@ -146,6 +152,7 @@ internal fun Modifier.liveText(
                 isCentered = isCentered,
                 isCapitals = isCapitals,
                 plate = null,
+                number = number,
             )
         }
         .layout { measurable, constraints ->
@@ -153,4 +160,10 @@ internal fun Modifier.liveText(
             baseline[0] = placeable[FirstBaseline].toFloat()
             layout(placeable.width, placeable.height) { placeable.place(0, 0) }
         }
+}
+
+@Composable
+internal fun LiveEmoji(emoji: String, size: TextUnit, live: LiveTextName?, number: Int = 0) {
+    val style = TextStyle(fontSize = size)
+    Emoji(emoji, size, Modifier.liveText(live, style, Color.Black, isCentered = true, number = number))
 }

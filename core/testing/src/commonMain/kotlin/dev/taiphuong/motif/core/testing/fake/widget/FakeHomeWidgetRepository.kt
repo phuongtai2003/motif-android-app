@@ -3,6 +3,7 @@ package dev.taiphuong.motif.core.testing.fake.widget
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.widget.model.DayDesign
 import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
+import dev.taiphuong.motif.domain.widget.model.Forecast
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.PageKey
@@ -25,6 +26,7 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
     private val places = mutableMapOf<PlaceId, HomeWidgetId>()
     private val asked = mutableListOf<HomeWidgetId>()
     private val pages = mutableMapOf<Triple<HomeWidgetId, WidgetArea, PageKey>, WidgetPage>()
+    private val forecasts = mutableMapOf<HomeWidgetId, Forecast>()
     val savedDays: MutableMap<HomeWidgetId, WidgetDays> = mutableMapOf()
 
     var readyWidget: WidgetCopy? = null
@@ -80,6 +82,7 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
         widgets.keys.retainAll(keptIds)
         pages.keys.retainAll { it.first in keptIds }
         savedDays.keys.retainAll(keptIds)
+        forecasts.keys.retainAll(keptIds)
     }
 
     override suspend fun keepCopies(newest: Int, picked: Set<HomeWidgetId>) {
@@ -93,6 +96,7 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
         widgets.keys.retainAll(keptIds)
         pages.keys.retainAll { it.first in keptIds }
         savedDays.keys.retainAll(keptIds)
+        forecasts.keys.retainAll(keptIds)
     }
 
     override suspend fun page(id: HomeWidgetId, area: WidgetArea, key: PageKey): WidgetPage? =
@@ -116,6 +120,14 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
         savedDays[id] = days
         return true
     }
+
+    override suspend fun saveForecast(id: HomeWidgetId, forecast: Forecast): Boolean {
+        if (!canStore || id !in widgets) return false
+        forecasts[id] = forecast
+        return true
+    }
+
+    override suspend fun forecastOf(id: HomeWidgetId): Forecast? = forecasts[id]
 
     override suspend fun deletePage(id: HomeWidgetId, area: WidgetArea, key: PageKey) {
         pages.remove(Triple(id, area, key))

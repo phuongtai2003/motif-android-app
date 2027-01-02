@@ -25,8 +25,10 @@ import dev.taiphuong.motif.core.render.blocks.FlowerShape
 import dev.taiphuong.motif.core.render.blocks.borderOfDesign
 import dev.taiphuong.motif.core.render.blocks.shape
 import dev.taiphuong.motif.core.render.part
+import dev.taiphuong.motif.core.render.widget.LiveEmoji
 import dev.taiphuong.motif.domain.design.blocks.Block
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
+import dev.taiphuong.motif.domain.widget.model.LiveTextName
 
 private val NarrowestScene = 200.dp
 
@@ -38,20 +40,21 @@ internal fun PictureBlock(
     height: Dp,
     tokens: DesignTokens,
     colors: BlockColors,
+    live: LiveTextName? = null,
 ) {
     val emoji = block.value(0)
     val size = minOf(width, height)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         when {
-            look == BlockLook.PICTURE_PLAIN -> Emoji(emoji, (size.value * 0.72f).sp)
+            look == BlockLook.PICTURE_PLAIN -> LiveEmoji(emoji, (size.value * 0.72f).sp, live)
 
-            look == BlockLook.PICTURE_FLOWER -> Sticker(emoji, size, 0.46f, FlowerShape, Modifier, colors)
+            look == BlockLook.PICTURE_FLOWER -> Sticker(emoji, size, 0.46f, FlowerShape, Modifier, colors, live)
 
             look == BlockLook.PICTURE_SCENE && width > NarrowestScene -> Scene(emoji, size, tokens, colors)
 
             else -> {
                 val border = Modifier.part("borderWidth").borderOfDesign(tokens, colors.text, CircleShape)
-                Sticker(emoji, size, 0.5f, CircleShape, border, colors)
+                Sticker(emoji, size, 0.5f, CircleShape, border, colors, live)
             }
         }
     }
@@ -65,6 +68,7 @@ private fun Sticker(
     shape: Shape,
     border: Modifier,
     colors: BlockColors,
+    live: LiveTextName?,
 ) {
     Box(
         modifier = Modifier
@@ -74,7 +78,7 @@ private fun Sticker(
             .then(border),
         contentAlignment = Alignment.Center,
     ) {
-        Emoji(emoji, (size.value * emojiPart).sp)
+        LiveEmoji(emoji, (size.value * emojiPart).sp, live)
     }
 }
 

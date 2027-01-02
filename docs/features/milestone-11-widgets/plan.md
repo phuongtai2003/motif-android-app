@@ -39,7 +39,7 @@ Staying right:
 - **AC-8** Date, month, countdown, progress and quote change by themselves, also when Motif wasn't opened for 30 days.
 - **AC-9** A widget stays after a restart, an update of Motif and the deletion of its design.
 - **AC-10** Without a connection, weather shows the last forecast for up to 7 days, then "–".
-- **AC-11** Only weather goes online, and only while a weather widget is on the home screen or a city is searched. It sends the typed city name or the city's position, and Motif never asks for the phone's location.
+- **AC-11** Only weather goes online, and only while a weather widget is on the home screen or a city is searched. It sends the typed city name with the phone's language, or the city's position, and each time the app's name. Motif never asks for the phone's location.
 - **AC-12** Library offers the design of the day. It shows another of the newest 7 saved designs each day, and starts over after the last one.
 
 ## Approach
