@@ -107,7 +107,7 @@ This replaces `WidgetMoment` and `widgetMoments` of `plan.md`. Days stay right w
 | What | Why |
 |---|---|
 | Alarm at midnight, with a window of 10 minutes | Needs no permission. It doesn't wake the phone. A late one runs when the phone wakes. Each midnight has its own alarm |
-| Android's own update, every 6 hours | A lost alarm |
+| Android's own update, every hour | A lost alarm. Some phones delete Motif's alarm each time it leaves the screen, and only this is left |
 | Android's update after a restart, an update of Motif or a new app icon | Alarms are gone after a restart |
 | A new time zone, clock or language | Day or words change. A date widget is drawn again for a new language, because its size comes from the longest name |
 | Opening Motif | A phone that stops background work |
@@ -227,3 +227,10 @@ Pull request 2:
 - [x] Review: nine problems, eight fixed. The alarm may ring once more after the last widget is removed (2 January 2027, 7d66d866)
 - [x] Testing on emulators: T-7 and T-10 to T-17 pass, after two fixes (2 January 2027, 8d5e4e58). Open: a real Android phone
 - [x] Security testing: nothing that must be fixed (2 January 2027, 7d66d866)
+
+Pull request 3, from the check on a real Android phone:
+
+- [x] Adding by hand, look, clock, resize and tap on a real Android phone. Four problems: three fixed, the wide margins stay (2 January 2027, 220ec9be)
+- [x] Review: six rare cases, none changed (2 January 2027, 220ec9be)
+- [x] Testing on an emulator: a home screen that shows its question works as before (2 January 2027, 220ec9be)
+- [ ] One night on a real Android phone
