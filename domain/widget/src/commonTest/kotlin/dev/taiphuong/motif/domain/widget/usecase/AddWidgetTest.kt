@@ -4,6 +4,8 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeScreen
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeWidgetRepository
 import dev.taiphuong.motif.core.testing.fake.widget.FakeWidgetPainter
+import dev.taiphuong.motif.core.testing.fixture.copenhagen
+import dev.taiphuong.motif.core.testing.fixture.forecastLoadedAt
 import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
 import dev.taiphuong.motif.core.testing.fixture.sampleWidgets
 import dev.taiphuong.motif.core.testing.fixture.strawberryClock
@@ -12,10 +14,12 @@ import dev.taiphuong.motif.domain.design.widget.WidgetSize
 import dev.taiphuong.motif.domain.widget.model.AddWidgetResult
 import dev.taiphuong.motif.domain.widget.model.DayDesign
 import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
+import dev.taiphuong.motif.domain.widget.model.Forecast
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.LiveText
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.TextPlate
+import dev.taiphuong.motif.domain.widget.model.WeatherTexts
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
@@ -32,6 +36,7 @@ import kotlinx.datetime.LocalDate
 class AddWidgetTest {
     private val today = LocalDate(2027, 5, 14)
     private val countdown = sampleWidgets.first { it.blocks?.widget == WidgetKind.COUNTDOWN }
+    private val lagoonWeather = sampleWidgets.first { it.blocks?.widget == WidgetKind.WEATHER }
     private val dayDesigns = sampleBlocks.take(2).mapIndexed { index, it -> DayDesign(DesignId(index + 1L), it.recipe) }
 
     @Test
@@ -106,6 +111,36 @@ class AddWidgetTest {
         assertEquals(AddWidgetResult.ASKED, result)
         val ready = assertIs<HomeWidget>(repository.readyWidget)
         assertEquals(WidgetSetup.Countdown(LocalDate(2027, 6, 1)), ready.setup)
+    }
+
+    @Test
+    fun `weather without a city asks for a city without storing anything`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val homeScreen = FakeHomeScreen()
+        val addWidget = AddWidget(repository, FakeWidgetPainter(), homeScreen) { today }
+
+        val result = addWidget(lagoonWeather)
+
+        assertEquals(AddWidgetResult.NEEDS_CITY, result)
+        assertNull(repository.readyWidget)
+        assertEquals(emptyList(), homeScreen.asked)
+    }
+
+    @Test
+    fun `weather is stored with its forecast before the home screen is asked with the weather of now`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val painter = FakeWidgetPainter()
+        val homeScreen = FakeHomeScreen()
+        val forecast = forecastLoadedAt(homeScreen.now)
+        var storedWhenAsked: Forecast? = null
+        homeScreen.onAsk = { widget, _ -> storedWhenAsked = repository.forecastOf(widget.id) }
+        val addWidget = AddWidget(repository, painter, homeScreen) { today }
+
+        val result = addWidget(lagoonWeather, WidgetSetup.Weather(copenhagen), forecast)
+
+        assertEquals(AddWidgetResult.ASKED, result)
+        assertEquals(forecast, storedWhenAsked)
+        assertEquals(listOf<WeatherTexts?>(homeScreen.weatherNow(copenhagen, forecast)), painter.weatherOfPreviews)
     }
 
     @Test

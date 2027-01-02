@@ -14,6 +14,10 @@ import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.design.widget.readWidget
+import dev.taiphuong.motif.domain.widget.model.City
+import dev.taiphuong.motif.domain.widget.model.Forecast
+import dev.taiphuong.motif.domain.widget.model.WeatherTexts
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 
 private val previewRecipe = Recipe(
@@ -29,6 +33,11 @@ private val previewRecipe = Recipe(
     ),
 )
 
+private val weatherRecipe = previewRecipe.copy(
+    title = "Lagoon",
+    blocks = readWidget("label: Copenhagen", WidgetKind.WEATHER),
+)
+
 private val previewState = AddWidgetUiState(
     recipe = previewRecipe,
     step = AddWidgetStep.COUNTDOWN,
@@ -37,13 +46,32 @@ private val previewState = AddWidgetUiState(
     today = LocalDate(2027, 5, 14),
 )
 
+private val weatherPreviewState = AddWidgetUiState(
+    recipe = weatherRecipe,
+    step = AddWidgetStep.CITY,
+    today = LocalDate(2027, 5, 14),
+    weather = WeatherUiState(
+        text = "Copenhagen",
+        city = City("Copenhagen", "Capital Region", "Denmark", 55.68, 12.57, "Europe/Copenhagen"),
+        forecast = Forecast(Instant.fromEpochSeconds(0), emptyList()),
+        texts = WeatherTexts("4°", "▲ 5°  ▼ 1°", "🌧️", "09:00 · Open-Meteo.com", emptyList(), sentence = ""),
+    ),
+)
+
 @Preview(widthDp = 412, heightDp = 915)
 @Composable
-internal fun AddWidgetPreview() {
+internal fun AddWidgetPreview() = PreviewOf(previewState)
+
+@Preview(widthDp = 412, heightDp = 915)
+@Composable
+internal fun AddWeatherWidgetPreview() = PreviewOf(weatherPreviewState)
+
+@Composable
+private fun PreviewOf(state: AddWidgetUiState) {
     MotifTheme(darkTheme = false) {
         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
             AddWidgetContent(
-                state = previewState,
+                state = state,
                 snackbarHostState = remember { SnackbarHostState() },
                 onIntent = {},
             )

@@ -6,6 +6,7 @@ import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeScreen
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeWidgetRepository
+import dev.taiphuong.motif.core.testing.fake.widget.FakeWeatherService
 import dev.taiphuong.motif.core.testing.fake.widget.FakeWidgetPainter
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.widget.model.DayDesign
@@ -16,6 +17,7 @@ import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
 import dev.taiphuong.motif.domain.widget.usecase.AddWidget
 import dev.taiphuong.motif.domain.widget.usecase.FollowSavedDesigns
+import dev.taiphuong.motif.domain.widget.usecase.KeepForecastsFresh
 import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
 import dev.taiphuong.motif.domain.widget.usecase.ObserveDesignsOfTheDay
 import dev.taiphuong.motif.feature.widget.impl.savedDesigns
@@ -182,7 +184,9 @@ class DesignOfTheDayViewModelTest {
 
     private fun viewModel(savedState: SavedStateHandle = SavedStateHandle()): DesignOfTheDayViewModel {
         val observeDesignsOfTheDay = ObserveDesignsOfTheDay(designs, FakeTemplateRepository())
-        val keepWidgetsRight = KeepWidgetsRight(homeScreen, widgetRepository, painter) { sampleToday }
+        val keepForecastsFresh = KeepForecastsFresh(homeScreen, widgetRepository, FakeWeatherService())
+        val keepWidgetsRight =
+            KeepWidgetsRight(homeScreen, widgetRepository, painter, keepForecastsFresh) { sampleToday }
         return DesignOfTheDayViewModel(
             observeDesignsOfTheDay = observeDesignsOfTheDay,
             addWidget = AddWidget(widgetRepository, painter, homeScreen) { sampleToday },

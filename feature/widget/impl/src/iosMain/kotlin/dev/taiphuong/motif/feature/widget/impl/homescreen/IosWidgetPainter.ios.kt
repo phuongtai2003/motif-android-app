@@ -18,6 +18,7 @@ import dev.taiphuong.motif.domain.widget.model.LiveText
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.Sky
 import dev.taiphuong.motif.domain.widget.model.TextPicture
+import dev.taiphuong.motif.domain.widget.model.WeatherTexts
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
@@ -61,13 +62,16 @@ internal class IosWidgetPainter(
             WidgetPage(area, widget.pageKeyOn(day, language), texts, picture, pieces)
         }
 
-    override suspend fun paintPreview(widget: WidgetCopy, area: WidgetArea, day: LocalDate): WidgetPage? =
-        withContext(encoding) {
-            val language = currentLanguage()
-            val names = phoneDayNames(language)
-            val picture = page(widget, area, day, liveTexts = null, names = names)
-            WidgetPage(area, widget.pageKeyOn(day, language), emptyList(), picture)
-        }
+    override suspend fun paintPreview(
+        widget: WidgetCopy,
+        area: WidgetArea,
+        day: LocalDate,
+        weather: WeatherTexts?,
+    ): WidgetPage? = withContext(encoding) {
+        val language = currentLanguage()
+        val picture = page(widget, area, day, liveTexts = null, phoneDayNames(language), weather)
+        WidgetPage(area, widget.pageKeyOn(day, language), emptyList(), picture)
+    }
 
     private suspend fun page(
         widget: WidgetCopy,
@@ -75,9 +79,10 @@ internal class IosWidgetPainter(
         day: LocalDate,
         liveTexts: LiveTexts?,
         names: DayNames,
+        weather: WeatherTexts? = null,
     ): ByteArray {
         val image = draw((area.width * scale).roundToInt(), (area.height * scale).roundToInt()) {
-            WidgetCopyPage(widget, area, day, liveTexts, names)
+            WidgetCopyPage(widget, area, day, liveTexts, names, weather)
         }
         return try {
             image.encodePng()

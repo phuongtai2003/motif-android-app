@@ -78,7 +78,7 @@ Reference feature: Feed. Copy its shape.
 - **Saves:** only `RateDesign` calls `save`, `unsave`, `saveCopy`, `saveCreated`, `addDesign`, `hide` and `show` of the repositories, so that each one teaches.
 - **Database:** only `:core:database` names Room and SQLCipher. A changed table needs a schema file and a migration test.
 - **Models:** only `models.json` names a model, and only `ModelSession` calls the engine.
-- **Network:** only `HttpModelTransfer`, `UrlSessionModelTransfer`, `HttpWeatherConnection` and `UrlSessionWeatherConnection` open a connection. Nothing opens an address, shares text or asks for the phone's location. Ask first.
+- **Network:** only `HttpModelTransfer`, `UrlSessionModelTransfer`, `HttpWeatherConnection`, `UrlSessionWeatherConnection` and, in Swift, `WeatherForecast.swift` open a connection. Only `WeatherCredit.kt` opens an address, always the same one. Nothing shares text or asks for the phone's location. Ask first.
 - **Logs:** none, except the model name in `LiteRtModelEngine`.
 - **Panes, sheets, bar and rail:** only `:shared` names their libraries. A new sheet goes into `isSheet()`.
 - **Platform code:** `expect` in `commonMain`, `actual` in `Xxx.android.kt` and `Xxx.ios.kt`. No screen or ViewModel for one platform. Swift stays small: the start of the app and the widget extension.

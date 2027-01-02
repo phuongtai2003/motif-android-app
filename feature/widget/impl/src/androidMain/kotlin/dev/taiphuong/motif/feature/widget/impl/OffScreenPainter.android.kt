@@ -1,9 +1,10 @@
 package dev.taiphuong.motif.feature.widget.impl
 
 import android.graphics.Bitmap
-import dev.taiphuong.motif.core.render.widget.DayNames
+import androidx.compose.runtime.Composable
 import dev.taiphuong.motif.core.render.widget.LiveTexts
 import dev.taiphuong.motif.domain.widget.WidgetPainter
+import dev.taiphuong.motif.domain.widget.model.WeatherTexts
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
@@ -32,19 +33,24 @@ internal class OffScreenPainter(
     override suspend fun paint(widget: WidgetCopy, area: WidgetArea, day: LocalDate): WidgetPage? =
         withTimeoutOrNull(LONGEST_PICTURE) { pageOrNull(widget, area, day, LiveTexts()) }
 
-    override suspend fun paintPreview(widget: WidgetCopy, area: WidgetArea, day: LocalDate): WidgetPage? =
-        pageOrNull(widget, area, day, liveTexts = null)
+    override suspend fun paintPreview(
+        widget: WidgetCopy,
+        area: WidgetArea,
+        day: LocalDate,
+        weather: WeatherTexts?,
+    ): WidgetPage? = pageOrNull(widget, area, day, liveTexts = null, weather)
 
     private suspend fun pageOrNull(
         widget: WidgetCopy,
         area: WidgetArea,
         day: LocalDate,
         liveTexts: LiveTexts?,
+        weather: WeatherTexts? = null,
     ): WidgetPage? = try {
         val locale = phoneLocale()
         val language = phoneLanguage(locale)
         val names = phoneDayNames(locale)
-        val picture = draw(widget, area, day, liveTexts, names)
+        val picture = draw { WidgetCopyPage(widget, area, day, liveTexts, names, weather) }
         WidgetPage(
             area = area,
             key = widget.pageKeyOn(day, language),
@@ -57,15 +63,8 @@ internal class OffScreenPainter(
         null
     }
 
-    private suspend fun draw(
-        widget: WidgetCopy,
-        area: WidgetArea,
-        day: LocalDate,
-        liveTexts: LiveTexts?,
-        names: DayNames,
-    ): Bitmap = withContext(mainDispatcher) {
-        display.draw { WidgetCopyPage(widget, area, day, liveTexts, names) }
-    }
+    private suspend fun draw(page: @Composable () -> Unit): Bitmap =
+        withContext(mainDispatcher) { display.draw(page) }
 
     private fun Bitmap.toPng(): ByteArray {
         val readablePicture = copy(Bitmap.Config.ARGB_8888, false)

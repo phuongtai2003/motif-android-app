@@ -26,6 +26,7 @@ class KeepWidgetsRight(
     private val homeScreen: HomeScreen,
     private val repository: HomeWidgetRepository,
     private val painter: WidgetPainter,
+    private val keepForecastsFresh: KeepForecastsFresh,
     private val random: Random = Random.Default,
     private val today: () -> LocalDate = ::today,
 ) {
@@ -38,6 +39,12 @@ class KeepWidgetsRight(
             homeScreen.cleanUp(repository)
             if (drawAhead(homeScreen.places())) homeScreen.showUpdates()
         }
+        keepForecastsFresh()
+    }
+
+    suspend fun showThisHour() {
+        showToday()
+        keepForecastsFresh()
     }
 
     suspend fun showToday() {

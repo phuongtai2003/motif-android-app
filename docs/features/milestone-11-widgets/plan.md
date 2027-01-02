@@ -119,7 +119,6 @@ Files and weather are in `:data:widget`, the drawing in `:core:render`, the widg
 - **After "Add" on Android,** Motif goes to the home screen. The user sees the widget, and the home screen gets time to place it: on the emulator it crashed at the fourth widget added in a row, and lost all four.
 - **Tinted and clear icons on iOS:** the widget keeps its colors, because all of it is pictures that fill the widget.
 - **Ready-made widgets** exist for each theme, like the other types.
-- **Weather has no "Add to home screen"** until part 5 is merged.
 
 ## Decisions
 

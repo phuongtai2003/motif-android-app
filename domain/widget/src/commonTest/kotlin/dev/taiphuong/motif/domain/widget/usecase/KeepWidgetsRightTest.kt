@@ -2,7 +2,11 @@ package dev.taiphuong.motif.domain.widget.usecase
 
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeScreen
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeWidgetRepository
+import dev.taiphuong.motif.core.testing.fake.widget.FakeWeatherService
 import dev.taiphuong.motif.core.testing.fake.widget.FakeWidgetPainter
+import dev.taiphuong.motif.core.testing.fixture.copenhagen
+import dev.taiphuong.motif.core.testing.fixture.forecastLoadedAt
+import dev.taiphuong.motif.core.testing.fixture.sampleWidgets
 import dev.taiphuong.motif.core.testing.fixture.slowMonth
 import dev.taiphuong.motif.core.testing.fixture.strawberryClock
 import dev.taiphuong.motif.domain.design.blocks.ARRANGED_TEMPLATE
@@ -11,6 +15,7 @@ import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.design.widget.readWidget
 import dev.taiphuong.motif.domain.widget.HomeScreen
+import dev.taiphuong.motif.domain.widget.WidgetPainter
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
@@ -18,6 +23,7 @@ import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
+import dev.taiphuong.motif.domain.widget.repository.WeatherService
 import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
 import kotlin.random.Random
@@ -51,7 +57,7 @@ class KeepWidgetsRightTest {
         repository.put(widget.id, place)
         val homeScreen = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
         val painter = FakeWidgetPainter()
-        val keepRight = KeepWidgetsRight(homeScreen, repository, painter) { dayZero }
+        val keepRight = keepWidgetsRight(homeScreen, repository, painter) { dayZero }
 
         keepRight()
 
@@ -79,7 +85,7 @@ class KeepWidgetsRightTest {
             val homeScreen = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
             val painter = FakeWidgetPainter()
             var currentDay = dayZero
-            val keepRight = KeepWidgetsRight(homeScreen, repository, painter) { currentDay }
+            val keepRight = keepWidgetsRight(homeScreen, repository, painter) { currentDay }
 
             keepRight()
             painter.painted.clear()
@@ -144,7 +150,7 @@ class KeepWidgetsRightTest {
         val repository = FakeHomeWidgetRepository()
         val widget = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
         val home = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
-        val refresh = KeepWidgetsRight(home, repository, FakeWidgetPainter()) { dayZero }
+        val refresh = keepWidgetsRight(home, repository, FakeWidgetPainter()) { dayZero }
         refresh()
         home.currentPlaces = mapOf(place to setOf(small))
         repository.canStore = false
@@ -160,7 +166,7 @@ class KeepWidgetsRightTest {
         val widget = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
         val home = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
         val painter = FakeWidgetPainter()
-        val refresh = KeepWidgetsRight(home, repository, painter) { dayZero }
+        val refresh = keepWidgetsRight(home, repository, painter) { dayZero }
         var secondRun: Job? = null
         painter.onPaint = { model, targetArea, date ->
             if (targetArea == area && date == LocalDate(2027, 5, 15)) {
@@ -181,7 +187,7 @@ class KeepWidgetsRightTest {
     fun `a manual place without a ready widget receives an update`() = runTest {
         val home = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
 
-        KeepWidgetsRight(home, FakeHomeWidgetRepository(), FakeWidgetPainter()) { dayZero }.invoke()
+        keepWidgetsRight(home, FakeHomeWidgetRepository(), FakeWidgetPainter()) { dayZero }.invoke()
 
         assertEquals(listOf(place), home.updated)
     }
@@ -201,7 +207,7 @@ class KeepWidgetsRightTest {
                 repository.keepOnly(places)
             }
         }
-        val refresh = KeepWidgetsRight(home, delayed, painter) { dayZero }
+        val refresh = keepWidgetsRight(home, delayed, painter) { dayZero }
         val firstRun = launch { refresh() }
         enteredKeepOnly.await()
         home.currentPlaces = mapOf(place to setOf(area))
@@ -237,7 +243,7 @@ class KeepWidgetsRightTest {
             currentPlaces = mapOf(datePlace to setOf(area), clockPlace to setOf(area)),
         )
         val painter = FakeWidgetPainter(language = { home.language })
-        val refresh = KeepWidgetsRight(home, repository, painter) { dayZero }
+        val refresh = keepWidgetsRight(home, repository, painter) { dayZero }
 
         refresh()
         painter.painted.clear()
@@ -256,7 +262,7 @@ class KeepWidgetsRightTest {
         val widget = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
         repository.put(widget.id, place)
         val home = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
-        val refresh = KeepWidgetsRight(home, repository, FakeWidgetPainter()) { dayZero }
+        val refresh = keepWidgetsRight(home, repository, FakeWidgetPainter()) { dayZero }
         refresh()
         assertEquals(40, repository.keysOf(widget.id, area).size)
 
@@ -277,7 +283,7 @@ class KeepWidgetsRightTest {
         repository.put(other.id, otherPlace)
         val home = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area), otherPlace to setOf(area)))
         val painter = FakeWidgetPainter()
-        val refresh = KeepWidgetsRight(home, repository, painter) { dayZero }
+        val refresh = keepWidgetsRight(home, repository, painter) { dayZero }
         refresh()
         home.updated.clear()
         home.currentPlaces = mapOf(place to setOf(small), otherPlace to setOf(area))
@@ -299,7 +305,7 @@ class KeepWidgetsRightTest {
             if (date > dayZero) null else pageOf(model, targetArea, date, home.language)
         }
 
-        KeepWidgetsRight(home, repository, painter) { dayZero }.invoke()
+        keepWidgetsRight(home, repository, painter) { dayZero }.invoke()
 
         assertEquals(listOf(dayZero, dayZero.plus(1, DateTimeUnit.DAY)), painter.painted.map { it.third })
         assertEquals(1, repository.keysOf(widget.id, area).size)
@@ -318,7 +324,7 @@ class KeepWidgetsRightTest {
             if (date > dayZero) awaitCancellation()
             pageOf(model, targetArea, date, home.language)
         }
-        val keepRight = KeepWidgetsRight(home, repository, painter) { dayZero }
+        val keepRight = keepWidgetsRight(home, repository, painter) { dayZero }
         val longRun = launch { keepRight() }
         testScheduler.runCurrent()
         home.currentPlaces = mapOf(place to setOf(area), newPlace to setOf(small))
@@ -339,7 +345,7 @@ class KeepWidgetsRightTest {
         repository.put(widget.id, place)
         val home = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
         val painter = FakeWidgetPainter()
-        val keepRight = KeepWidgetsRight(home, repository, painter) { dayZero }
+        val keepRight = keepWidgetsRight(home, repository, painter) { dayZero }
         keepRight()
         home.currentPlaces = mapOf(place to setOf(area, small))
         painter.onPaint = { _, _, _ -> awaitCancellation() }
@@ -360,7 +366,7 @@ class KeepWidgetsRightTest {
         val repository = FakeHomeWidgetRepository()
         val home = FakeHomeScreen(kinds = emptySet(), currentPlaces = mapOf(place to setOf(area)))
 
-        KeepWidgetsRight(home, repository, FakeWidgetPainter()) { dayZero }.invoke()
+        keepWidgetsRight(home, repository, FakeWidgetPainter()) { dayZero }.invoke()
 
         assertNull(repository.keptPlaces)
         assertEquals(emptyList(), home.updated)
@@ -373,7 +379,7 @@ class KeepWidgetsRightTest {
         val pendingRequest = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
         val otherPlace = PlaceId(2)
         val home = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
-        val refresh = KeepWidgetsRight(home, repository, FakeWidgetPainter()) { dayZero }
+        val refresh = keepWidgetsRight(home, repository, FakeWidgetPainter()) { dayZero }
 
         refresh.showToday(place)
         assertEquals(WidgetAtPlace.Found(pendingRequest), repository.widgetAt(place))
@@ -403,7 +409,7 @@ class KeepWidgetsRightTest {
             currentDay = nextDay
             pageOf(widget, targetArea, date, launcher.language)
         })
-        val refresh = KeepWidgetsRight(home, repository, painter) { currentDay }
+        val refresh = keepWidgetsRight(home, repository, painter) { currentDay }
 
         refresh()
 
@@ -428,7 +434,7 @@ class KeepWidgetsRightTest {
             }
             pageOf(widget, targetArea, date, home.language)
         })
-        val refresh = KeepWidgetsRight(home, repository, painter) { dayZero }
+        val refresh = keepWidgetsRight(home, repository, painter) { dayZero }
         val earlierRun = launch { refresh() }
         drawingAhead.await()
 
@@ -448,7 +454,7 @@ class KeepWidgetsRightTest {
         clockRepository.put(clock.id, place)
         val clockHome = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
 
-        KeepWidgetsRight(clockHome, clockRepository, FakeWidgetPainter()) { dayZero }.invoke()
+        keepWidgetsRight(clockHome, clockRepository, FakeWidgetPainter()) { dayZero }.invoke()
 
         assertEquals(1, clockHome.updatesShown)
 
@@ -456,7 +462,7 @@ class KeepWidgetsRightTest {
         val month = assertNotNull(monthRepository.makeReady(slowMonth, WidgetSetup.None))
         monthRepository.put(month.id, place)
         val monthHome = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
-        val monthKeepRight = KeepWidgetsRight(monthHome, monthRepository, FakeWidgetPainter()) { dayZero }
+        val monthKeepRight = keepWidgetsRight(monthHome, monthRepository, FakeWidgetPainter()) { dayZero }
 
         monthKeepRight()
         assertEquals(2, monthHome.updatesShown)
@@ -472,7 +478,7 @@ class KeepWidgetsRightTest {
             if (date > dayZero) null else pageOf(widget, targetArea, date, failingHome.language)
         })
 
-        KeepWidgetsRight(failingHome, failingRepository, failingPainter) { dayZero }.invoke()
+        keepWidgetsRight(failingHome, failingRepository, failingPainter) { dayZero }.invoke()
 
         assertEquals(1, failingHome.updatesShown)
     }
@@ -487,7 +493,7 @@ class KeepWidgetsRightTest {
             widgetPlace to setOf(area)
         }
         val home = FakeHomeScreen(currentPlaces = places)
-        val keepRight = KeepWidgetsRight(home, repository, FakeWidgetPainter()) { dayZero }
+        val keepRight = keepWidgetsRight(home, repository, FakeWidgetPainter()) { dayZero }
 
         keepRight()
 
@@ -512,7 +518,7 @@ class KeepWidgetsRightTest {
         val expectedOrder = widgetsByPlace.keys.shuffled(Random(1)).map(widgetsByPlace::getValue)
         assertNotEquals(widgetsByPlace.values.toList(), expectedOrder)
 
-        KeepWidgetsRight(home, repository, painter, Random(1)) { dayZero }.showToday()
+        keepWidgetsRight(home, repository, painter, random = Random(1)) { dayZero }.showToday()
 
         assertEquals(expectedOrder, painter.painted.map { it.first })
     }
@@ -532,7 +538,7 @@ class KeepWidgetsRightTest {
         val expectedOrder = widgets.map { it.second }.shuffled(Random(1))
         assertNotEquals(widgets.map { it.second }, expectedOrder)
 
-        KeepWidgetsRight(home, repository, painter, Random(1)) { dayZero }.invoke()
+        keepWidgetsRight(home, repository, painter, random = Random(1)) { dayZero }.invoke()
 
         assertEquals(expectedOrder, painter.painted.map { it.first }.distinct())
     }
@@ -553,7 +559,7 @@ class KeepWidgetsRightTest {
         )
         val painter = FakeWidgetPainter()
 
-        KeepWidgetsRight(home, flakyRepository, painter) { dayZero }.invoke()
+        keepWidgetsRight(home, flakyRepository, painter) { dayZero }.invoke()
 
         assertEquals(listOf(readable), painter.painted.map { it.first })
         assertEquals(listOf(unreadablePlace, readablePlace), home.updated)
@@ -572,11 +578,54 @@ class KeepWidgetsRightTest {
             }
         }
 
-        KeepWidgetsRight(home, repository, FakeWidgetPainter()) { dayZero }.invoke()
+        keepWidgetsRight(home, repository, FakeWidgetPainter()) { dayZero }.invoke()
 
         assertTrue(cleanedUp)
         assertNull(repository.keptPlaces)
     }
+
+    @Test
+    fun `an old forecast is loaded after the stored hour was shown and the days ahead were drawn`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val lagoonWeather = sampleWidgets.first { it.blocks?.widget == WidgetKind.WEATHER }
+        val weather = assertNotNull(repository.makeReady(lagoonWeather, WidgetSetup.Weather(copenhagen)))
+        repository.put(weather.id, place)
+        val month = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        val monthPlace = PlaceId(2)
+        repository.put(month.id, monthPlace)
+        val home = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area), monthPlace to setOf(area)))
+        var shownBeforeLoading = emptyList<PlaceId>()
+        var daysDrawnBeforeLoading = 0
+        val weatherService = FakeWeatherService(
+            onForecast = {
+                shownBeforeLoading = home.updated.toList()
+                daysDrawnBeforeLoading = repository.keysOf(month.id, area).size
+                forecastLoadedAt(home.now)
+            },
+        )
+
+        keepWidgetsRight(home, repository, FakeWidgetPainter(), weatherService) { dayZero }.invoke()
+
+        assertEquals(setOf(place, monthPlace), shownBeforeLoading.toSet())
+        assertEquals(40, daysDrawnBeforeLoading)
+        assertEquals(place, home.updated.last())
+    }
+
+    private fun keepWidgetsRight(
+        homeScreen: HomeScreen,
+        repository: HomeWidgetRepository,
+        painter: WidgetPainter,
+        weatherService: WeatherService = FakeWeatherService(),
+        random: Random = Random.Default,
+        today: () -> LocalDate,
+    ) = KeepWidgetsRight(
+        homeScreen,
+        repository,
+        painter,
+        KeepForecastsFresh(homeScreen, repository, weatherService),
+        random,
+        today,
+    )
 
     private fun pageOf(widget: WidgetCopy, area: WidgetArea, day: LocalDate, language: String) =
         WidgetPage(area, widget.pageKeyOn(day, language), emptyList(), byteArrayOf(1))

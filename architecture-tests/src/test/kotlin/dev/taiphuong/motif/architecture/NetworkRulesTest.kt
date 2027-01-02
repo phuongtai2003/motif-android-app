@@ -22,6 +22,11 @@ private val filesWithTheWeatherConnection = setOf(
     IOS_WEATHER,
     "data/widget/src/iosMain/$WIDGET_PACKAGE/di/WidgetDataModule.ios.kt",
 )
+private const val SWIFT_FORECAST = "iosApp/MotifWidget/WeatherForecast.swift"
+private const val WEATHER_CREDIT =
+    "feature/widget/impl/src/commonMain/kotlin/dev/taiphuong/motif/feature/widget/impl/addwidget/WeatherCredit.kt"
+private val waysOutOfTheWeatherCredit =
+    listOf(""""https://open-meteo.com/en/licence"""", "LocalUriHandler", "openUri(LICENCE_ADDRESS)")
 private const val PLAYERS_AND_STREAMS =
     """\bMediaPlayer\b|\bAV(Player|Asset|URLAsset)\w*|\bCF(HTTP|ReadStream|WriteStream|Stream|Socket)\w*"""
 private const val IOS_LIBRARIES = "build-logic/convention/src/main/kotlin/IosLibraries.kt"
@@ -40,6 +45,7 @@ class NetworkRulesTest {
         "com.google.ai.edge.litertlm.RangeFetcher",
         "android.app.DownloadManager",
         "android.webkit",
+        "MediaMetadataRetriever",
         "SocketChannel",
         "SSLCertificateSocketFactory",
         "NSURLConnection",
@@ -80,8 +86,10 @@ class NetworkRulesTest {
             """|SFSafariViewController|UIActivityViewController)\b""",
     )
 
+    private val wayOut = Regex(""""[a-z]+:[^"]*"|\bopenUri\([^)]*\)|${addressOrSharedText.pattern}""")
+
     private val addressOrSharedTextInSwift = Regex(
-        """\bShareLink\b|\bLink\s*\(|\bUIApplication\s*\.\s*shared\s*\.\s*open\b""",
+        """\bShareLink\b|\bLink\s*\(|\bUIApplication\s*\.\s*shared\s*\.\s*open\b|\.\s*open\s*\(""",
     )
 
     @Test
@@ -152,23 +160,66 @@ class NetworkRulesTest {
     }
 
     @Test
-    fun `no Swift file opens a connection`() {
+    fun `only the forecast of the widget opens a connection in Swift`() {
         assertEquals(
-            emptyList(),
+            listOf(SWIFT_FORECAST),
             filesThatName(swiftDownloaders, readAll(swiftFiles)),
-            "The app opens a connection only to download a model and for the weather. Leave that to " +
-                "UrlSessionModelTransfer and UrlSessionWeatherConnection, and call shared code from Swift.",
+            "In Swift only the weather widget opens a connection, because Motif may be closed. Leave that to " +
+                "WeatherForecast.swift, and call shared code for everything else.",
         )
     }
 
     @Test
-    fun `no code opens an address or shares a text`() {
+    fun `a second Swift file that opens a connection is found`() {
+        val planted = "iosApp/MotifWidget/Planted.swift"
+        val swiftCode = readAll(swiftFiles) + (planted to "URLSession.shared.dataTask(with: address)")
+
+        assertEquals(listOf(SWIFT_FORECAST, planted), filesThatName(swiftDownloaders, swiftCode))
+    }
+
+    @Test
+    fun `only the credit of the weather opens an address and nothing shares a text`() {
         assertEquals(
-            emptyList(),
-            filesThatName(addressOrSharedText, productionCode + readAll(swiftFiles)) +
-                filesThatName(addressOrSharedTextInSwift, readAll(swiftFiles)),
+            listOf(WEATHER_CREDIT),
+            filesThatOpenAnAddressOrShare(productionCode, readAll(swiftFiles)),
             "Opening an address or sharing a text sends data out of the app. Ask the developer first.",
         )
+    }
+
+    @Test
+    fun `a second file that opens an address is found`() {
+        val kotlinFile = "feature/feed/impl/src/commonMain/Planted.kt"
+        val swiftFile = "iosApp/iosApp/Planted.swift"
+
+        assertEquals(
+            listOf(WEATHER_CREDIT, kotlinFile, swiftFile),
+            filesThatOpenAnAddressOrShare(
+                productionCode + (kotlinFile to "LocalUriHandler.current.openUri(address)"),
+                readAll(swiftFiles) + (swiftFile to "Link(\"Help\", destination: address)"),
+            ),
+        )
+    }
+
+    @Test
+    fun `the credit of the weather opens only the licence of Open-Meteo`() {
+        assertEquals(
+            waysOutOfTheWeatherCredit,
+            waysOutOf(productionCode.getValue(WEATHER_CREDIT)),
+            "The credit opens one constant address, so that nothing the user typed leaves the app with it.",
+        )
+    }
+
+    @Test
+    fun `another address and another way out in the credit of the weather are found`() {
+        val credit = productionCode.getValue(WEATHER_CREDIT)
+        val faults = listOf(
+            credit.replace("https://open-meteo.com/en/licence", "https://open-meteo.com/"),
+            credit.replace("openUri(LICENCE_ADDRESS)", "openUri(LICENCE_ADDRESS + city.name)"),
+            "$credit\nprivate const val OTHER_ADDRESS = \"http://example.org\"",
+            "$credit\nprivate fun share() = Intent(Intent.ACTION_SEND)",
+        )
+
+        assertEquals(emptyList(), faults.filter { waysOutOf(it) == waysOutOfTheWeatherCredit })
     }
 
     @Test
@@ -199,11 +250,14 @@ class NetworkRulesTest {
             "Link(destination: address) { Text(name) }",
             "ShareLink(item: prompt)",
             "UIApplication.shared.open(address)",
+            "application.open(address)",
+            "scene?.open(address, options: nil)",
         )
         val others = listOf(
             "NavigationLink(\"Settings\") { SettingsView() }",
             "Text(\"Link\")",
             "UIApplication.shared.isIdleTimerDisabled = true",
+            "door.opened(at: now)",
         )
 
         assertEquals(offenders, (offenders + others).filter { addressOrSharedTextInSwift.containsMatchIn(it) })
@@ -309,6 +363,7 @@ class NetworkRulesTest {
     fun `every other way of Android to connect is found, and a file of the device is not`() {
         val connections = listOf(
             "android.media.MediaPlayer().setDataSource(address)",
+            "android.media.MediaMetadataRetriever().setDataSource(address, headers)",
             "android.net.SSLCertificateSocketFactory.getDefault(0).createSocket(host, 443)",
             "java.nio.channels.SocketChannel.open()",
         )
@@ -456,4 +511,13 @@ class NetworkRulesTest {
 
     private fun fullNames(vararg names: String) =
         Regex(names.joinToString(separator = "|", prefix = """\b(""", postfix = """)\b""") { Regex.escape(it) })
+
+    private fun filesThatOpenAnAddressOrShare(kotlinCode: Map<String, String>, swiftCode: Map<String, String>) =
+        filesThatName(addressOrSharedText, kotlinCode + swiftCode) +
+            filesThatName(addressOrSharedTextInSwift, swiftCode)
+
+    private fun waysOutOf(text: String): List<String> {
+        val withoutImports = text.lines().filterNot { it.startsWith("import ") }.joinToString("\n")
+        return wayOut.findAll(withoutImports).map { it.value }.toList()
+    }
 }

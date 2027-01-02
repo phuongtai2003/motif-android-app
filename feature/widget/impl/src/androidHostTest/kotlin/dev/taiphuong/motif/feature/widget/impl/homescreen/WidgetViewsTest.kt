@@ -17,6 +17,7 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.view.children
 import dev.taiphuong.motif.core.testing.fixture.copenhagen
+import dev.taiphuong.motif.core.testing.fixture.hottestWeather
 import dev.taiphuong.motif.core.testing.fixture.sampleWidgets
 import dev.taiphuong.motif.core.testing.fixture.slowMonth
 import dev.taiphuong.motif.core.testing.fixture.strawberryClock
@@ -28,6 +29,7 @@ import dev.taiphuong.motif.domain.widget.model.LiveText
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.TextPlate
+import dev.taiphuong.motif.domain.widget.model.WeatherTexts
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
@@ -229,6 +231,25 @@ class WidgetViewsTest {
     }
 
     @Test
+    fun `a weather widget shows the weather of now and TalkBack says it in one sentence`() {
+        val recipe = sampleWidgets.first { it.blocks?.widget == WidgetKind.WEATHER }
+        val widget = HomeWidget(HomeWidgetId(1), recipe, WidgetSetup.Weather(copenhagen))
+        val weather = hottestWeather.copy(sentence = "Weather in Copenhagen, 104°, clear sky")
+        val page = decodedPage(WidgetPage(WidgetArea(406, 225), PageKey("always"), emptyList(), pngBytes(10, 10)))
+
+        val shown = views.bestFirst(widget, listOf(page), sampleDay, weather).first()
+
+        val expected = with(hottestWeather) {
+            listOf(temperature, highAndLow, sky, source, hours[0].hour, hours[0].sky, hours[0].degrees)
+        }
+        assertEquals(expected, writtenWeather(widget, weather))
+        assertEquals(
+            "Weather in Copenhagen, 104°, clear sky",
+            shown.apply(context, FrameLayout(context)).contentDescription?.toString(),
+        )
+    }
+
+    @Test
     fun `TalkBack reads the title of today's design and of tomorrow's`() {
         val widget = DesignOfTheDay(HomeWidgetId(1), savedDesigns, firstDay = sampleDay)
         val noDesign = widget.copy(designs = emptyList())
@@ -260,11 +281,12 @@ class WidgetViewsTest {
         assertEquals("Make a widget in Motif", applied.findViewById<TextView>(R.id.message).text.toString())
     }
 
-    private fun writtenWeather(widget: HomeWidget): List<String> {
+    private fun writtenWeather(widget: HomeWidget, weather: WeatherTexts? = null): List<String> {
         val names = LiveTextName.entries.filter { it >= LiveTextName.TEMPERATURE }
         val texts = names.map { LiveText(it, 20f, 120f, 120f, 60f, false, 0f, -1, false, false, null) }
         val page = decodedPage(WidgetPage(WidgetArea(406, 462), PageKey("always"), texts, pngBytes(10, 10)))
-        val applied = views.bestFirst(widget, listOf(page), sampleDay).first().apply(context, FrameLayout(context))
+        val shown = views.bestFirst(widget, listOf(page), sampleDay, weather).first()
+        val applied = shown.apply(context, FrameLayout(context))
         return applied.findViewById<ViewGroup>(R.id.texts).children.map { (it as TextView).text.toString() }.toList()
     }
 

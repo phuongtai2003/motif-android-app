@@ -51,6 +51,35 @@ class AddWidgetSheetScreenshotTest {
     @Config(fontScale = 2f)
     fun calendarLargeFont() = captureCalendar(darkTheme = false)
 
+    @Test
+    fun weatherEmptyLight() = capture(emptyCity, darkTheme = false)
+
+    @Test
+    fun weatherPlacesLight() = capture(fiveSpringfields, darkTheme = false)
+
+    @Test
+    fun weatherChosenLight() = capture(chosenCity, darkTheme = false)
+
+    @Test
+    fun weatherChosenDark() = capture(chosenCity, darkTheme = true)
+
+    @Test
+    fun weatherNoConnectionLight() = capture(noConnection, darkTheme = false)
+
+    @Test
+    fun weatherNoneFoundLight() = capture(noCityFound, darkTheme = false)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun weatherPlacesLargeFont() = capture(fiveSpringfields, darkTheme = false)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun weatherChosenLargeFont() = capture(chosenCity, darkTheme = false)
+
+    @Test
+    fun weatherByHandLight() = capture(weatherByHand, darkTheme = false)
+
     private fun capture(state: AddWidgetUiState, darkTheme: Boolean) {
         composeRule.setContent { AddWidgetPicture(state, darkTheme) }
         composeRule.onRoot().captureRoboImage()

@@ -204,17 +204,19 @@ internal fun parsePage(json: String): ParsedPage? = parseSafely {
 }
 
 internal fun daysToJson(widget: WidgetCopy, days: WidgetDays): String = JsonObject(
-    mapOf(
-        "version" to JsonPrimitive(FORMAT_VERSION),
-        "title" to JsonPrimitive(widget.title),
-        "kind" to JsonPrimitive(widget.kindName()),
-        "background" to JsonPrimitive(days.background),
-        "textColor" to JsonPrimitive(days.textColor),
-        "areas" to JsonArray(
-            days.areas.map { JsonArray(listOf(JsonPrimitive(it.width), JsonPrimitive(it.height))) },
-        ),
-        "days" to JsonArray(days.days.map { it.toJson() }),
-    ),
+    buildMap {
+        put("version", JsonPrimitive(FORMAT_VERSION))
+        put("title", JsonPrimitive(widget.title))
+        put("kind", JsonPrimitive(widget.kindName()))
+        put("background", JsonPrimitive(days.background))
+        put("textColor", JsonPrimitive(days.textColor))
+        put(
+            "areas",
+            JsonArray(days.areas.map { JsonArray(listOf(JsonPrimitive(it.width), JsonPrimitive(it.height))) }),
+        )
+        put("days", JsonArray(days.days.map { it.toJson() }))
+        days.weather?.let { put("weather", it.toJsonWithSkies()) }
+    },
 ).toString()
 
 private fun WidgetCopy.kindName(): String = when (this) {

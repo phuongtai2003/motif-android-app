@@ -6,10 +6,12 @@ import androidx.compose.ui.test.onAllNodesWithText
 import dev.taiphuong.motif.core.render.widget.DayNames
 import dev.taiphuong.motif.core.render.widget.LiveTexts
 import dev.taiphuong.motif.core.testing.fixture.copenhagen
+import dev.taiphuong.motif.core.testing.fixture.hottestWeather
 import dev.taiphuong.motif.core.testing.fixture.sampleWidgets
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
+import dev.taiphuong.motif.domain.widget.model.WeatherTexts
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import kotlin.test.assertEquals
 import kotlinx.datetime.LocalDate
@@ -36,6 +38,15 @@ class WidgetCopyPageTest {
     }
 
     @Test
+    fun `the preview of a weather widget shows the weather of now`() {
+        draw(liveTexts = null, weather = hottestWeather)
+
+        composeRule.onAllNodesWithText("▲ 104°  ▼ -40°").assertCountEquals(1)
+        composeRule.onAllNodesWithText("12:00 PM · Open-Meteo.com").assertCountEquals(1)
+        composeRule.onAllNodesWithText("No forecast").assertCountEquals(0)
+    }
+
+    @Test
     fun `a weather widget leaves a place for each value of the hour and the four next times`() {
         val liveTexts = LiveTexts()
 
@@ -46,10 +57,10 @@ class WidgetCopyPageTest {
         assertEquals((ofTheHour + ofNextTimes).toSet(), liveTexts.all().map { "${it.name} ${it.number}" }.toSet())
     }
 
-    private fun draw(liveTexts: LiveTexts?) {
+    private fun draw(liveTexts: LiveTexts?, weather: WeatherTexts? = null) {
         val names = DayNames(weekdays = List(7) { "" }, months = List(12) { "" })
         composeRule.setContent {
-            WidgetCopyPage(weatherWidget, largeArea, LocalDate(2027, 5, 14), liveTexts, names)
+            WidgetCopyPage(weatherWidget, largeArea, LocalDate(2027, 5, 14), liveTexts, names, weather)
         }
         composeRule.waitForIdle()
     }

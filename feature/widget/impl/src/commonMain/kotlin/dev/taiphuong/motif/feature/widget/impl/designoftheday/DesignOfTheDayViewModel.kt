@@ -58,7 +58,7 @@ internal class DesignOfTheDayViewModel(
             when (addAndCatchUp(designs)) {
                 AddWidgetResult.ASKED -> send(DesignOfTheDayEffect.Dismiss)
                 AddWidgetResult.BY_HAND -> showStepsByHand()
-                AddWidgetResult.FAILED, AddWidgetResult.NEEDS_DAY -> showFailure()
+                AddWidgetResult.FAILED, AddWidgetResult.NEEDS_DAY, AddWidgetResult.NEEDS_CITY -> showFailure()
             }
         }
     }

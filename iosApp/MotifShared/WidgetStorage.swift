@@ -3,6 +3,7 @@ import Foundation
 
 let appGroupIdentifier = "group.dev.taiphuong.motif"
 let widgetKindIdentifier = "motif"
+private let largestDaysFile = 524_288
 
 struct ReadyWidget {
     let id: Int
@@ -21,6 +22,7 @@ struct WidgetSheet: Decodable {
     let textColor: Int
     let areas: [[Int]]
     let days: [WidgetDayEntry]
+    let weather: WeatherPlace?
 }
 
 struct WidgetDayEntry: Decodable {
@@ -41,6 +43,7 @@ struct WidgetLiveText: Decodable {
     let baseline: CGFloat
     let width: CGFloat
     let isCentered: Bool
+    let number: Int?
 
     var isUsable: Bool {
         width >= 0
@@ -88,16 +91,21 @@ enum WidgetStorage {
     }
 
     static func readyWidget(id: Int, in root: URL? = folder) -> ReadyWidget? {
-        guard let root, id > 0 else { return nil }
-        let path = root.appendingPathComponent("\(id)/days.json").path
-        guard let bytes = FileManager.default.contents(atPath: path),
-              let sheet = try? JSONDecoder().decode(WidgetSheet.self, from: bytes)
+        guard id > 0, let sheet: WidgetSheet = read("\(id)/days.json", upTo: largestDaysFile, in: root)
         else { return nil }
         return ReadyWidget(id: id, sheet: sheet)
     }
 
     static func read<Content: Decodable>(_ path: String, in root: URL? = folder) -> Content? {
         guard let bytes = data(path, in: root) else { return nil }
+        return try? JSONDecoder().decode(Content.self, from: bytes)
+    }
+
+    static func read<Content: Decodable>(_ path: String, upTo limit: Int, in root: URL? = folder) -> Content? {
+        guard let fullPath = root?.appendingPathComponent(path).path,
+              let bytes = try? FileHandle(forReadingAtPath: fullPath)?.read(upToCount: limit + 1),
+              bytes.count <= limit
+        else { return nil }
         return try? JSONDecoder().decode(Content.self, from: bytes)
     }
 

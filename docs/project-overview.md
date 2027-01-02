@@ -31,14 +31,14 @@ graph TD
 | `:feature:library` | Saved, Collections, History, a collection, the sheet Add to collection |
 | `:feature:practice` | A design to describe, and what the guess named and left out |
 | `:feature:settings` | Settings, Appearance, AI models, Choose a model |
-| `:feature:widget` | Home screen widgets on Android and iOS, the countdown and by-hand sheet |
+| `:feature:widget` | Home screen widgets on Android and iOS, the sheet for a countdown, for a city and for adding by hand |
 | `:feature:benchmark` | The test screen for the models, debug only |
 | `:domain:design` | Recipes, manifests, tokens, presets, validation, prompt compiler, shuffle, collections |
 | `:domain:generation` | Models, `ModelSession`, recipe prompt and parser, `FillFeedPage`, the nightly designs |
 | `:domain:practice` | Reading and scoring a guess, the average of past guesses, the pick of the next design |
 | `:domain:settings` | Appearance |
 | `:domain:taste` | Tastes, `ComboPicker`, the plan of a page, `AddQuickMix` |
-| `:domain:widget` | Home screen widgets, page keys, days left, drawing ahead, `AddWidget`, `KeepWidgetsRight` |
+| `:domain:widget` | Home screen widgets, page keys, days left, drawing ahead, `AddWidget`, `KeepWidgetsRight`, the weather of an hour, `KeepForecastsFresh` |
 | `:data:design` | Designs and collections in Room, the JSON assets |
 | `:data:generation` | `models.json`, downloads, the engine of each platform, the nightly job of each platform |
 | `:data:practice` | Past guesses in Room, without their text |
@@ -143,8 +143,8 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 - On a real Android phone the nightly job runs only after changed phone settings, and only while Motif is still open in the background.
 
 **Widgets on Android**
-- Some phones delete Motif's alarm for midnight when it leaves the screen. Android's own hourly update then brings the new day, up to 1 hour 45 minutes late. Clock and date are never late.
-- A phone that stops an app which is swiped away from the recent apps stops this too: the other widgets keep the old day until Motif is opened.
+- Some phones delete Motif's alarms for midnight and for the next hour of the weather when it leaves the screen. Android's own hourly update then brings the new day or hour, up to 1 hour 45 minutes late. Clock and date are never late.
+- A phone that stops an app which is swiped away from the recent apps stops this too: the other widgets keep the old day, and weather its old hour, until Motif is opened, also after the 7 days of its forecast.
 - Some launchers report a smaller area than they use and scale the widget down for its label, so the design has wide margins there.
 
 **Workarounds that stay until a library is fixed**

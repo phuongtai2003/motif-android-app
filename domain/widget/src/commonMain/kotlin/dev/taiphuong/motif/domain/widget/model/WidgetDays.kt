@@ -14,4 +14,5 @@ data class WidgetDays(
     val background: Int,
     val textColor: Int,
     val days: List<WidgetDay>,
+    val weather: City? = null,
 )

@@ -6,6 +6,8 @@ private let clockEntryCount = 120
 private let dayEntryCount = 40
 private let clockReloadSeconds: TimeInterval = 3600
 private let missingDesignReloadSeconds: TimeInterval = 900
+private let forecastReloadSeconds: TimeInterval = 10_800
+private let missingForecastReloadSeconds: TimeInterval = 3600
 private let secondsPerMinute: TimeInterval = 60
 private let secondsPerDay: TimeInterval = 86_400
 private let expiredClockCharacters = ["-", "-", ":", "-", "-"]
@@ -16,6 +18,7 @@ struct WidgetEntry: TimelineEntry {
     let sheet: WidgetSheet?
     let day: WidgetDayEntry?
     let time: [String]?
+    let weather: WeatherTexts?
     let isPreview: Bool
 
     init(
@@ -24,6 +27,7 @@ struct WidgetEntry: TimelineEntry {
         sheet: WidgetSheet? = nil,
         day: WidgetDayEntry? = nil,
         time: [String]? = nil,
+        weather: WeatherTexts? = nil,
         isPreview: Bool = false,
     ) {
         self.date = date
@@ -31,6 +35,7 @@ struct WidgetEntry: TimelineEntry {
         self.sheet = sheet
         self.day = day
         self.time = time
+        self.weather = weather
         self.isPreview = isPreview
     }
 }
@@ -44,20 +49,32 @@ struct WidgetTimelineProvider: AppIntentTimelineProvider {
         if context.isPreview {
             return WidgetEntry(date: .now, isPreview: true)
         }
+        let ready = loadReadyWidget(for: configuration.design)
+        if let ready, let place = ready.sheet.weather {
+            return weatherEntries(for: ready, place: place, forecast: Forecasts.stored(for: ready), now: .now)[0]
+        }
         return buildSnapshotEntry(
             now: .now,
             calendar: gregorianCalendar(),
             usesTwelveHour: usesTwelveHourClock(),
-            loadReady: { loadReadyWidget(for: configuration.design) },
+            loadReady: { ready },
         )
     }
 
     func timeline(for configuration: PickDesign, in context: Context) async -> Timeline<WidgetEntry> {
+        let ready = loadReadyWidget(for: configuration.design)
+        if let ready, let place = ready.sheet.weather {
+            let forecast = context.isPreview
+                ? Forecasts.stored(for: ready)
+                : await Forecasts.shared.current(for: ready, place: place, now: .now)
+            let entries = weatherEntries(for: ready, place: place, forecast: forecast, now: .now)
+            return Timeline(entries: entries, policy: .after(weatherReloadDate(for: forecast, now: .now)))
+        }
         let built = buildWidgetTimeline(
             now: .now,
             calendar: gregorianCalendar(),
             usesTwelveHour: usesTwelveHourClock(),
-            loadReady: { loadReadyWidget(for: configuration.design) },
+            loadReady: { ready },
         )
         return Timeline(entries: built.entries, policy: .after(built.reloadDate))
     }
@@ -143,6 +160,32 @@ func buildSnapshotEntry(
     let key = dayIdentifier(for: now, calendar: calendar)
     let day = ready.sheet.days.first { $0.day == key }
     return WidgetEntry(date: now, widgetId: ready.id, sheet: ready.sheet, day: day)
+}
+
+func weatherEntries(for ready: ReadyWidget, place: WeatherPlace, forecast: Forecast?, now: Date) -> [WidgetEntry] {
+    let writer = WeatherWriter(
+        place: place,
+        forecast: forecast,
+        isFahrenheit: usesFahrenheit(),
+        usesTwelveHour: usesTwelveHourClock(),
+    )
+    let second = Int(now.timeIntervalSince1970)
+    return ([second] + writer.changes.filter { $0 > second }).map { moment in
+        WidgetEntry(
+            date: Date(timeIntervalSince1970: Double(moment)),
+            widgetId: ready.id,
+            sheet: ready.sheet,
+            day: ready.sheet.days.first,
+            weather: writer.texts(at: moment),
+        )
+    }
+}
+
+func weatherReloadDate(for forecast: Forecast?, now: Date) -> Date {
+    guard let forecast, forecast.isFresh(at: now) else {
+        return now.addingTimeInterval(missingForecastReloadSeconds)
+    }
+    return Date(timeIntervalSince1970: Double(forecast.loadedAt)).addingTimeInterval(forecastReloadSeconds)
 }
 
 private func startOfDay(adding days: Int, to today: Date, in calendar: Calendar) -> Date {

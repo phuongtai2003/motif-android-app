@@ -60,18 +60,28 @@ internal class WidgetViews(private val context: Context) {
         }
     }
 
-    fun bestFirst(widget: WidgetCopy, pages: List<DecodedPage>, day: LocalDate): Sequence<RemoteViews> {
+    fun bestFirst(
+        widget: WidgetCopy,
+        pages: List<DecodedPage>,
+        day: LocalDate,
+        weather: WeatherTexts? = null,
+    ): Sequence<RemoteViews> {
         val screen = context.resources.displayMetrics
         val bestPages = pagesWithinLimit(pages, screen.widthPixels, screen.heightPixels).ifEmpty { null }
-        return generateSequence(bestPages) { it.smaller() }.map { pagesView(widget, it, day) } +
+        return generateSequence(bestPages) { it.smaller() }.map { pagesView(widget, it, day, weather) } +
             openMotifOnce(widget, day)
     }
 
-    private fun pagesView(widget: WidgetCopy, pages: List<DecodedPage>, day: LocalDate): RemoteViews =
+    private fun pagesView(
+        widget: WidgetCopy,
+        pages: List<DecodedPage>,
+        day: LocalDate,
+        weather: WeatherTexts?,
+    ): RemoteViews =
         if (pages.size == 1) {
-            pageView(widget, pages.single(), day)
+            pageView(widget, pages.single(), day, weather)
         } else {
-            RemoteViews(pages.associate { it.page.sizeInDp() to pageView(widget, it, day) })
+            RemoteViews(pages.associate { it.page.sizeInDp() to pageView(widget, it, day, weather) })
         }
 
     fun pageView(
@@ -81,14 +91,14 @@ internal class WidgetViews(private val context: Context) {
         weather: WeatherTexts? = null,
     ): RemoteViews {
         val area = decoded.page.area
+        val shownWeather = weather ?: (widget as? HomeWidget)?.weatherWithoutForecast()
         return root(R.layout.widget_root, decoded.picture.getPixel(0, 0)).apply {
-            setContentDescription(android.R.id.background, context.descriptionOf(widget, day))
+            setContentDescription(android.R.id.background, context.descriptionOf(widget, day, shownWeather))
             setViewLayoutWidth(R.id.page, area.width.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
             setViewLayoutHeight(R.id.page, area.height.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
             setImageViewBitmap(R.id.picture, decoded.picture)
             removeAllViews(R.id.texts)
             if (widget is HomeWidget) {
-                val shownWeather = weather ?: widget.weatherWithoutForecast()
                 decoded.page.texts.forEach {
                     addView(R.id.texts, context.writtenText(it, widget, area, day, shownWeather))
                 }

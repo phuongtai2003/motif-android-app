@@ -69,6 +69,9 @@ func designDetail(for sheet: WidgetSheet) -> String {
     if let sentence = sheet.days.first(where: { $0.day == today })?.sentence, sentence.hasPrefix(countdownStart) {
         return String(sentence.dropFirst(countdownStart.count))
     }
+    if let place = sheet.weather {
+        return "Weather in \(place.name)"
+    }
     return widgetKindLabel(for: sheet.kind)
 }
 

@@ -15,6 +15,7 @@ import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fake.SilentDesignStorage
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeScreen
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeWidgetRepository
+import dev.taiphuong.motif.core.testing.fake.widget.FakeWeatherService
 import dev.taiphuong.motif.core.testing.fake.widget.FakeWidgetPainter
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
@@ -44,6 +45,7 @@ import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
 import dev.taiphuong.motif.domain.widget.usecase.FollowSavedDesigns
+import dev.taiphuong.motif.domain.widget.usecase.KeepForecastsFresh
 import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
 import dev.taiphuong.motif.domain.widget.usecase.ObserveDesignsOfTheDay
 import kotlin.test.AfterTest
@@ -104,7 +106,7 @@ class MainViewModelTest {
         modelSession: Lazy<ModelSession> = lazy { readySession() },
         designRepository: Lazy<FakeDesignRepository> = lazy { designs },
         keepWidgetsRight: Lazy<KeepWidgetsRight> = lazy {
-            KeepWidgetsRight(FakeHomeScreen(), FakeHomeWidgetRepository(), FakeWidgetPainter()) { today }
+            keepWidgetsRight()
         },
         followSavedDesigns: Lazy<FollowSavedDesigns> = lazy { followSavedDesigns(designs) },
         waitsForStart: Boolean = true,
@@ -130,8 +132,16 @@ class MainViewModelTest {
     ) = FollowSavedDesigns(
         ObserveDesignsOfTheDay(designs, FakeTemplateRepository(listOf(musicCard03))),
         widgets,
-        KeepWidgetsRight(FakeHomeScreen(), widgets, FakeWidgetPainter()) { today },
+        keepWidgetsRight(widgets = widgets),
     ) { today }
+
+    private fun keepWidgetsRight(
+        homeScreen: HomeScreen = FakeHomeScreen(),
+        widgets: HomeWidgetRepository = FakeHomeWidgetRepository(),
+    ): KeepWidgetsRight {
+        val keepForecastsFresh = KeepForecastsFresh(homeScreen, widgets, FakeWeatherService())
+        return KeepWidgetsRight(homeScreen, widgets, FakeWidgetPainter(), keepForecastsFresh) { today }
+    }
 
     private fun startNewDay(tasteSettings: TasteSettingsRepository): StartNewDay {
         val planFeedPage = PlanFeedPage(
@@ -672,7 +682,7 @@ class MainViewModelTest {
                 updated.complete(place)
             }
         }
-        val keepRight = lazy { KeepWidgetsRight(homeScreen, FakeHomeWidgetRepository(), FakeWidgetPainter()) { today } }
+        val keepRight = lazy { keepWidgetsRight(homeScreen) }
         val storage = FakeDesignStorage().apply { openMillis = 1_000 }
         val viewModel = viewModel(designStorage = storage, keepWidgetsRight = keepRight, waitsForStart = false)
 
@@ -748,7 +758,7 @@ class MainViewModelTest {
         val changed = CompletableDeferred<DesignOfTheDay>()
         val storedWidgets = FakeHomeWidgetRepository()
         storedWidgets.makeDesignOfTheDayReady(dayDesigns(1), today)
-        val keepRight = lazy { KeepWidgetsRight(FakeHomeScreen(), storedWidgets, FakeWidgetPainter()) { today } }
+        val keepRight = lazy { keepWidgetsRight(widgets = storedWidgets) }
         val widgets = object : HomeWidgetRepository by storedWidgets {
             override suspend fun changeDesigns(widget: DesignOfTheDay): Boolean {
                 if (failed.complete(Unit)) return false
@@ -770,7 +780,7 @@ class MainViewModelTest {
         val watched = WatchedDesigns(designs)
         val widgets = FakeHomeWidgetRepository()
         widgets.makeDesignOfTheDayReady(dayDesigns(1), today)
-        val keepRight = lazy { KeepWidgetsRight(FakeHomeScreen(), widgets, FakeWidgetPainter()) { today } }
+        val keepRight = lazy { keepWidgetsRight(widgets = widgets) }
         val viewModel = viewModel(
             designStorage = unreadableStorage(),
             keepWidgetsRight = keepRight,
@@ -817,7 +827,7 @@ class MainViewModelTest {
         val viewModel = viewModel(
             designStorage = storage,
             keepWidgetsRight = lazy {
-                KeepWidgetsRight(homeScreen, FakeHomeWidgetRepository(), FakeWidgetPainter()) { today }
+                keepWidgetsRight(homeScreen)
             },
         )
 

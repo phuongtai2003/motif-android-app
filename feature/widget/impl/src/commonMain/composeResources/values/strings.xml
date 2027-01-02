@@ -6,6 +6,14 @@
     <string name="widget_add">Add</string>
     <string name="widget_ok">OK</string>
     <string name="widget_cancel">Cancel</string>
+    <string name="widget_city">City</string>
+    <string name="widget_city_note">Motif sends the city to Open-Meteo, never where you are.</string>
+    <string name="widget_loading">Loading</string>
+    <string name="widget_no_city_found">No city found. Check the spelling.</string>
+    <string name="widget_no_connection">No connection. Motif looks up cities online.</string>
+    <string name="widget_try_again">Try again</string>
+    <string name="widget_weather_credit">Weather data by Open-Meteo.com</string>
+    <string name="widget_no_browser">No app on this phone can open the page.</string>
     <string name="widget_could_not_make">Couldn't make the widget. Try again.</string>
     <string name="widget_by_hand_title">Add it by hand</string>
     <string name="widget_by_hand_body">Your home screen doesn't let apps add widgets. It takes three steps, and the widget then shows this design.</string>

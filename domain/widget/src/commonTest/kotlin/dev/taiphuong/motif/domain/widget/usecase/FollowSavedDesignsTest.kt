@@ -5,6 +5,7 @@ import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeScreen
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeWidgetRepository
+import dev.taiphuong.motif.core.testing.fake.widget.FakeWeatherService
 import dev.taiphuong.motif.core.testing.fake.widget.FakeWidgetPainter
 import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
 import dev.taiphuong.motif.domain.design.model.Design
@@ -39,7 +40,8 @@ class FollowSavedDesignsTest {
     private val homeScreen = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
     private val painter = FakeWidgetPainter()
     private val observeDesignsOfTheDay = ObserveDesignsOfTheDay(designRepository, FakeTemplateRepository())
-    private val keepWidgetsRight = KeepWidgetsRight(homeScreen, repository, painter) { today }
+    private val keepForecastsFresh = KeepForecastsFresh(homeScreen, repository, FakeWeatherService())
+    private val keepWidgetsRight = KeepWidgetsRight(homeScreen, repository, painter, keepForecastsFresh) { today }
     private val followSavedDesigns = FollowSavedDesigns(observeDesignsOfTheDay, repository, keepWidgetsRight) { today }
 
     @Test
