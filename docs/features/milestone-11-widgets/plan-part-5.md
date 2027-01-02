@@ -4,7 +4,7 @@ Status: Approved on 2 January 2027
 
 Issue #446. The user types a city, and the weather widget shows its forecast from Open-Meteo, on Android and iPhone.
 
-**Built after #447,** with the types of `plan-part-6.md`. Files marked with * are changed there too.
+**Built on #447,** with the types of `plan-part-6.md`. It changed the files marked with * too.
 
 ## Criteria
 
@@ -144,10 +144,10 @@ Hidden: `kinds` still leaves weather out.
 ### Pull request 2: `milestone-11/5b-weather-sheet`, on top of 1
 
 - [ ] 6. `:domain:widget`: `usecase/KeepForecastsFresh.kt` (new, one run at a time), `KeepWidgetsRight.kt`*, `AddWidget.kt`*, `model/AddWidgetResult.kt`, `model/WidgetDays.kt`, `HomeScreen.kt`*, `di/WidgetDomainModule.kt`*. `FakeHomeScreen.kt`*. `:data:widget`: the city in `days.json`, `WidgetJson.kt`* (AC-10, AC-11)
-- [ ] 7. Android: `homescreen/PhoneWeather.android.kt` (new), `AndroidHomeScreen`*, `WidgetViews`*, `NextDayAlarm`, and `HomeWidgetReceiver` (AC-10, AC-11)
+- [ ] 7. Android: `homescreen/PhoneWeather.android.kt` (new), `AndroidHomeScreen`*, `WidgetViews`*, `WidgetDescription`*, `NextDayAlarm`, and `HomeWidgetReceiver` (AC-10, AC-11)
 - [ ] 8. iPhone, Kotlin: `IosHomeScreen`*, `PhoneLanguage.ios.kt` with unit and clock, because only this file may use Foundation (AC-10)
 - [ ] 9. iPhone, Swift: `MotifShared/WeatherPlace.swift`, `MotifWidget/WeatherForecast.swift` (new), `WidgetStorage.swift`, `Design.swift`* (the city tells two weather widgets apart), `WidgetEntries.swift`, `MotifWidget.swift`*. Stop while reading at 64 KB: the trial code checked it too late. Entries begin at the forecast's own hours, because those of Kolkata start at half past. `NetworkRulesTest` allows `WeatherForecast.swift`, and only it, and `ios.md` says so (AC-10, AC-11)
-- [ ] 10. The sheet: `addwidget/WeatherForm.kt` (new), its contract, ViewModel, screen* and preview, `di/WidgetFeatureModule.kt`*, `strings.xml`*. `:feature:detail:impl`: `ReelContract.kt`, `ReelViewModel.kt`. `DesignOfTheDayViewModel.kt`* only if it names each result. `NetworkRulesTest` allows one file to open one address (AC-11)
+- [ ] 10. The sheet: `addwidget/WeatherForm.kt` (new), its contract, ViewModel, screen* and preview, `di/WidgetFeatureModule.kt`*, `strings.xml`*. `:feature:detail:impl`: `ReelContract.kt`, `ReelViewModel.kt`. `DesignOfTheDayViewModel.kt`* names each result. `NetworkRulesTest` allows one file to open one address (AC-11)
 - [ ] 11. Docs that would be wrong: "Network" in `conventions.md`, "Weather has no..." in `plan.md`, the weather row in `design.md` (decision 2), the sheet, "Widgets on Android" and the gap of decision 8 in `project-overview.md`, ticks
 
 ## Test cases
