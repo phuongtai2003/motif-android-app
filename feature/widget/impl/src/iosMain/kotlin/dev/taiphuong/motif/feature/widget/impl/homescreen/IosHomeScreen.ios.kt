@@ -8,11 +8,13 @@ import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.design.widget.blocksAt
 import dev.taiphuong.motif.domain.widget.HomeScreen
+import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.WidgetDay
 import dev.taiphuong.motif.domain.widget.model.WidgetDays
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
@@ -20,7 +22,9 @@ import dev.taiphuong.motif.domain.widget.model.today
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
 import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
 import dev.taiphuong.motif.domain.widget.rule.daysLeftOn
+import dev.taiphuong.motif.domain.widget.rule.designOn
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
+import dev.taiphuong.motif.domain.widget.rule.recipeOn
 import dev.taiphuong.motif.feature.widget.api.PhoneWidgets
 import kotlin.coroutines.resume
 import kotlin.time.Duration.Companion.seconds
@@ -38,6 +42,8 @@ private const val NEWEST_COPIES_KEPT = 10
 private const val DAYS_BEFORE_TODAY = 2
 private const val DAYS_FOR_FULL_PAGES = 40
 private const val DAYS_FOR_PIECES = 400
+private const val WHITE = -1
+private const val BLACK = -16_777_216
 
 internal class IosHomeScreen(
     private val repository: HomeWidgetRepository,
@@ -52,7 +58,7 @@ internal class IosHomeScreen(
     override suspend fun places(): Map<PlaceId, Set<WidgetArea>> =
         keptCopies().associate { PlaceId(it.id.value.toInt()) to phoneAreas.toSet() }
 
-    override suspend fun askToAdd(widget: HomeWidget, preview: WidgetPage): Boolean {
+    override suspend fun askToAdd(widget: WidgetCopy, preview: WidgetPage): Boolean {
         repository.put(widget.id, PlaceId(widget.id.value.toInt()))
         return false
     }
@@ -63,10 +69,11 @@ internal class IosHomeScreen(
         val activeLanguage = currentLanguage()
         val key = widget.pageKeyOn(day, activeLanguage)
         if (!repository.areasOf(widget.id, key).containsAll(phoneAreas)) return
+        val recipe = widget.recipeOn(day)
         val days = WidgetDays(
             areas = phoneAreas,
-            background = widget.recipe.toDesignTokens().bg.toArgb(),
-            textColor = widget.recipe.textColorOnBackground().toArgb(),
+            background = recipe?.toDesignTokens()?.bg?.toArgb() ?: WHITE,
+            textColor = recipe?.textColorOnBackground()?.toArgb() ?: BLACK,
             days = widget.daysAhead(day, activeLanguage),
         )
         repository.saveDays(widget.id, days)
@@ -79,7 +86,7 @@ internal class IosHomeScreen(
         repository.keepCopies(NEWEST_COPIES_KEPT, picked)
     }
 
-    private suspend fun keptCopies(): List<HomeWidget> {
+    private suspend fun keptCopies(): List<WidgetCopy> {
         val copies = repository.widgets()
         val picked = pickedIds() ?: return copies
         return copies.filterIndexed { index, copy -> index < NEWEST_COPIES_KEPT || copy.id in picked }
@@ -93,9 +100,9 @@ internal class IosHomeScreen(
         }
     }
 
-    private fun HomeWidget.daysAhead(start: LocalDate, activeLanguage: String): List<WidgetDay> {
+    private fun WidgetCopy.daysAhead(start: LocalDate, activeLanguage: String): List<WidgetDay> {
         val names = phoneDayNames(activeLanguage)
-        val count = when (kind) {
+        val count = when ((this as? HomeWidget)?.kind) {
             WidgetKind.MONTH, WidgetKind.PROGRESS -> DAYS_FOR_FULL_PAGES
             else -> DAYS_FOR_PIECES
         }
@@ -104,10 +111,10 @@ internal class IosHomeScreen(
         }
     }
 
-    private fun HomeWidget.dayOf(day: LocalDate, activeLanguage: String, names: DayNames): WidgetDay = WidgetDay(
+    private fun WidgetCopy.dayOf(day: LocalDate, activeLanguage: String, names: DayNames): WidgetDay = WidgetDay(
         day = day,
         page = pageKeyOn(day, activeLanguage),
-        texts = liveTextsOn(day),
+        texts = if (this is HomeWidget) liveTextsOn(day) else emptyMap(),
         sentence = sentenceOn(day, names),
     )
 
@@ -123,7 +130,12 @@ internal class IosHomeScreen(
         else -> emptyMap()
     }
 
-    private fun HomeWidget.sentenceOn(day: LocalDate, names: DayNames): String = when (kind) {
+    private fun WidgetCopy.sentenceOn(day: LocalDate, names: DayNames): String = when (this) {
+        is HomeWidget -> sentenceOfKindOn(day, names)
+        is DesignOfTheDay -> designOn(day)?.let { "$title, ${it.recipe.title}" } ?: "Save a design first"
+    }
+
+    private fun HomeWidget.sentenceOfKindOn(day: LocalDate, names: DayNames): String = when (kind) {
         WidgetKind.CLOCK, WidgetKind.WEATHER -> ""
 
         WidgetKind.DATE ->

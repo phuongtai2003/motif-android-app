@@ -2,13 +2,21 @@ package dev.taiphuong.motif.domain.widget.rule
 
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.PageKey
+import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import kotlinx.datetime.LocalDate
 
 private val alwaysKey = PageKey("always")
+private val noDesignKey = PageKey("none")
 
-fun HomeWidget.pageKeyOn(day: LocalDate, language: String): PageKey = when (kind) {
+fun WidgetCopy.pageKeyOn(day: LocalDate, language: String): PageKey = when (this) {
+    is HomeWidget -> keyOfKindOn(day, language)
+    is DesignOfTheDay -> designOn(day)?.let { PageKey("design ${it.id.value}") } ?: noDesignKey
+}
+
+private fun HomeWidget.keyOfKindOn(day: LocalDate, language: String): PageKey = when (kind) {
     WidgetKind.CLOCK, WidgetKind.COUNTDOWN, WidgetKind.WEATHER -> alwaysKey
 
     WidgetKind.DATE -> PageKey(language)

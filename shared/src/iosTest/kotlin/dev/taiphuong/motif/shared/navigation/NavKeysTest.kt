@@ -31,6 +31,7 @@ import dev.taiphuong.motif.feature.settings.api.AppearanceNavKey
 import dev.taiphuong.motif.feature.settings.api.ChooseModelNavKey
 import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
 import dev.taiphuong.motif.feature.widget.api.AddWidgetNavKey
+import dev.taiphuong.motif.feature.widget.api.DesignOfTheDayNavKey
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.serialization.PolymorphicSerializer
@@ -51,6 +52,7 @@ class NavKeysTest {
             ReelNavKey(DesignId(7), DesignList.OnlyThisOne),
             AddToCollectionNavKey(DesignId(8)),
             AddWidgetNavKey(DesignId(8)),
+            DesignOfTheDayNavKey,
             LibraryNavKey,
             CollectionListNavKey,
             CollectionNavKey(CollectionId(9)),

@@ -1,28 +1,32 @@
 package dev.taiphuong.motif.core.testing.fake.widget
 
 import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.widget.model.DayDesign
+import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.WidgetDays
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
 import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
+import kotlinx.datetime.LocalDate
 
 private const val MAX_ASKED = 3
 
 class FakeHomeWidgetRepository : HomeWidgetRepository {
     private var nextId = 1L
-    private val widgets = mutableMapOf<HomeWidgetId, HomeWidget>()
+    private val widgets = mutableMapOf<HomeWidgetId, WidgetCopy>()
     private val places = mutableMapOf<PlaceId, HomeWidgetId>()
     private val asked = mutableListOf<HomeWidgetId>()
     private val pages = mutableMapOf<Triple<HomeWidgetId, WidgetArea, PageKey>, WidgetPage>()
     val savedDays: MutableMap<HomeWidgetId, WidgetDays> = mutableMapOf()
 
-    var readyWidget: HomeWidget? = null
+    var readyWidget: WidgetCopy? = null
         private set
     var canStore: Boolean = true
     var canRead: Boolean = true
@@ -31,16 +35,23 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
 
     override suspend fun makeReady(recipe: Recipe, setup: WidgetSetup): HomeWidget? {
         if (!canStore) return null
-        val widget = HomeWidget(HomeWidgetId(nextId++), recipe, setup)
-        widgets[widget.id] = widget
-        readyWidget = widget
-        asked.remove(widget.id)
-        asked += widget.id
-        while (asked.size > MAX_ASKED) asked.removeAt(0)
-        return widget
+        return HomeWidget(HomeWidgetId(nextId++), recipe, setup).also(::storeReady)
     }
 
-    override suspend fun widgets(): List<HomeWidget> = widgets.values.sortedByDescending { it.id.value }
+    override suspend fun makeDesignOfTheDayReady(designs: List<DayDesign>, firstDay: LocalDate): DesignOfTheDay? {
+        if (!canStore) return null
+        val stored = widgets.values.filterIsInstance<DesignOfTheDay>().firstOrNull()
+        return (stored ?: DesignOfTheDay(HomeWidgetId(nextId++), designs, firstDay)).also(::storeReady)
+    }
+
+    override suspend fun changeDesigns(widget: DesignOfTheDay): Boolean {
+        if (!canStore || widget.id !in widgets) return false
+        widgets[widget.id] = widget
+        if (readyWidget?.id == widget.id) readyWidget = widget
+        return true
+    }
+
+    override suspend fun widgets(): List<WidgetCopy> = widgets.values.sortedByDescending { it.id.value }
 
     override suspend fun widgetAt(place: PlaceId): WidgetAtPlace {
         if (!canRead) return WidgetAtPlace.NotReadable
@@ -110,5 +121,13 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
         this.pages.keys.retainAll { (widgetId, area, key) ->
             widgetId != id || key in pages[area].orEmpty()
         }
+    }
+
+    private fun storeReady(widget: WidgetCopy) {
+        widgets[widget.id] = widget
+        readyWidget = widget
+        asked.remove(widget.id)
+        asked += widget.id
+        while (asked.size > MAX_ASKED) asked.removeAt(0)
     }
 }

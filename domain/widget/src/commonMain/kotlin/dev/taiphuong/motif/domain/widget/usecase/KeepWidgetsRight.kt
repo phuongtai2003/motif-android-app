@@ -2,10 +2,12 @@ package dev.taiphuong.motif.domain.widget.usecase
 
 import dev.taiphuong.motif.domain.widget.HomeScreen
 import dev.taiphuong.motif.domain.widget.WidgetPainter
-import dev.taiphuong.motif.domain.widget.model.HomeWidget
+import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
+import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.today
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
 import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
@@ -36,6 +38,7 @@ class KeepWidgetsRight(
         lock.withLock {
             homeScreen.cleanUp(repository)
             if (drawAhead(homeScreen.places())) homeScreen.showUpdates()
+            deletePagesOfRemovedDesigns()
         }
     }
 
@@ -55,14 +58,14 @@ class KeepWidgetsRight(
         homeScreen.update(place)
     }
 
-    private suspend fun drawMissingAreasOfToday(widget: HomeWidget, place: PlaceId) {
+    private suspend fun drawMissingAreasOfToday(widget: WidgetCopy, place: PlaceId) {
         val day = today()
         drawMissingAreas(widget, place, day)
         val currentDay = today()
         if (currentDay != day) drawMissingAreas(widget, place, currentDay)
     }
 
-    private suspend fun drawMissingAreas(widget: HomeWidget, place: PlaceId, day: LocalDate) {
+    private suspend fun drawMissingAreas(widget: WidgetCopy, place: PlaceId, day: LocalDate) {
         val areas = homeScreen.places()[place].orEmpty()
         (areas - areasOf(widget, day)).forEach { draw(widget, it, day) }
     }
@@ -80,26 +83,26 @@ class KeepWidgetsRight(
 
     private suspend fun drawAhead(places: Map<PlaceId, Set<WidgetArea>>): Boolean {
         var hasDrawn = false
-        val areasByWidget = places.entries
-            .mapNotNull { (place, areas) -> widgetOrNull(place)?.let { it to areas } }
-            .groupBy({ it.first }, { it.second })
+        val areasByWidget = copiesAt(places).groupBy({ it.first }, { it.second })
         areasByWidget.entries.shuffled(random).forEach { (widget, areasOfPlaces) ->
             areasOfPlaces.flatten().toSet().shuffled(random).forEach { if (drawAhead(widget, it)) hasDrawn = true }
-            deleteOldPagesIfReady(widget)
+            deleteOldPagesIfReady(widget.id)
         }
         return hasDrawn
     }
 
-    private suspend fun deleteOldPagesIfReady(widget: HomeWidget) {
-        val areasOfPlaces = homeScreen.places().entries
-            .filter { (place, _) -> widgetOrNull(place)?.id == widget.id }
-            .map { (_, areas) -> areas }
-        if (areasOfPlaces.isEmpty() || areasOfPlaces.any { it.isEmpty() }) return
-        val areas = areasOfPlaces.flatten().toSet()
+    private suspend fun deleteOldPagesIfReady(id: HomeWidgetId) {
+        val copies = copiesAt(homeScreen.places()).filter { (widget, _) -> widget.id == id }
+        if (copies.isEmpty() || copies.any { (_, areas) -> areas.isEmpty() }) return
+        val (widget, _) = copies.last()
+        val areas = copies.flatMap { (_, areas) -> areas }.toSet()
         if (areasOfToday(widget).containsAll(areas)) deleteOldPages(widget, areas)
     }
 
-    private suspend fun drawAhead(widget: HomeWidget, area: WidgetArea): Boolean {
+    private suspend fun copiesAt(places: Map<PlaceId, Set<WidgetArea>>): List<Pair<WidgetCopy, Set<WidgetArea>>> =
+        places.entries.mapNotNull { (place, areas) -> widgetOrNull(place)?.let { it to areas } }
+
+    private suspend fun drawAhead(widget: WidgetCopy, area: WidgetArea): Boolean {
         val drawnPages = repository.keysOf(widget.id, area)
         val days = widget.daysToDrawAhead(today(), drawnPages, homeScreen.language)
         for (day in days) {
@@ -108,26 +111,37 @@ class KeepWidgetsRight(
         return days.isNotEmpty()
     }
 
-    private suspend fun draw(widget: HomeWidget, area: WidgetArea, day: LocalDate): Boolean {
+    private suspend fun draw(widget: WidgetCopy, area: WidgetArea, day: LocalDate): Boolean {
         val page = painter.paint(widget, area, day) ?: return false
         return repository.savePage(widget.id, page)
     }
 
-    private suspend fun deleteOldPages(widget: HomeWidget, areas: Set<WidgetArea>) {
-        val today = today()
-        val keys = (-DAYS_KEPT_BEFORE_TODAY until DAYS_TO_DRAW_AHEAD)
-            .map { widget.keyOn(today.plus(it, DateTimeUnit.DAY)) }
-            .toSet()
+    private suspend fun deletePagesOfRemovedDesigns() {
+        repository.widgets().filterIsInstance<DesignOfTheDay>().forEach { widget ->
+            val drawnAreas = widget.keysInUse().flatMap { repository.areasOf(widget.id, it) }.toSet()
+            deleteOldPages(widget, drawnAreas)
+        }
+    }
+
+    private suspend fun deleteOldPages(widget: WidgetCopy, areas: Set<WidgetArea>) {
+        val keys = widget.keysInUse()
         repository.keepPages(widget.id, areas.associateWith { keys })
     }
 
-    private suspend fun areasOfToday(widget: HomeWidget): Set<WidgetArea> = areasOf(widget, today())
+    private fun WidgetCopy.keysInUse(): Set<PageKey> {
+        val today = today()
+        return (-DAYS_KEPT_BEFORE_TODAY until DAYS_TO_DRAW_AHEAD)
+            .map { keyOn(today.plus(it, DateTimeUnit.DAY)) }
+            .toSet()
+    }
 
-    private suspend fun areasOf(widget: HomeWidget, day: LocalDate): Set<WidgetArea> =
+    private suspend fun areasOfToday(widget: WidgetCopy): Set<WidgetArea> = areasOf(widget, today())
+
+    private suspend fun areasOf(widget: WidgetCopy, day: LocalDate): Set<WidgetArea> =
         repository.areasOf(widget.id, widget.keyOn(day))
 
-    private suspend fun widgetOrNull(place: PlaceId): HomeWidget? =
+    private suspend fun widgetOrNull(place: PlaceId): WidgetCopy? =
         (repository.widgetAt(place) as? WidgetAtPlace.Found)?.widget
 
-    private fun HomeWidget.keyOn(day: LocalDate): PageKey = pageKeyOn(day, homeScreen.language)
+    private fun WidgetCopy.keyOn(day: LocalDate): PageKey = pageKeyOn(day, homeScreen.language)
 }

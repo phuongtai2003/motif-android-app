@@ -81,6 +81,7 @@ func widgetKindLabel(for kind: String) -> String {
     case "PROGRESS": "Progress widget"
     case "QUOTE": "Quote widget"
     case "WEATHER": "Weather widget"
+    case "DESIGN_OF_THE_DAY": "Your saved designs"
     default: kind.lowercased().capitalized + " widget"
     }
 }

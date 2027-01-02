@@ -1,9 +1,9 @@
 package dev.taiphuong.motif.domain.widget
 
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
-import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
 
@@ -14,7 +14,7 @@ interface HomeScreen {
 
     suspend fun places(): Map<PlaceId, Set<WidgetArea>>
 
-    suspend fun askToAdd(widget: HomeWidget, preview: WidgetPage): Boolean
+    suspend fun askToAdd(widget: WidgetCopy, preview: WidgetPage): Boolean
 
     suspend fun update(place: PlaceId)
 

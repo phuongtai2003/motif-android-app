@@ -9,18 +9,20 @@ import dev.taiphuong.motif.domain.design.blocks.defaultTokens
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.design.widget.readWidget
-import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetCopy
+import dev.taiphuong.motif.domain.widget.model.WidgetDay
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
 import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
 import dev.taiphuong.motif.feature.widget.api.PhoneWidgets
+import dev.taiphuong.motif.feature.widget.impl.savedDesigns
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -185,6 +187,49 @@ class IosHomeScreenTest {
         assertEquals(LocalDate(2028, 3, 1), leapMonth.days[3].day)
         assertEquals(PageKey("2028-02-29"), leapMonth.days[2].page)
         assertEquals(PageKey("2028-03-01"), leapMonth.days[3].page)
+    }
+
+    @Test
+    fun `days of the design of the day name another design each day for 400 days`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val today = LocalDate(2027, 5, 14)
+        val homeScreen = IosHomeScreen(repository, FakePhoneWidgets(), today = { today })
+        val widget = assertNotNull(repository.makeDesignOfTheDayReady(savedDesigns, today))
+        storeAllAreas(repository, widget, today, "en-US")
+
+        homeScreen.askToAdd(widget, WidgetPage(WidgetArea(338, 160), PageKey("design 7"), emptyList(), byteArrayOf(1)))
+        homeScreen.update(PlaceId(widget.id.value.toInt()))
+
+        val saved = assertNotNull(repository.savedDays[widget.id])
+        assertEquals(0xFF1B1431.toInt(), saved.background)
+        assertEquals(0xFFF4EEFF.toInt(), saved.textColor)
+        assertEquals(402, saved.days.size)
+        assertEquals(WidgetDay(today, PageKey("design 7"), emptyMap(), "Design of the day, Night Train"), saved.days[2])
+        assertEquals(
+            WidgetDay(LocalDate(2027, 5, 15), PageKey("design 6"), emptyMap(), "Design of the day, Biscuit Alert"),
+            saved.days[3],
+        )
+        assertEquals(saved.days[2].page, saved.days[9].page)
+        assertEquals(7, saved.days.map { it.page }.toSet().size)
+    }
+
+    @Test
+    fun `the design of the day without a design has the colors of an empty widget`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val today = LocalDate(2027, 5, 14)
+        val homeScreen = IosHomeScreen(repository, FakePhoneWidgets(), today = { today })
+        val widget = assertNotNull(repository.makeDesignOfTheDayReady(emptyList(), today))
+        val place = PlaceId(widget.id.value.toInt())
+        repository.put(widget.id, place)
+        storeAllAreas(repository, widget, today, "en-US")
+
+        homeScreen.update(place)
+
+        val saved = assertNotNull(repository.savedDays[widget.id])
+        assertEquals(0xFFFFFFFF.toInt(), saved.background)
+        assertEquals(0xFF000000.toInt(), saved.textColor)
+        assertEquals(setOf(PageKey("none")), saved.days.map { it.page }.toSet())
+        assertEquals(setOf("Save a design first"), saved.days.map { it.sentence }.toSet())
     }
 
     @Test
@@ -371,7 +416,7 @@ class IosHomeScreenTest {
 
     private suspend fun storeAllAreas(
         repository: FakeHomeWidgetRepository,
-        widget: HomeWidget,
+        widget: WidgetCopy,
         day: LocalDate,
         language: String,
     ) {

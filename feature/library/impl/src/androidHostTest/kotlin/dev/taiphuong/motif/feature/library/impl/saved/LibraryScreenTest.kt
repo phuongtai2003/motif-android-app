@@ -12,6 +12,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
+import androidx.compose.ui.test.assertTouchWidthIsEqualTo
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isHeading
@@ -44,6 +46,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 private const val ALL = "All"
+private const val DESIGN_OF_THE_DAY = "Design of the day"
 private const val EMPTY_TITLE = "Nothing saved yet"
 private const val EMPTY_HINT = "Tap the bookmark under a design to keep it."
 
@@ -64,6 +67,7 @@ class LibraryScreenTest {
     private val designsToAdd = mutableListOf<DesignId>()
     private val selectedTags = mutableListOf<String?>()
     private val shownViews = mutableListOf<NavKey>()
+    private var openedDesignsOfTheDay = 0
     private var checkColor = Color.Unspecified
 
     @After
@@ -244,6 +248,25 @@ class LibraryScreenTest {
         return (0..<widthBeforeLabel).any { x -> pixels[x, pixels.height / 2] == checkColor }
     }
 
+    @Test
+    fun `the button of the design of the day is there without a saved design and opens it`() {
+        show(nothingSaved)
+
+        composeRule.onNodeWithContentDescription(DESIGN_OF_THE_DAY)
+            .assertTouchWidthIsEqualTo(48.dp)
+            .assertTouchHeightIsEqualTo(48.dp)
+            .performClick()
+
+        assertEquals(1, openedDesignsOfTheDay)
+    }
+
+    @Test
+    fun `a phone without widgets has no button for the design of the day`() {
+        show(twoSavedDesigns.copy(showsDesignOfTheDay = false))
+
+        composeRule.onNodeWithContentDescription(DESIGN_OF_THE_DAY).assertDoesNotExist()
+    }
+
     private fun show(state: LibraryUiState, selectedDesign: DesignId? = null) = composeRule.setContent {
         MotifTheme(darkTheme = false) {
             checkColor = MaterialTheme.colorScheme.onSecondaryContainer
@@ -258,6 +281,7 @@ class LibraryScreenTest {
             is LibraryIntent.AddToCollection -> designsToAdd += intent.id
             is LibraryIntent.SelectTag -> selectedTags += intent.tag
             is LibraryIntent.ShowView -> shownViews += intent.key
+            LibraryIntent.OpenDesignOfTheDay -> openedDesignsOfTheDay++
         }
     }
 }

@@ -12,6 +12,7 @@ import dev.taiphuong.motif.domain.settings.AppearanceRepository
 import dev.taiphuong.motif.domain.taste.model.OnboardingStep
 import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
 import dev.taiphuong.motif.domain.taste.usecase.StartNewDay
+import dev.taiphuong.motif.domain.widget.usecase.FollowSavedDesigns
 import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -32,6 +33,7 @@ class MainViewModel(
     private val designRepository: Lazy<DesignRepository>,
     private val startNewDay: Lazy<StartNewDay>,
     private val keepWidgetsRight: Lazy<KeepWidgetsRight>,
+    private val followSavedDesigns: Lazy<FollowSavedDesigns>,
 ) : ViewModel() {
     private val _state = MutableStateFlow(MainUiState())
     val state: StateFlow<MainUiState> = _state.asStateFlow()
@@ -50,6 +52,10 @@ class MainViewModel(
         viewModelScope.launch {
             showStartScreen(designStorage.open())
             modelRepository.resumeDownloads()
+        }
+        viewModelScope.launch {
+            state.first { it.isStorageOpen() }
+            followSavedDesigns.value()
         }
     }
 
@@ -82,11 +88,11 @@ class MainViewModel(
     }
 
     private fun deleteOldDesigns() {
-        if (!isStorageOpen() || deletion != null) return
+        if (!state.value.isStorageOpen() || deletion != null) return
         deletion = viewModelScope.launch { designRepository.value.deleteOldDesigns() }
     }
 
-    private fun isStorageOpen(): Boolean = when (state.value.startScreen) {
+    private fun MainUiState.isStorageOpen(): Boolean = when (startScreen) {
         null, StartScreen.DATABASE_ERROR -> false
         StartScreen.ONBOARDING, StartScreen.CHOOSE_MODEL, StartScreen.FEED -> true
     }

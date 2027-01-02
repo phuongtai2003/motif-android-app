@@ -65,7 +65,7 @@ Library, Saved ── Design of the day ─────────────�
 | The day of a countdown and after it | 0 |
 | The widget was added before any design was ready | "Make a widget in Motif" |
 | No saved design | "Save a design first" in place of the button |
-| The design was deleted | The widget stays |
+| The design was deleted | The widget stays. Only the design of the day goes on without it, and says "Save a design first" when none is left |
 | Dark, tinted or clear icons on iPhone | The widget keeps its colors |
 | Motif wasn't opened for 40 days | Month and progress say "Open Motif once" |
 
@@ -79,7 +79,7 @@ Library, Saved ── Design of the day ─────────────�
 | Weather | "Motif sends the city to Open-Meteo, never where you are." "No city found. Check the spelling." "No connection. Motif looks up cities online." |
 | By hand, Android | "Add it by hand". "Your home screen doesn't let apps add widgets. It takes three steps, and the widget then shows this design." "Touch and hold an empty place on the home screen", "Tap “Widgets” or “Kit”, and look for Motif", "Drag the Motif widget to its place, or tap “Add”" |
 | By hand, iPhone | "Ready for your home screen". "Apps can't add widgets on an iPhone. It takes three steps, and the widget then shows this design." "Touch and hold an empty place on the home screen", "Tap “Edit”, then “Add Widget”, and look for Motif", "Pick a size, tap “Add Widget” and choose “Red Gate”" |
-| Design of the day | "Your home screen shows another of your saved designs each day." |
+| Design of the day | "Your home screen shows another of your saved designs each day." Above the three steps "this design" becomes "your saved designs" |
 
 ## Accessibility
 

@@ -89,7 +89,7 @@ LibraryUiState.showsDesignOfTheDay, LibraryIntent.OpenDesignOfTheDay, LibrarySca
 | "Start over" | No change, it keeps Saved |
 | A saved widget design | Isn't among the seven |
 
-**Noticing it:** `FollowSavedDesigns` runs while Motif is open, which is the only time designs are saved. It compares numbers only, because a saved recipe never changes. What isn't drawn when Motif stops is drawn at its next opening, on Android also by the hourly update.
+**Noticing it:** `FollowSavedDesigns` runs while Motif is open, which is the only time designs are saved. It compares numbers only, because a saved recipe never changes. Before `KeepWidgetsRight` deletes old pictures it reads the copy again, so a run that is still drawing keeps the picture of a design saved meanwhile. What isn't drawn when Motif stops is drawn at its next opening, on Android also by the hourly update.
 
 **Motif closed for weeks:** Android has all pages, so nothing runs out. The iPhone has a list of 400 days, then "Open Motif once".
 
@@ -103,7 +103,7 @@ LibraryUiState.showsDesignOfTheDay, LibraryIntent.OpenDesignOfTheDay, LibrarySca
 
 **Android:** alarm, hourly update, restart and tap stay as they are. When a phone deletes the alarm, the hourly update brings the new day. TalkBack reads "Design of the day, Fair Share", new each day.
 
-**Outside the encrypted database** lie, for up to seven designs, the recipe (title, texts, look, tags), its pictures and the sentence with its title, but not the typed request. Folder and backup are as before. A removed design is gone from there within about a second. iOS keeps only "Design of the day" as the picked title.
+**Outside the encrypted database** lie, for up to seven designs, the recipe (title, texts, look, tags), its pictures and the sentence with its title, but not the typed request. Folder and backup are as before. A removed design is gone from there within about a second, also when the widget is on no home screen: `KeepWidgetsRight` then only deletes. iOS keeps only "Design of the day" as the picked title.
 
 **Earlier points that stay open,** because this part doesn't touch them: copies of other widgets stay until ten newer ones exist, a month needs up to 15 MB, and a widget whose setting can't be read counts as "nothing picked".
 
@@ -111,15 +111,15 @@ LibraryUiState.showsDesignOfTheDay, LibraryIntent.OpenDesignOfTheDay, LibrarySca
 
 All for AC-12. Check of each step: the tests of the changed modules. After step 1, `:data:widget` compiles again with step 3 and `:feature:widget:impl` with step 5. At the end as in part 4, and `verifyRoborazziDebug`.
 
-- [ ] 1. `:domain:widget`, types: `model/WidgetCopy.kt` and `rule/DesignsOfTheDay.kt` (new), `model/HomeWidget.kt`, `HomeScreen.kt`, `WidgetPainter.kt`, `repository/HomeWidgetRepository.kt`, `repository/WidgetAtPlace.kt`, `rule/PageKey.kt`, `rule/PagesToDraw.kt`, `usecase/KeepWidgetsRight.kt`. The three fakes in `core/testing`
-- [ ] 2. `:domain:widget`, use cases: `ObserveDesignsOfTheDay.kt`, `FollowSavedDesigns.kt` (new), `AddWidget.kt`, `di/WidgetDomainModule.kt`
-- [ ] 3. `:data:widget`: `mapper/WidgetJson.kt`, `repository/FileHomeWidgetRepository.kt`. When an old copy is made ready again, `nextId` must not go back, or a number that an iPhone widget was set to is given away twice
-- [ ] 4. `:core:render`: `DesignOfTheDayPage.kt` (new, beside `DesignPreview.kt`, because `widget/` is full). In `DesignPreview.kt` `TopOfScreen` and `pageSize` become `internal`
-- [ ] 5. `:feature:widget:impl`, home screens: `homescreen/WidgetCopyPage.kt` (new, with the page "Save a design first"). Android: `OffScreenPainter`, `AndroidHomeScreen`, `WidgetViews`, `WidgetDescription`, `res/values/strings.xml`. iOS: `IosWidgetPainter`, `IosHomeScreen`. Without a design the two colors are those of "Make a widget in Motif". Swift: one line each in `MotifShared/Design.swift` and `MotifWidget/MotifWidget.swift`
-- [ ] 6. The sheet: `DesignOfTheDayNavKey.kt` in `api`, then `updateKotlinAbi`. In `impl` `designoftheday/` (contract, ViewModel, screen, preview), `navigation/DesignOfTheDayEntry.kt`, `component/ByHandSteps.kt` (new, moved out of `addwidget/AddWidgetScreen.kt`), `ByHandTexts.kt` for each platform, `di/WidgetFeatureModule.kt`, `strings.xml`. In `:shared` `MotifApp.kt`, `SheetScenes.kt`, `NavKeys.ios.kt`
-- [ ] 7. Library: `build.gradle.kts` (`:domain:widget` and `:feature:widget:api`), `component/LibraryScaffold.kt`, `saved/` (contract, ViewModel, screen, preview), `strings.xml`
-- [ ] 8. `:shared`: `start/MainViewModel.kt`, `SharedModules.kt`. `FollowSavedDesigns` starts once and isn't stopped by `leaveApp`
-- [ ] 9. Docs that would be wrong: the row of the sheet in `CLAUDE.md`, the status in `parts.md`, "its own kind and key" in `plan.md`, and in `design.md` the two texts by hand and "The design was deleted"
+- [x] 1. `:domain:widget`, types: `model/WidgetCopy.kt` and `rule/DesignsOfTheDay.kt` (new), `model/HomeWidget.kt`, `HomeScreen.kt`, `WidgetPainter.kt`, `repository/HomeWidgetRepository.kt`, `repository/WidgetAtPlace.kt`, `rule/PageKey.kt`, `rule/PagesToDraw.kt`, `usecase/KeepWidgetsRight.kt`. The three fakes in `core/testing`
+- [x] 2. `:domain:widget`, use cases: `ObserveDesignsOfTheDay.kt`, `FollowSavedDesigns.kt` (new), `AddWidget.kt`, `di/WidgetDomainModule.kt`
+- [x] 3. `:data:widget`: `mapper/WidgetJson.kt`, `repository/FileHomeWidgetRepository.kt`. When an old copy is made ready again, `nextId` must not go back, or a number that an iPhone widget was set to is given away twice
+- [x] 4. `:core:render`: `DesignOfTheDayPage.kt` (new, beside `DesignPreview.kt`, because `widget/` is full). In `DesignPreview.kt` `TopOfScreen` and `pageSize` become `internal`
+- [x] 5. `:feature:widget:impl`, home screens: `homescreen/WidgetCopyPage.kt` (new, with the page "Save a design first"). Android: `OffScreenPainter`, `AndroidHomeScreen`, `WidgetViews`, `WidgetDescription`, `res/values/strings.xml`. iOS: `IosWidgetPainter`, `IosHomeScreen`. Without a design the two colors are those of "Make a widget in Motif". Swift: one line each in `MotifShared/Design.swift` and `MotifWidget/MotifWidget.swift`
+- [x] 6. The sheet: `DesignOfTheDayNavKey.kt` in `api`, then `updateKotlinAbi`. In `impl` `designoftheday/` (contract, ViewModel, screen, preview), `navigation/DesignOfTheDayEntry.kt`, `component/` with `ByHandSteps.kt`, `WidgetSheet.kt` and `WideWidgetCard.kt` (new, moved out of `addwidget/AddWidgetScreen.kt`) and `ByHandTexts.kt` for each platform (moved from `addwidget/`), `di/WidgetFeatureModule.kt`, `strings.xml`. In `:shared` `MotifApp.kt`, `SheetScenes.kt`, `NavKeys.ios.kt`
+- [x] 7. Library: `build.gradle.kts` (`:domain:widget` and `:feature:widget:api`), `component/LibraryScaffold.kt`, `saved/` (contract, ViewModel, screen, preview), `strings.xml`
+- [x] 8. `:shared`: `start/MainViewModel.kt`, `SharedModules.kt`. `FollowSavedDesigns` starts once and isn't stopped by `leaveApp`
+- [x] 9. Docs that would be wrong: the row of the sheet in `CLAUDE.md`, the status in `parts.md`, "its own kind and key" in `plan.md`, and in `design.md` the two texts by hand and "The design was deleted"
 
 **Part 5 also changes** `WidgetJson.kt`, `PageKey.kt`, `IosHomeScreen`, `WidgetDescription`, `WidgetDomainModule.kt`, `strings.xml`, `MotifWidget.swift` and maybe `MainViewModel.kt`. The changes here only add a case or widen a type.
 

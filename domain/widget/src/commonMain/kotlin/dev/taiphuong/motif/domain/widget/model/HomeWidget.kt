@@ -17,10 +17,12 @@ sealed interface WidgetSetup {
     data class Countdown(val day: LocalDate) : WidgetSetup
 }
 
-data class HomeWidget(val id: HomeWidgetId, val recipe: Recipe, val setup: WidgetSetup) {
+data class HomeWidget(override val id: HomeWidgetId, val recipe: Recipe, val setup: WidgetSetup) : WidgetCopy {
     init {
         require(recipe.blocks?.widget != null) { "A home widget needs a widget recipe." }
     }
+
+    override val title: String get() = recipe.title
 
     val kind: WidgetKind get() = checkNotNull(recipe.blocks?.widget)
 }

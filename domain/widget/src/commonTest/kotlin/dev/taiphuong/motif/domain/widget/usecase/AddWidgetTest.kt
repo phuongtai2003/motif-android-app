@@ -1,13 +1,18 @@
 package dev.taiphuong.motif.domain.widget.usecase
 
+import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeScreen
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeWidgetRepository
 import dev.taiphuong.motif.core.testing.fake.widget.FakeWidgetPainter
+import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
 import dev.taiphuong.motif.core.testing.fixture.sampleWidgets
 import dev.taiphuong.motif.core.testing.fixture.strawberryClock
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.design.widget.WidgetSize
 import dev.taiphuong.motif.domain.widget.model.AddWidgetResult
+import dev.taiphuong.motif.domain.widget.model.DayDesign
+import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
+import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.LiveText
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.TextPlate
@@ -16,6 +21,7 @@ import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.seconds
@@ -26,6 +32,7 @@ import kotlinx.datetime.LocalDate
 class AddWidgetTest {
     private val today = LocalDate(2027, 5, 14)
     private val countdown = sampleWidgets.first { it.blocks?.widget == WidgetKind.COUNTDOWN }
+    private val dayDesigns = sampleBlocks.take(2).mapIndexed { index, it -> DayDesign(DesignId(index + 1L), it.recipe) }
 
     @Test
     fun `stores the ready widget before asking the home screen with a wide preview`() = runTest {
@@ -97,7 +104,8 @@ class AddWidgetTest {
         val result = addWidget(countdown, WidgetSetup.Countdown(LocalDate(2027, 6, 1)))
 
         assertEquals(AddWidgetResult.ASKED, result)
-        assertEquals(WidgetSetup.Countdown(LocalDate(2027, 6, 1)), repository.readyWidget?.setup)
+        val ready = assertIs<HomeWidget>(repository.readyWidget)
+        assertEquals(WidgetSetup.Countdown(LocalDate(2027, 6, 1)), ready.setup)
     }
 
     @Test
@@ -118,5 +126,41 @@ class AddWidgetTest {
         )
         val addWhenSlow = AddWidget(FakeHomeWidgetRepository(), slowPainter, FakeHomeScreen()) { today }
         assertEquals(AddWidgetResult.FAILED, addWhenSlow(strawberryClock))
+    }
+
+    @Test
+    fun `the design of the day is stored from today on and asked with its picture`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val homeScreen = FakeHomeScreen()
+        val addWidget = AddWidget(repository, FakeWidgetPainter(), homeScreen) { today }
+
+        val result = addWidget.addDesignOfTheDay(dayDesigns)
+
+        assertEquals(AddWidgetResult.ASKED, result)
+        val (widget, preview) = homeScreen.asked.single()
+        assertEquals(DesignOfTheDay(widget.id, dayDesigns, firstDay = today), widget)
+        assertEquals(widget.pageKeyOn(today, "en-US"), preview.key)
+    }
+
+    @Test
+    fun `the design of the day is added by hand when the home screen refuses`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val addWidget = AddWidget(repository, FakeWidgetPainter(), FakeHomeScreen(acceptsPin = false)) { today }
+
+        val result = addWidget.addDesignOfTheDay(dayDesigns)
+
+        assertEquals(AddWidgetResult.BY_HAND, result)
+        assertIs<DesignOfTheDay>(repository.readyWidget)
+    }
+
+    @Test
+    fun `the design of the day fails when it can not be stored or drawn`() = runTest {
+        val fullRepository = FakeHomeWidgetRepository().apply { canStore = false }
+        val addWhenFull = AddWidget(fullRepository, FakeWidgetPainter(), FakeHomeScreen()) { today }
+        assertEquals(AddWidgetResult.FAILED, addWhenFull.addDesignOfTheDay(dayDesigns))
+
+        val nullPainter = FakeWidgetPainter(onPaintPreview = { _, _, _ -> null })
+        val addWhenNull = AddWidget(FakeHomeWidgetRepository(), nullPainter, FakeHomeScreen()) { today }
+        assertEquals(AddWidgetResult.FAILED, addWhenNull.addDesignOfTheDay(dayDesigns))
     }
 }

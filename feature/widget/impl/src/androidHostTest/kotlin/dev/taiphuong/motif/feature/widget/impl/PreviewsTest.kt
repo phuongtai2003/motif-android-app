@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import dev.taiphuong.motif.feature.widget.impl.addwidget.AddWidgetPreview
+import dev.taiphuong.motif.feature.widget.impl.designoftheday.DesignOfTheDayPreview
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,5 +23,13 @@ class PreviewsTest {
 
         composeRule.onNodeWithText("Add to home screen").assertIsDisplayed()
         composeRule.onNodeWithText("Sunday, 20 June 2027").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the preview of DesignOfTheDay shows the sheet without Koin`() {
+        composeRule.setContent { DesignOfTheDayPreview() }
+
+        composeRule.onNodeWithText("Design of the day").assertIsDisplayed()
+        composeRule.onNodeWithText("Add to home screen").assertIsDisplayed()
     }
 }

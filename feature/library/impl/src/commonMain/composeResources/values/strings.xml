@@ -3,6 +3,7 @@
     <string name="library_view_saved">Saved</string>
     <string name="library_view_collections">Collections</string>
     <string name="library_view_history">History</string>
+    <string name="library_design_of_the_day">Design of the day</string>
     <string name="library_tag_all">All</string>
     <string name="library_saved_empty">Nothing saved yet</string>
     <string name="library_saved_empty_hint">Tap the bookmark under a design to keep it.</string>

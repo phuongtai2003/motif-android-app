@@ -10,6 +10,8 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Outline
+import android.graphics.drawable.ColorDrawable
+import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -17,6 +19,7 @@ import dev.taiphuong.motif.core.testing.fixture.sampleWidgets
 import dev.taiphuong.motif.core.testing.fixture.slowMonth
 import dev.taiphuong.motif.core.testing.fixture.strawberryClock
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.LiveText
@@ -28,6 +31,7 @@ import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.feature.widget.impl.R
 import dev.taiphuong.motif.feature.widget.impl.pngBytes
+import dev.taiphuong.motif.feature.widget.impl.savedDesigns
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -213,10 +217,47 @@ class WidgetViewsTest {
     }
 
     @Test
+    fun `TalkBack reads the title of today's design and of tomorrow's`() {
+        val widget = DesignOfTheDay(HomeWidgetId(1), savedDesigns, firstDay = sampleDay)
+        val noDesign = widget.copy(designs = emptyList())
+
+        assertEquals("Design of the day, Night Train", descriptionOf(widget, sampleDay))
+        assertEquals("Design of the day, Biscuit Alert", descriptionOf(widget, LocalDate(2027, 5, 15)))
+        assertEquals("Save a design first", descriptionOf(noDesign, sampleDay))
+    }
+
+    @Test
+    fun `a design of the day without a picture has the colors of today's design or those of an empty widget`() {
+        val widget = DesignOfTheDay(HomeWidgetId(1), savedDesigns, firstDay = sampleDay)
+        val noDesign = widget.copy(designs = emptyList())
+        val emptyColors =
+            context.getColor(R.color.widget_empty_background) to context.getColor(R.color.widget_empty_text)
+
+        assertEquals(Color.parseColor("#1B1431") to Color.parseColor("#F4EEFF"), messageColors(widget, sampleDay))
+        assertEquals(
+            Color.parseColor("#DDF5E8") to Color.parseColor("#21382E"),
+            messageColors(widget, LocalDate(2027, 5, 15)),
+        )
+        assertEquals(emptyColors, messageColors(noDesign, sampleDay))
+    }
+
+    @Test
     fun `empty widget says Make a widget in Motif`() {
         val applied = views.empty().apply(context, FrameLayout(context))
 
         assertEquals("Make a widget in Motif", applied.findViewById<TextView>(R.id.message).text.toString())
+    }
+
+    private fun descriptionOf(widget: DesignOfTheDay, day: LocalDate): String? {
+        val page = decodedPage(WidgetPage(WidgetArea(406, 225), PageKey("design 7"), emptyList(), pngBytes(10, 10)))
+        val applied = views.bestFirst(widget, listOf(page), day).first().apply(context, FrameLayout(context))
+        return applied.contentDescription?.toString()
+    }
+
+    private fun messageColors(widget: DesignOfTheDay, day: LocalDate): Pair<Int, Int> {
+        val applied = views.bestFirst(widget, emptyList(), day).single().apply(context, FrameLayout(context))
+        val background = applied.findViewById<View>(android.R.id.background).background as ColorDrawable
+        return background.color to applied.findViewById<TextView>(R.id.message).currentTextColor
     }
 
     private fun decodedPage(page: WidgetPage): DecodedPage = DecodedPage(page, assertNotNull(page.decodedPicture()))

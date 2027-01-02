@@ -7,19 +7,19 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.core.render.widget.DayNames
-import dev.taiphuong.motif.core.render.widget.HomeWidgetPage
 import dev.taiphuong.motif.core.render.widget.LiveTexts
 import dev.taiphuong.motif.core.render.widget.pieces.PiecePlace
 import dev.taiphuong.motif.core.render.widget.pieces.TextPiece
 import dev.taiphuong.motif.core.render.widget.pieces.TextPieces
+import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.widget.WidgetPainter
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.LiveText
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.TextPicture
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
-import dev.taiphuong.motif.domain.widget.rule.daysLeftOn
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineDispatcher
@@ -46,18 +46,18 @@ internal class IosWidgetPainter(
     private val drawing: CoroutineDispatcher = Dispatchers.Main,
     private val encoding: CoroutineDispatcher = Dispatchers.Default,
 ) : WidgetPainter {
-    override suspend fun paint(widget: HomeWidget, area: WidgetArea, day: LocalDate): WidgetPage? =
+    override suspend fun paint(widget: WidgetCopy, area: WidgetArea, day: LocalDate): WidgetPage? =
         withContext(encoding) {
             val language = currentLanguage()
             val names = phoneDayNames(language)
             val liveTexts = LiveTexts()
             val picture = page(widget, area, day, liveTexts, names)
             val texts = liveTexts.all()
-            val pieces = piecesOf(widget, texts, names)
+            val pieces = if (widget is HomeWidget) piecesOf(widget.recipe, texts, names) else emptyList()
             WidgetPage(area, widget.pageKeyOn(day, language), texts, picture, pieces)
         }
 
-    override suspend fun paintPreview(widget: HomeWidget, area: WidgetArea, day: LocalDate): WidgetPage? =
+    override suspend fun paintPreview(widget: WidgetCopy, area: WidgetArea, day: LocalDate): WidgetPage? =
         withContext(encoding) {
             val language = currentLanguage()
             val names = phoneDayNames(language)
@@ -66,14 +66,14 @@ internal class IosWidgetPainter(
         }
 
     private suspend fun page(
-        widget: HomeWidget,
+        widget: WidgetCopy,
         area: WidgetArea,
         day: LocalDate,
         liveTexts: LiveTexts?,
         names: DayNames,
     ): ByteArray {
         val image = draw((area.width * scale).roundToInt(), (area.height * scale).roundToInt()) {
-            HomeWidgetPage(widget.recipe, area, day, liveTexts, daysLeft = widget.daysLeftOn(day), names = names)
+            WidgetCopyPage(widget, area, day, liveTexts, names)
         }
         return try {
             image.encodePng()
@@ -82,7 +82,7 @@ internal class IosWidgetPainter(
         }
     }
 
-    private suspend fun piecesOf(widget: HomeWidget, texts: List<LiveText>, names: DayNames): List<TextPicture> {
+    private suspend fun piecesOf(recipe: Recipe, texts: List<LiveText>, names: DayNames): List<TextPicture> {
         val namedPieces = texts.flatMap { piecesFor(it, names) }
         if (namedPieces.isEmpty()) return emptyList()
         val places = mutableMapOf<Int, PiecePlace>()
@@ -90,7 +90,7 @@ internal class IosWidgetPainter(
         val height = sheetHeight(namedPieces)
         val textPieces = namedPieces.map { it.piece }
         val sheet =
-            draw(width, height) { TextPieces(widget.recipe, textPieces) { index, place -> places[index] = place } }
+            draw(width, height) { TextPieces(recipe, textPieces) { index, place -> places[index] = place } }
         return try {
             val keysByName = namedPieces.groupBy({ it.piece.live.name }) { it.piece.text to it.key }
                 .mapValues { (_, pairs) -> pairs.toMap() }
