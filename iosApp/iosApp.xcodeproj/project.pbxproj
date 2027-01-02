@@ -63,6 +63,11 @@
 			path = MotifWidget;
 			sourceTree = "<group>";
 		};
+		A10000000000000000000114 /* MotifShared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MotifShared;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -86,6 +91,7 @@
 		A10000000000000000000004 = {
 			isa = PBXGroup;
 			children = (
+				A10000000000000000000114 /* MotifShared */,
 				A10000000000000000000002 /* iosApp */,
 				A10000000000000000000103 /* MotifWidget */,
 				A10000000000000000000005 /* Products */,
@@ -120,6 +126,7 @@
 				A10000000000000000000109 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
+				A10000000000000000000114 /* MotifShared */,
 				A10000000000000000000002 /* iosApp */,
 			);
 			name = iosApp;
@@ -140,6 +147,7 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
+				A10000000000000000000114 /* MotifShared */,
 				A10000000000000000000103 /* MotifWidget */,
 			);
 			name = MotifWidget;

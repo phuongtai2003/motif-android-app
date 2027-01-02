@@ -10,12 +10,14 @@ import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.design.widget.readWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
+import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
+import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
 import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
 import dev.taiphuong.motif.feature.widget.api.PhoneWidgets
@@ -25,6 +27,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 
@@ -40,17 +46,29 @@ class IosHomeScreenTest {
     )
     private val countdownRecipe = sampleWidgets.first { it.blocks?.widget == WidgetKind.COUNTDOWN }
     private val progressRecipe = sampleWidgets.first { it.blocks?.widget == WidgetKind.PROGRESS }
-    private val quoteRecipe = sampleWidgets.first { it.blocks?.widget == WidgetKind.QUOTE }
+    private val quoteRecipe = Recipe(
+        template = ARRANGED_TEMPLATE,
+        title = "Ember Pages",
+        slots = emptyMap(),
+        tokens = defaultTokens,
+        tags = listOf("editorial"),
+        blocks = checkNotNull(
+            readWidget(
+                "art: 📖\nlabel: Today's line\ntitle: Ink brings imagination alive\ntitle: Quiet pages hold bright ideas",
+                WidgetKind.QUOTE,
+            ),
+        ),
+    )
 
     @Test
-    fun `shows only clock and date in pull request 1 and asks by hand`() = runTest {
+    fun `shows all widget kinds except weather and asks by hand`() = runTest {
         val repository = FakeHomeWidgetRepository()
         val phoneWidgets = FakePhoneWidgets()
         val homeScreen = IosHomeScreen(repository, phoneWidgets, today = { LocalDate(2027, 5, 14) })
         val widget = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
         val preview = WidgetPage(WidgetArea(338, 160), PageKey("always"), emptyList(), byteArrayOf(1))
 
-        assertEquals(setOf(WidgetKind.CLOCK, WidgetKind.DATE), homeScreen.kinds)
+        assertEquals(WidgetKind.entries.toSet() - WidgetKind.WEATHER, homeScreen.kinds)
         assertFalse(homeScreen.askToAdd(widget, preview))
         assertEquals(WidgetAtPlace.Found(widget), repository.widgetAt(PlaceId(widget.id.value.toInt())))
 
@@ -128,7 +146,8 @@ class IosHomeScreenTest {
         assertEquals(listOf("1"), countdownDays.days[2].texts[LiveTextName.DAYS_LEFT])
         assertEquals(listOf("0"), countdownDays.days[3].texts[LiveTextName.DAYS_LEFT])
         assertEquals(listOf("0"), countdownDays.days[4].texts[LiveTextName.DAYS_LEFT])
-        assertEquals("Countdown, 1 days until Japan", countdownDays.days[2].sentence)
+        assertEquals("Countdown, 2 days until Japan", countdownDays.days[1].sentence)
+        assertEquals("Countdown, 1 day until Japan", countdownDays.days[2].sentence)
         assertEquals("Countdown, 0 days until Japan", countdownDays.days[3].sentence)
 
         val monthDays = assertNotNull(repository.savedDays[month.id])
@@ -137,6 +156,8 @@ class IosHomeScreenTest {
         assertEquals(LocalDate(2027, 12, 30), monthDays.days[1].day)
         assertEquals(PageKey("2027-12-31"), monthDays.days[2].page)
         assertEquals(PageKey("2028-01-01"), monthDays.days[3].page)
+        assertEquals("Month, December 31, 2027", monthDays.days[2].sentence)
+        assertEquals("Month, January 1, 2028", monthDays.days[3].sentence)
         assertEquals(LocalDate(2028, 2, 8), monthDays.days.last().day)
 
         val progressDays = assertNotNull(repository.savedDays[progress.id])
@@ -147,8 +168,10 @@ class IosHomeScreenTest {
 
         val quoteDays = assertNotNull(repository.savedDays[quote.id])
         assertEquals(402, quoteDays.days.size)
-        assertEquals(PageKey("line 0"), quoteDays.days[2].page)
-        assertEquals("Quote, Ink brings imagination alive", quoteDays.days[2].sentence)
+        assertEquals(PageKey("line 1"), quoteDays.days[2].page)
+        assertEquals(PageKey("line 0"), quoteDays.days[3].page)
+        assertEquals("Quote, Quiet pages hold bright ideas", quoteDays.days[2].sentence)
+        assertEquals("Quote, Ink brings imagination alive", quoteDays.days[3].sentence)
 
         currentDay = leapDay
         storeAllAreas(repository, month, leapDay, "en-US")
@@ -279,6 +302,73 @@ class IosHomeScreenTest {
         assertEquals((1..12).map(::PlaceId).toSet(), allKept.keys)
     }
 
+    @Test
+    fun `cleanUp asks iOS before repository cleanup keeps newest ten plus picked and skips deletion on null`() =
+        runTest {
+            val baseRepository = FakeHomeWidgetRepository()
+            val copies = List(12) {
+                assertNotNull(baseRepository.makeReady(strawberryClock, WidgetSetup.None)).also { widget ->
+                    baseRepository.put(widget.id, PlaceId(widget.id.value.toInt()))
+                }
+            }
+            val events = mutableListOf<String>()
+            val phoneWidgets = FakePhoneWidgets(
+                picked = listOf(copies.first().id.value),
+                onFindPicked = { events += "findPicked" },
+            )
+            val recordingRepository = object : HomeWidgetRepository by baseRepository {
+                override suspend fun keepOnly(places: suspend () -> Set<PlaceId>) {
+                    events += "keepOnly"
+                    baseRepository.keepOnly(places)
+                }
+
+                override suspend fun keepCopies(newest: Int, picked: Set<HomeWidgetId>) {
+                    events += "keepCopies"
+                    baseRepository.keepCopies(newest, picked)
+                }
+            }
+            val homeScreen = IosHomeScreen(recordingRepository, phoneWidgets, today = { LocalDate(2027, 5, 14) })
+
+            homeScreen.cleanUp(recordingRepository)
+
+            assertEquals(listOf("findPicked", "keepCopies"), events)
+            assertEquals((listOf(1L) + (3L..12L)).sortedDescending(), baseRepository.widgets().map { it.id.value })
+
+            events.clear()
+            phoneWidgets.picked = null
+            homeScreen.cleanUp(recordingRepository)
+
+            assertEquals(listOf("findPicked"), events)
+            assertEquals((listOf(1L) + (3L..12L)).sortedDescending(), baseRepository.widgets().map { it.id.value })
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `cleanUp times out after five seconds and deletes nothing when iOS never answers`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        List(12) {
+            assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None)).also { widget ->
+                repository.put(widget.id, PlaceId(widget.id.value.toInt()))
+            }
+        }
+        val silentPhoneWidgets = object : PhoneWidgets {
+            override fun reload() = Unit
+
+            override fun findPicked(answer: (List<Long>?) -> Unit) = Unit
+        }
+        val homeScreen = IosHomeScreen(repository, silentPhoneWidgets, today = { LocalDate(2027, 5, 14) })
+
+        val job = launch { homeScreen.cleanUp(repository) }
+        advanceTimeBy(4_999)
+        runCurrent()
+        assertTrue(job.isActive)
+
+        advanceTimeBy(1)
+        runCurrent()
+        assertFalse(job.isActive)
+        assertEquals(12, repository.widgets().size)
+    }
+
     private suspend fun storeAllAreas(
         repository: FakeHomeWidgetRepository,
         widget: HomeWidget,
@@ -292,7 +382,10 @@ class IosHomeScreenTest {
     }
 }
 
-private class FakePhoneWidgets(var picked: List<Long>? = emptyList()) : PhoneWidgets {
+private class FakePhoneWidgets(
+    var picked: List<Long>? = emptyList(),
+    private val onFindPicked: () -> Unit = {},
+) : PhoneWidgets {
     var reloads: Int = 0
 
     override fun reload() {
@@ -300,6 +393,7 @@ private class FakePhoneWidgets(var picked: List<Long>? = emptyList()) : PhoneWid
     }
 
     override fun findPicked(answer: (List<Long>?) -> Unit) {
+        onFindPicked()
         answer(picked)
     }
 }

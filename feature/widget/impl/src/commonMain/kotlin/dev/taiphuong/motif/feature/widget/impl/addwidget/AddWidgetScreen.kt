@@ -153,19 +153,20 @@ private fun CountdownForm(state: AddWidgetUiState, previewRecipe: Recipe, onInte
 
 @Composable
 private fun ByHandSteps(state: AddWidgetUiState, previewRecipe: Recipe) {
+    val texts = byHandTexts(previewRecipe.title)
     Text(
-        text = stringResource(byHandTexts.title),
+        text = texts.title,
         style = MaterialTheme.typography.titleLarge,
         modifier = Modifier.semantics { heading() },
     )
     Text(
-        text = stringResource(byHandTexts.body),
+        text = texts.body,
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     WidgetPreviewCard(previewRecipe, state.today, state.previewDaysLeft)
-    byHandTexts.steps.forEachIndexed { index, text ->
-        StepRow(number = index + 1, text = stringResource(text))
+    texts.steps.forEachIndexed { index, text ->
+        StepRow(number = index + 1, text = text)
     }
 }
 

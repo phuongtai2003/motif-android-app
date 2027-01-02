@@ -16,7 +16,10 @@ import dev.taiphuong.motif.domain.widget.model.today
 import dev.taiphuong.motif.domain.widget.usecase.AddWidget
 import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
 import dev.taiphuong.motif.feature.widget.api.AddWidgetNavKey
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +43,7 @@ internal class AddWidgetViewModel(
     private val savedState: SavedStateHandle,
     private val key: AddWidgetNavKey,
     today: () -> LocalDate = ::today,
+    private val drawingScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
 ) : ViewModel() {
     private val _state = MutableStateFlow(AddWidgetUiState(today = today()))
     val state: StateFlow<AddWidgetUiState> = _state.asStateFlow()
@@ -118,7 +122,7 @@ internal class AddWidgetViewModel(
 
     private fun drawForHomeScreen() {
         if (drawing?.isActive == true) return
-        drawing = viewModelScope.launch { keepWidgetsRight() }
+        drawing = drawingScope.launch { keepWidgetsRight() }
     }
 
     private fun Recipe.caption(): String = blocks?.rows

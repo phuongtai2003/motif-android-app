@@ -21,6 +21,8 @@ interface HomeWidgetRepository {
 
     suspend fun keepOnly(places: suspend () -> Set<PlaceId>)
 
+    suspend fun keepCopies(newest: Int, picked: Set<HomeWidgetId>)
+
     suspend fun page(id: HomeWidgetId, area: WidgetArea, key: PageKey): WidgetPage?
 
     suspend fun keysOf(id: HomeWidgetId, area: WidgetArea): Set<PageKey>

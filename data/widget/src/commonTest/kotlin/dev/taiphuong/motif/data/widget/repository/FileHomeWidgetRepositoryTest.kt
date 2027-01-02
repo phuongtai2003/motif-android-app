@@ -664,6 +664,7 @@ class FileHomeWidgetRepositoryTest {
         assertEquals(WidgetAtPlace.NotReadable, unreachable.widgetAt(PlaceId(1)))
         assertFalse(unreachable.put(id, PlaceId(1)))
         unreachable.keepOnly { emptySet() }
+        unreachable.keepCopies(10, emptySet())
         assertNull(unreachable.page(id, area, key))
         assertEquals(emptySet(), unreachable.keysOf(id, area))
         assertEquals(emptySet(), unreachable.areasOf(id, key))
@@ -685,6 +686,85 @@ class FileHomeWidgetRepositoryTest {
 
         assertEquals(setOf(key), repository.keysOf(widget.id, area))
         assertEquals(setOf(area), repository.areasOf(widget.id, key))
+    }
+
+    @Test
+    fun `keepOnly deletes readable missing and damaged copies while keeping one whose widget json cannot be read`() =
+        runTest {
+            val readable = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+            assertTrue(repository.put(readable.id, PlaceId(10)))
+            val unreadable = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+            assertTrue(repository.put(unreadable.id, PlaceId(20)))
+            val missing = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+            assertTrue(repository.put(missing.id, PlaceId(30)))
+            val damaged = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+            assertTrue(repository.put(damaged.id, PlaceId(40)))
+            val kept = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+            assertTrue(repository.put(kept.id, PlaceId(50)))
+            rawFileSystem.delete(widgetFileOf(missing))
+            rawFileSystem.write(widgetFileOf(damaged)) { writeUtf8("{damaged") }
+            unreadableFile = widgetFileOf(unreadable)
+
+            repository.keepOnly { setOf(PlaceId(50)) }
+
+            assertFalse(rawFileSystem.exists(folder / "${readable.id.value}"))
+            assertTrue(rawFileSystem.exists(folder / "${unreadable.id.value}"))
+            assertFalse(rawFileSystem.exists(folder / "${missing.id.value}"))
+            assertFalse(rawFileSystem.exists(folder / "${damaged.id.value}"))
+            assertTrue(rawFileSystem.exists(folder / "${kept.id.value}"))
+        }
+
+    @Test
+    fun `keepCopies keeps picked and newest copies even after home json was damaged and rebuilt`() = runTest {
+        val copies = List(12) {
+            assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None)).also { widget ->
+                assertTrue(repository.put(widget.id, PlaceId(widget.id.value.toInt())))
+            }
+        }
+        rawFileSystem.write(folder / "home.json") { writeUtf8("{damaged") }
+        val newest = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        assertTrue(repository.put(newest.id, PlaceId(newest.id.value.toInt())))
+
+        repository.keepCopies(newest = 10, picked = setOf(copies.first().id))
+
+        assertTrue(rawFileSystem.exists(folder / "${copies.first().id.value}"))
+        assertFalse(rawFileSystem.exists(folder / "${copies[1].id.value}"))
+        assertFalse(rawFileSystem.exists(folder / "${copies[2].id.value}"))
+        (3..11).forEach { index ->
+            assertTrue(rawFileSystem.exists(folder / "${copies[index].id.value}"))
+        }
+        assertTrue(rawFileSystem.exists(folder / "${newest.id.value}"))
+        assertEquals(WidgetAtPlace.Found(copies.first()), repository.widgetAt(PlaceId(copies.first().id.value.toInt())))
+    }
+
+    @Test
+    fun `keepCopies deletes nothing while home json is damaged and keeps unreadable widget json`() = runTest {
+        val readableOld = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val unreadableOld = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        val missingOld = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val damagedOld = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        val newestTwo = List(2) { assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None)) }
+        (listOf(readableOld, unreadableOld, missingOld, damagedOld) + newestTwo).forEach { widget ->
+            assertTrue(repository.put(widget.id, PlaceId(widget.id.value.toInt())))
+        }
+        rawFileSystem.delete(widgetFileOf(missingOld))
+        rawFileSystem.write(widgetFileOf(damagedOld)) { writeUtf8("{damaged") }
+        unreadableFile = widgetFileOf(unreadableOld)
+
+        repository.keepCopies(newest = 2, picked = emptySet())
+
+        assertFalse(rawFileSystem.exists(folder / "${readableOld.id.value}"))
+        assertTrue(rawFileSystem.exists(folder / "${unreadableOld.id.value}"))
+        assertFalse(rawFileSystem.exists(folder / "${missingOld.id.value}"))
+        assertFalse(rawFileSystem.exists(folder / "${damagedOld.id.value}"))
+        newestTwo.forEach { assertTrue(rawFileSystem.exists(folder / "${it.id.value}")) }
+
+        unreadableFile = null
+        rawFileSystem.write(folder / "home.json") { writeUtf8("{damaged") }
+        repository.keepCopies(newest = 1, picked = emptySet())
+
+        assertTrue(rawFileSystem.exists(folder / "${unreadableOld.id.value}"))
+        newestTwo.forEach { assertTrue(rawFileSystem.exists(folder / "${it.id.value}")) }
     }
 
     private fun widgetFileOf(widget: HomeWidget): Path = folder / "${widget.id.value}" / "widget.json"

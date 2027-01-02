@@ -78,7 +78,7 @@ Library, Saved ── Design of the day ─────────────�
 | Sheets | "Add to home screen". "Text", "Day", "City". "Add" |
 | Weather | "Motif sends the city to Open-Meteo, never where you are." "No city found. Check the spelling." "No connection. Motif looks up cities online." |
 | By hand, Android | "Add it by hand". "Your home screen doesn't let apps add widgets. It takes three steps, and the widget then shows this design." "Touch and hold an empty place on the home screen", "Tap “Widgets” or “Kit”, and look for Motif", "Drag the Motif widget to its place, or tap “Add”" |
-| By hand, iPhone | "Ready for your home screen". "Apps can't add widgets on an iPhone. It takes three steps, and the widget then shows this design." "Touch and hold an empty place on the home screen", "Tap “Edit”, then “Add Widget”, and look for Motif", "Pick a size and tap “Add Widget”" |
+| By hand, iPhone | "Ready for your home screen". "Apps can't add widgets on an iPhone. It takes three steps, and the widget then shows this design." "Touch and hold an empty place on the home screen", "Tap “Edit”, then “Add Widget”, and look for Motif", "Pick a size, tap “Add Widget” and choose “Red Gate”" |
 | Design of the day | "Your home screen shows another of your saved designs each day." |
 
 ## Accessibility

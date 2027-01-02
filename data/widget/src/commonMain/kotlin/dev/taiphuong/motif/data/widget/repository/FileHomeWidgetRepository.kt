@@ -40,6 +40,14 @@ private val pageFileName = Regex("""([1-9]\d*)x([1-9]\d*) (.+)\.json""")
 
 private class StoredPage(val area: WidgetArea, val key: PageKey)
 
+private enum class WidgetFileState { READABLE, MISSING_OR_DAMAGED, UNREADABLE }
+
+private class ScannedCopies(
+    val folders: List<Pair<Long, Path>>,
+    val readable: List<Long>,
+    val unreadable: Set<Long>,
+)
+
 internal class FileHomeWidgetRepository(
     private val folder: () -> Path,
     private val fileSystem: FileSystem = FileSystem.SYSTEM,
@@ -108,6 +116,18 @@ internal class FileHomeWidgetRepository(
                     val kept = index.copy(places = index.places.filterKeys { it in active })
                     if (kept != index) writeTextAtomically(root / HOME_FILE, kept.toJson())
                     deleteUnusedFolders(root, kept.usedIds())
+                } catch (_: IOException) {
+                    return@withLock
+                }
+            }
+        }
+    }
+
+    override suspend fun keepCopies(newest: Int, picked: Set<HomeWidgetId>) {
+        withContext(dispatcher) {
+            lock.withLock {
+                try {
+                    keepCopiesLocked(folder(), newest, picked)
                 } catch (_: IOException) {
                     return@withLock
                 }
@@ -319,6 +339,55 @@ internal class FileHomeWidgetRepository(
         return maxOf(index.nextId, existingMax + 1L)
     }
 
+    private fun keepCopiesLocked(root: Path, newest: Int, picked: Set<HomeWidgetId>) {
+        if (!fileSystem.exists(root)) return
+        val homeFile = root / HOME_FILE
+        val index = if (fileSystem.exists(homeFile)) readIndex(root) ?: return else null
+        val copies = scanCopies(root)
+        val keptIds = copies.keptIds(newest, picked, index)
+        val updated = index?.withKeptCopies(copies.readable, keptIds)
+        if (updated != null && updated != index) writeTextAtomically(homeFile, updated.toJson())
+        deleteFoldersOutside(copies.folders, keptIds)
+    }
+
+    private fun scanCopies(root: Path): ScannedCopies {
+        val folders = fileSystem.list(root)
+            .mapNotNull { path -> path.name.toLongOrNull()?.let { it to path } }
+            .sortedByDescending { it.first }
+        val readable = mutableListOf<Long>()
+        val unreadable = mutableSetOf<Long>()
+        folders.forEach { (id, _) ->
+            when (inspectWidget(root, HomeWidgetId(id))) {
+                WidgetFileState.READABLE -> readable += id
+                WidgetFileState.MISSING_OR_DAMAGED -> Unit
+                WidgetFileState.UNREADABLE -> unreadable += id
+            }
+        }
+        return ScannedCopies(folders, readable, unreadable)
+    }
+
+    private fun ScannedCopies.keptIds(newest: Int, picked: Set<HomeWidgetId>, index: HomeIndex?): Set<Long> =
+        buildSet {
+            addAll(readable.take(newest))
+            picked.forEach { add(it.value) }
+            addAll(unreadable)
+            index?.ready?.let { add(it.value) }
+            index?.asked?.forEach { add(it.value) }
+        }
+
+    private fun HomeIndex.withKeptCopies(readable: List<Long>, keptIds: Set<Long>): HomeIndex {
+        val restored = readable
+            .filter { it in keptIds && it in 1L..Int.MAX_VALUE }
+            .associate { PlaceId(it.toInt()) to HomeWidgetId(it) }
+        return copy(places = places.filterValues { it.value in keptIds } + restored)
+    }
+
+    private fun inspectWidget(root: Path, id: HomeWidgetId): WidgetFileState = try {
+        if (readWidget(root, id) != null) WidgetFileState.READABLE else WidgetFileState.MISSING_OR_DAMAGED
+    } catch (_: IOException) {
+        WidgetFileState.UNREADABLE
+    }
+
     private fun deleteUnusedFolders(root: Path, usedIds: Set<Long>) {
         val children = try {
             fileSystem.list(root)
@@ -327,13 +396,26 @@ internal class FileHomeWidgetRepository(
         }
         children.forEach { child ->
             val numericId = child.name.toLongOrNull()
-            if (numericId != null && numericId !in usedIds) {
-                try {
-                    fileSystem.deleteRecursively(child)
-                } catch (_: IOException) {
-                    return@forEach
-                }
+            if (numericId != null && numericId !in usedIds && canDeleteFolder(root, numericId)) {
+                deleteRecursivelyIgnoringError(child)
             }
+        }
+    }
+
+    private fun canDeleteFolder(root: Path, id: Long): Boolean =
+        inspectWidget(root, HomeWidgetId(id)) != WidgetFileState.UNREADABLE
+
+    private fun deleteFoldersOutside(folders: List<Pair<Long, Path>>, keptIds: Set<Long>) {
+        folders.forEach { (id, path) ->
+            if (id !in keptIds) deleteRecursivelyIgnoringError(path)
+        }
+    }
+
+    private fun deleteRecursivelyIgnoringError(path: Path) {
+        try {
+            fileSystem.deleteRecursively(path)
+        } catch (_: IOException) {
+            return
         }
     }
 

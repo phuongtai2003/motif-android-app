@@ -68,6 +68,19 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
         savedDays.keys.retainAll(keptIds)
     }
 
+    override suspend fun keepCopies(newest: Int, picked: Set<HomeWidgetId>) {
+        val keptIds = buildSet {
+            addAll(widgets.values.sortedByDescending { it.id.value }.take(newest).map { it.id })
+            addAll(picked)
+            readyWidget?.id?.let(::add)
+            addAll(asked)
+        }
+        places.entries.retainAll { it.value in keptIds }
+        widgets.keys.retainAll(keptIds)
+        pages.keys.retainAll { it.first in keptIds }
+        savedDays.keys.retainAll(keptIds)
+    }
+
     override suspend fun page(id: HomeWidgetId, area: WidgetArea, key: PageKey): WidgetPage? =
         pages[Triple(id, area, key)]
 

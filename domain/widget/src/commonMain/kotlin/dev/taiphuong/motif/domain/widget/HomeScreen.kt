@@ -5,6 +5,7 @@ import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
+import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
 
 interface HomeScreen {
     val kinds: Set<WidgetKind>
@@ -18,4 +19,6 @@ interface HomeScreen {
     suspend fun update(place: PlaceId)
 
     suspend fun showUpdates()
+
+    suspend fun cleanUp(repository: HomeWidgetRepository) = repository.keepOnly { places().keys }
 }
