@@ -7,7 +7,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.button.QuietButton
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
 import dev.taiphuong.motif.domain.design.rule.COLLECTION_NAME_MAX_LENGTH
@@ -56,10 +56,10 @@ internal fun CollectionNameDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = confirm, enabled = name.isNotBlank()) { Text(confirmLabel) }
+            QuietButton(onClick = confirm, enabled = name.isNotBlank()) { Text(confirmLabel) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.library_name_cancel)) }
+            QuietButton(onClick = onDismiss) { Text(stringResource(Res.string.library_name_cancel)) }
         },
         title = { Text(title) },
         text = {

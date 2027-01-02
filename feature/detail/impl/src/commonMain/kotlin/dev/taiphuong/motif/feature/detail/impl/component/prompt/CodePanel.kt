@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.button.QuietButton
 import dev.taiphuong.motif.core.designsystem.theme.CodeTextStyle
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.feature.detail.impl.Res
@@ -43,7 +43,7 @@ internal fun CodePanel(code: String, importsToAdd: Int?) {
         }
         CodeText(lines = if (showsAll) lines else lines.take(FIRST_LINES))
         if (lines.size > FIRST_LINES) {
-            TextButton(onClick = { showsAll = !showsAll }) {
+            QuietButton(onClick = { showsAll = !showsAll }) {
                 Text(
                     text = if (showsAll) {
                         stringResource(Res.string.detail_show_less)

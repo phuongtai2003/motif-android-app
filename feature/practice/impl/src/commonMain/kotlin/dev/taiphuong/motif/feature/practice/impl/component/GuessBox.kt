@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -27,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.button.MainButton
 import dev.taiphuong.motif.core.designsystem.component.MotifBusyProgressBar
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.feature.practice.impl.LONGEST_TEXT
@@ -143,7 +143,7 @@ private fun TextLength(text: String) {
 @Composable
 private fun CheckButton(canCheck: Boolean, onIntent: (PracticeIntent) -> Unit) {
     val focusManager = LocalFocusManager.current
-    Button(
+    MainButton(
         onClick = {
             focusManager.clearFocus()
             onIntent(PracticeIntent.Check)

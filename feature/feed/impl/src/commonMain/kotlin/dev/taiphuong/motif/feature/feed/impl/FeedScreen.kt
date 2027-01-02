@@ -8,14 +8,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
@@ -43,7 +40,9 @@ import androidx.navigation3.runtime.NavKey
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.taiphuong.motif.core.designsystem.MotifIcons
+import dev.taiphuong.motif.core.designsystem.button.QuietIconButton
 import dev.taiphuong.motif.core.designsystem.component.ColorClouds
+import dev.taiphuong.motif.core.designsystem.component.MessageHost
 import dev.taiphuong.motif.core.designsystem.component.MotifLoadingIndicator
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.core.designsystem.component.TitleBadge
@@ -163,7 +162,7 @@ internal fun FeedContent(
                     TypeBar(state.selectedType, { onIntent(FeedIntent.SelectType(it)) })
                 }
             },
-            snackbarHost = { SnackbarHost(snackbarHostState) },
+            snackbarHost = { MessageHost(snackbarHostState) },
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onBackground,
         ) { barPadding ->
@@ -274,7 +273,7 @@ private fun FeedTitleBar(
         title = { TitleBadge(stringResource(Res.string.feed_title)) },
         actions = {
             if (onModelBenchmarkClick != null) {
-                IconButton(onClick = onModelBenchmarkClick) {
+                QuietIconButton(onClick = onModelBenchmarkClick) {
                     Icon(
                         painter = painterResource(MotifIcons.Flask),
                         contentDescription = stringResource(Res.string.feed_model_benchmark),

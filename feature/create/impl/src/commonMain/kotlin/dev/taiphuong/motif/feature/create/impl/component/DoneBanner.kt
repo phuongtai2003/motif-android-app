@@ -13,9 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +30,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
+import dev.taiphuong.motif.core.designsystem.button.MainButton
+import dev.taiphuong.motif.core.designsystem.button.QuietIconButton
 import dev.taiphuong.motif.core.render.DesignPreview
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.feature.create.impl.CreateIntent
@@ -92,7 +92,7 @@ private fun DesignAndActions(design: DesignCell, canMakeAgain: Boolean, onIntent
         Column(Modifier.weight(1f).align(Alignment.Top)) {
             Row {
                 NameAndPlace(design, Modifier.weight(1f))
-                IconButton(onClick = { onIntent(CreateIntent.DismissBanner) }) {
+                QuietIconButton(onClick = { onIntent(CreateIntent.DismissBanner) }) {
                     Icon(
                         painter = painterResource(MotifIcons.Close),
                         contentDescription = stringResource(Res.string.create_dismiss),
@@ -100,7 +100,7 @@ private fun DesignAndActions(design: DesignCell, canMakeAgain: Boolean, onIntent
                 }
             }
             if (canMakeAgain) {
-                Button(
+                MainButton(
                     onClick = { onIntent(CreateIntent.Make) },
                     modifier = Modifier.padding(top = 8.dp, end = 12.dp),
                 ) {

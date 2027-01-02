@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -20,6 +19,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
+import dev.taiphuong.motif.core.designsystem.button.QuietIconButton
 import dev.taiphuong.motif.core.designsystem.text.focusedHeading
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.core.model.ComponentType
@@ -123,7 +123,7 @@ private fun ChooserTitle(wish: Wish, hadTitleFocus: MutableState<Boolean>, onClo
                 )
             }
         }
-        IconButton(onClick = onClose) {
+        QuietIconButton(onClick = onClose) {
             Icon(painterResource(MotifIcons.Close), contentDescription = stringResource(Res.string.create_close))
         }
     }

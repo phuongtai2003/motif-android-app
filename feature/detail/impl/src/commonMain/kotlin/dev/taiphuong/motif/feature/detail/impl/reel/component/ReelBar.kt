@@ -14,11 +14,9 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -32,7 +30,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
-import dev.taiphuong.motif.core.designsystem.component.StickerToggleButton
+import dev.taiphuong.motif.core.designsystem.button.MainButton
+import dev.taiphuong.motif.core.designsystem.button.QuietIconButton
+import dev.taiphuong.motif.core.designsystem.button.SaveButton
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.render.toDesignTokens
 import dev.taiphuong.motif.core.ui.taste.displayNames
@@ -43,10 +43,7 @@ import dev.taiphuong.motif.feature.detail.impl.component.isLowWindow
 import dev.taiphuong.motif.feature.detail.impl.detail_add_to_home_screen
 import dev.taiphuong.motif.feature.detail.impl.detail_back
 import dev.taiphuong.motif.feature.detail.impl.detail_customize
-import dev.taiphuong.motif.feature.detail.impl.detail_not_saved
 import dev.taiphuong.motif.feature.detail.impl.detail_prompt
-import dev.taiphuong.motif.feature.detail.impl.detail_save
-import dev.taiphuong.motif.feature.detail.impl.detail_saved
 import dev.taiphuong.motif.feature.detail.impl.detail_type_button
 import dev.taiphuong.motif.feature.detail.impl.detail_type_card
 import dev.taiphuong.motif.feature.detail.impl.detail_type_chart
@@ -93,7 +90,11 @@ internal fun ReelBar(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        SaveButton(isSaved = reelDesign.design.isSaved, onClick = onSaveClick)
+        SaveButton(
+            isSaved = reelDesign.design.isSaved,
+            onSavedChange = { onSaveClick() },
+            contentColorWhenOff = LocalContentColor.current,
+        )
         BarButton(MotifIcons.Prompt, stringResource(Res.string.detail_prompt)) { onIntent(ReelIntent.ShowPrompt) }
         BarButton(MotifIcons.Tune, stringResource(Res.string.detail_customize)) { onIntent(ReelIntent.Customize) }
         if (showsAddToHomeScreen) {
@@ -118,7 +119,7 @@ internal fun ReelBar(
 @Composable
 internal fun AddToHomeScreenButton(recipe: Recipe, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val tokens = remember(recipe) { recipe.toDesignTokens() }
-    Button(
+    MainButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = 48.dp),
         colors = ButtonDefaults.buttonColors(containerColor = tokens.primary, contentColor = tokens.onPrimary),
@@ -164,21 +165,8 @@ internal fun BarRow(showsBack: Boolean, onBack: () -> Unit, content: @Composable
 }
 
 @Composable
-private fun SaveButton(isSaved: Boolean, onClick: () -> Unit) {
-    StickerToggleButton(
-        isOn = isSaved,
-        onChange = { onClick() },
-        icon = MotifIcons.Bookmark,
-        iconWhenOn = MotifIcons.BookmarkFilled,
-        name = stringResource(Res.string.detail_save),
-        stateName = stringResource(if (isSaved) Res.string.detail_saved else Res.string.detail_not_saved),
-        contentColorWhenOff = LocalContentColor.current,
-    )
-}
-
-@Composable
 private fun BarButton(icon: DrawableResource, name: String, onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
+    QuietIconButton(onClick = onClick) {
         Icon(painter = painterResource(icon), contentDescription = name)
     }
 }

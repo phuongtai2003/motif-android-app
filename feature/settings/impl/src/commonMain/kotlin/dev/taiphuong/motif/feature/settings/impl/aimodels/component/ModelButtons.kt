@@ -2,15 +2,15 @@ package dev.taiphuong.motif.feature.settings.impl.aimodels.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import dev.taiphuong.motif.core.designsystem.button.MainButton
+import dev.taiphuong.motif.core.designsystem.button.QuietButton
 import dev.taiphuong.motif.domain.generation.model.ModelInfo
 import dev.taiphuong.motif.domain.generation.repository.ModelItem
 import dev.taiphuong.motif.domain.generation.repository.ModelState
@@ -115,7 +115,7 @@ private fun UseButton(model: ModelInfo, onIntent: (AiModelsIntent) -> Unit) {
 
 @Composable
 private fun DeleteButton(model: ModelInfo, onIntent: (AiModelsIntent) -> Unit) {
-    TextButton(onClick = { onIntent(AiModelsIntent.AskToDelete(model.id)) }) {
+    QuietButton(onClick = { onIntent(AiModelsIntent.AskToDelete(model.id)) }) {
         ButtonLabel(Res.string.settings_model_delete, Res.string.settings_model_delete_name, model.name)
     }
 }
@@ -129,7 +129,7 @@ private fun ModelButton(
     enabled: Boolean = true,
     colors: ButtonColors = ButtonDefaults.buttonColors(),
 ) {
-    Button(onClick = onClick, enabled = enabled, colors = colors) {
+    MainButton(onClick = onClick, enabled = enabled, colors = colors) {
         ButtonLabel(label, spokenLabel, modelName)
     }
 }

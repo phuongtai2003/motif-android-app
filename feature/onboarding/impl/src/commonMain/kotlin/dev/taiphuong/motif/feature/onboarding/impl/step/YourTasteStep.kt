@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.button.MainButton
 import dev.taiphuong.motif.core.designsystem.component.MotifLoadingIndicator
 import dev.taiphuong.motif.core.designsystem.text.focusedHeading
 import dev.taiphuong.motif.core.render.DesignPreview
@@ -87,7 +87,7 @@ internal fun YourTasteStep(
 
 @Composable
 private fun FinishButton(canFinish: Boolean, onFinish: () -> Unit, modifier: Modifier = Modifier) {
-    Button(onClick = onFinish, modifier = modifier, enabled = canFinish) {
+    MainButton(onClick = onFinish, modifier = modifier, enabled = canFinish) {
         Text(stringResource(Res.string.onboarding_taste_done))
     }
 }

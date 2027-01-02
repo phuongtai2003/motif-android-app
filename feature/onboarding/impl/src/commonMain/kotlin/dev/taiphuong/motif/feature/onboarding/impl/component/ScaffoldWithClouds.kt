@@ -6,12 +6,12 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import dev.taiphuong.motif.core.designsystem.component.ColorClouds
+import dev.taiphuong.motif.core.designsystem.component.MessageHost
 
 @Composable
 internal fun ScaffoldWithClouds(
@@ -23,7 +23,7 @@ internal fun ScaffoldWithClouds(
         ColorClouds(Modifier.matchParentSize())
         Scaffold(
             bottomBar = bottomBar,
-            snackbarHost = { SnackbarHost(snackbarHostState) },
+            snackbarHost = { MessageHost(snackbarHostState) },
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onBackground,
             contentWindowInsets = WindowInsets.safeDrawing,

@@ -4,16 +4,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.button.QuietButton
+import dev.taiphuong.motif.core.designsystem.button.SoftButton
 import dev.taiphuong.motif.feature.onboarding.impl.Res
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_fill_again
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_fill_again_hint
@@ -29,7 +29,7 @@ internal fun TasteButtons(onAsk: (TasteQuestion) -> Unit, modifier: Modifier = M
         OutlinedButton(onClick = { onAsk(TasteQuestion.START_OVER) }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(Res.string.onboarding_start_over))
         }
-        TextButton(
+        QuietButton(
             onClick = { onAsk(TasteQuestion.RESET) },
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
@@ -41,7 +41,7 @@ internal fun TasteButtons(onAsk: (TasteQuestion) -> Unit, modifier: Modifier = M
 
 @Composable
 private fun FillAgainButton(onClick: () -> Unit) {
-    FilledTonalButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    SoftButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(text = stringResource(Res.string.onboarding_fill_again), textAlign = TextAlign.Center)
             Text(

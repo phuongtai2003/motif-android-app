@@ -3,7 +3,6 @@ package dev.taiphuong.motif.feature.library.impl.history
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,6 +13,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import dev.taiphuong.motif.core.designsystem.button.MainButton
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.navigation.CollectEffects
 import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
@@ -124,7 +124,7 @@ private fun NothingSeen() {
 @Composable
 private fun LoadFailure(onRetry: () -> Unit) {
     EmptyState(title = stringResource(Res.string.library_history_failed), hint = null) {
-        Button(onClick = onRetry) { Text(stringResource(Res.string.library_history_try_again)) }
+        MainButton(onClick = onRetry) { Text(stringResource(Res.string.library_history_try_again)) }
     }
 }
 

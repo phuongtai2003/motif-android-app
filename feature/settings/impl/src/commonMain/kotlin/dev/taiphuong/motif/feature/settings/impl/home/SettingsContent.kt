@@ -12,15 +12,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
+import dev.taiphuong.motif.core.designsystem.button.QuietButton
 import dev.taiphuong.motif.core.designsystem.component.IconSticker
+import dev.taiphuong.motif.core.designsystem.component.MessageHost
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.core.designsystem.settings.SettingsRow
 import dev.taiphuong.motif.core.designsystem.settings.SettingsSwitchRow
@@ -56,7 +56,7 @@ internal fun SettingsContent(
         topBar = {
             SettingsTopBar(stringResource(Res.string.settings_title)) { onIntent(SettingsIntent.GoBack) }
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { MessageHost(snackbarHostState) },
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { contentPadding ->
         SettingsRows(
@@ -152,7 +152,7 @@ private fun NightlyHint(onOpenPhoneSettings: () -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        TextButton(onClick = onOpenPhoneSettings) {
+        QuietButton(onClick = onOpenPhoneSettings) {
             Text(stringResource(Res.string.settings_nightly_open_phone_settings))
         }
     }

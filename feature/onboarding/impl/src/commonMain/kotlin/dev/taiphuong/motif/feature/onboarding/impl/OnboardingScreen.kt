@@ -2,8 +2,6 @@ package dev.taiphuong.motif.feature.onboarding.impl
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +16,8 @@ import androidx.lifecycle.compose.currentStateAsState
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import dev.taiphuong.motif.core.designsystem.button.MainButton
+import dev.taiphuong.motif.core.designsystem.button.SoftButton
 import dev.taiphuong.motif.core.designsystem.component.showMessage
 import dev.taiphuong.motif.core.designsystem.withoutDoubleTaps
 import dev.taiphuong.motif.core.navigation.CollectEffects
@@ -165,13 +165,13 @@ private fun StepButton(
     modifier: Modifier,
 ) {
     if (step == OnboardingStep.THIS_OR_THAT) {
-        FilledTonalButton(onClick = { onIntent(OnboardingIntent.SkipRound) }, modifier = modifier) {
+        SoftButton(onClick = { onIntent(OnboardingIntent.SkipRound) }, modifier = modifier) {
             Text(stringResource(Res.string.onboarding_skip))
         }
         return
     }
     val text = if (state.isChangingTaste) Res.string.onboarding_done else Res.string.onboarding_continue
-    Button(onClick = { onIntent(OnboardingIntent.Continue) }, modifier = modifier, enabled = state.canContinue) {
+    MainButton(onClick = { onIntent(OnboardingIntent.Continue) }, modifier = modifier, enabled = state.canContinue) {
         Text(stringResource(text))
     }
 }
