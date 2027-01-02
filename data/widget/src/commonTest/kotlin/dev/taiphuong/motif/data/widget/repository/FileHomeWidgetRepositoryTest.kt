@@ -7,6 +7,7 @@ import dev.taiphuong.motif.core.testing.fixture.strawberryClock
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.LiveText
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
@@ -19,6 +20,7 @@ import dev.taiphuong.motif.domain.widget.model.WidgetDay
 import dev.taiphuong.motif.domain.widget.model.WidgetDays
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
+import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
 import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
 import kotlin.random.Random
@@ -27,6 +29,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -49,6 +52,7 @@ import okio.Source
 
 class FileHomeWidgetRepositoryTest {
     private var failHomeRead = false
+    private var unreadableFile: Path? = null
     private var failJsonWrite = false
     private var failDelete = false
     private val operations = mutableListOf<String>()
@@ -57,6 +61,7 @@ class FileHomeWidgetRepositoryTest {
     private val fileSystem: FileSystem = object : ForwardingFileSystem(rawFileSystem) {
         override fun source(file: Path): Source {
             if (failHomeRead && file == folder / "home.json") throw IOException("I/O error")
+            if (file == unreadableFile) throw IOException("I/O error")
             return super.source(file)
         }
 
@@ -108,6 +113,7 @@ class FileHomeWidgetRepositoryTest {
     @AfterTest
     fun cleanUp() {
         failHomeRead = false
+        unreadableFile = null
         failJsonWrite = false
         failDelete = false
         rawFileSystem.deleteRecursively(folder)
@@ -135,7 +141,7 @@ class FileHomeWidgetRepositoryTest {
         val bytes = byteArrayOf(1, 2, 3, 4)
 
         assertTrue(repository.savePage(widget.id, WidgetPage(area, key, listOf(text), bytes)))
-        assertEquals(widget, repository.widgetAt(PlaceId(99)))
+        assertEquals(WidgetAtPlace.Found(widget), repository.widgetAt(PlaceId(99)))
         assertEquals(setOf(key), repository.keysOf(widget.id, area))
 
         val loaded = assertNotNull(repository.page(widget.id, area, key))
@@ -161,7 +167,7 @@ class FileHomeWidgetRepositoryTest {
         assertEquals(emptySet(), repository.keysOf(widget.id, area))
 
         rawFileSystem.write(widgetFolder / "widget.json") { writeUtf8("damaged") }
-        assertNull(repository.widgetAt(PlaceId(1)))
+        assertEquals(WidgetAtPlace.None, repository.widgetAt(PlaceId(1)))
     }
 
     @Test
@@ -177,8 +183,8 @@ class FileHomeWidgetRepositoryTest {
         assertFalse(rawFileSystem.exists(folder / "${first.id.value}"))
         assertTrue(rawFileSystem.exists(folder / "${second.id.value}"))
         assertTrue(rawFileSystem.exists(folder / "${ready.id.value}"))
-        assertEquals(second, repository.widgetAt(PlaceId(20)))
-        assertEquals(ready, repository.widgetAt(PlaceId(10)))
+        assertEquals(WidgetAtPlace.Found(second), repository.widgetAt(PlaceId(20)))
+        assertEquals(WidgetAtPlace.Found(ready), repository.widgetAt(PlaceId(10)))
     }
 
     @Test
@@ -226,7 +232,7 @@ class FileHomeWidgetRepositoryTest {
         rawFileSystem.write(folder / "home.json") { writeUtf8(homeJson) }
         rawFileSystem.write(folder / "7" / "widget.json") { writeUtf8(version1Widget) }
 
-        val widget = assertNotNull(repository.widgetAt(PlaceId(5)))
+        val widget = assertIs<WidgetAtPlace.Found>(repository.widgetAt(PlaceId(5))).widget
 
         assertEquals(7L, widget.id.value)
         assertEquals("Red Gate", widget.recipe.title)
@@ -262,13 +268,13 @@ class FileHomeWidgetRepositoryTest {
         val first = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
         val place = PlaceId(42)
 
-        assertEquals(first, repository.widgetAt(place))
+        assertEquals(WidgetAtPlace.Found(first), repository.widgetAt(place))
 
         val second = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
-        assertEquals(first, repository.widgetAt(place))
+        assertEquals(WidgetAtPlace.Found(first), repository.widgetAt(place))
 
         assertTrue(repository.put(second.id, place))
-        assertEquals(second, repository.widgetAt(place))
+        assertEquals(WidgetAtPlace.Found(second), repository.widgetAt(place))
     }
 
     @Test
@@ -292,25 +298,38 @@ class FileHomeWidgetRepositoryTest {
         failHomeRead = true
         assertNull(repository.makeReady(slowMonth, WidgetSetup.None))
         assertFalse(repository.put(first.id, PlaceId(8)))
-        assertNull(repository.widgetAt(place))
+        assertEquals(WidgetAtPlace.NotReadable, repository.widgetAt(place))
         repository.keepOnly { emptySet() }
         failHomeRead = false
 
         repository.keepOnly { setOf(place) }
 
-        assertEquals(first.id, repository.widgetAt(place)?.id)
+        assertEquals(WidgetAtPlace.Found(first), repository.widgetAt(place))
     }
 
     @Test
-    fun `widgetAt for an unknown place returns null when assignment cannot be written`() = runTest {
+    fun `an unreadable widget json returns not readable`() = runTest {
         val place = PlaceId(7)
-        assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val first = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        assertTrue(repository.put(first.id, place))
+        unreadableFile = widgetFileOf(first)
+
+        assertEquals(WidgetAtPlace.NotReadable, repository.widgetAt(place))
+
+        unreadableFile = null
+        assertEquals(WidgetAtPlace.Found(first), repository.widgetAt(place))
+    }
+
+    @Test
+    fun `widgetAt for an unknown place returns the widget even when assignment cannot be written`() = runTest {
+        val place = PlaceId(7)
+        val first = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
         failJsonWrite = true
-        assertNull(repository.widgetAt(place))
+        assertEquals(WidgetAtPlace.Found(first), repository.widgetAt(place))
         failJsonWrite = false
         val second = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
 
-        assertEquals(second.id, repository.widgetAt(place)?.id)
+        assertEquals(WidgetAtPlace.Found(second), repository.widgetAt(place))
     }
 
     @Test
@@ -322,7 +341,7 @@ class FileHomeWidgetRepositoryTest {
             repository.keepOnly { setOf(place) }
             assertTrue(repository.put(first.id, place))
 
-            assertEquals(first.id, repository.widgetAt(place)?.id)
+            assertEquals(WidgetAtPlace.Found(first), repository.widgetAt(place))
 
             val gone = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
             rawFileSystem.deleteRecursively(folder / "${gone.id.value}")
@@ -448,13 +467,13 @@ class FileHomeWidgetRepositoryTest {
         val firstPlace = PlaceId(10)
         val secondPlace = PlaceId(20)
 
-        assertEquals(second, repository.widgetAt(firstPlace))
+        assertEquals(WidgetAtPlace.Found(second), repository.widgetAt(firstPlace))
         assertTrue(repository.put(first.id, firstPlace))
         assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
         repository.keepOnly { setOf(firstPlace) }
 
         assertTrue(repository.put(second.id, secondPlace))
-        assertEquals(second, repository.widgetAt(secondPlace))
+        assertEquals(WidgetAtPlace.Found(second), repository.widgetAt(secondPlace))
     }
 
     @Test
@@ -620,6 +639,16 @@ class FileHomeWidgetRepositoryTest {
     }
 
     @Test
+    fun `widgets lists the readable copies when one cannot be read`() = runTest {
+        val first = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val second = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        val third = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        unreadableFile = widgetFileOf(second)
+
+        assertEquals(listOf(third, first), repository.widgets())
+    }
+
+    @Test
     fun `unreachable folder fails without throwing`() = runTest {
         val unreachable = FileHomeWidgetRepository(
             folder = { throw IOException("No shared folder") },
@@ -632,7 +661,7 @@ class FileHomeWidgetRepositoryTest {
 
         assertNull(unreachable.makeReady(strawberryClock, WidgetSetup.None))
         assertEquals(emptyList(), unreachable.widgets())
-        assertNull(unreachable.widgetAt(PlaceId(1)))
+        assertEquals(WidgetAtPlace.NotReadable, unreachable.widgetAt(PlaceId(1)))
         assertFalse(unreachable.put(id, PlaceId(1)))
         unreachable.keepOnly { emptySet() }
         assertNull(unreachable.page(id, area, key))
@@ -643,6 +672,22 @@ class FileHomeWidgetRepositoryTest {
         unreachable.deletePage(id, area, key)
         unreachable.keepPages(id, emptyMap())
     }
+
+    @Test
+    fun `stored pages skip files whose width or height overflows Int`() = runTest {
+        val widget = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val area = WidgetArea(406, 225)
+        val key = PageKey("always")
+        assertTrue(repository.savePage(widget.id, WidgetPage(area, key, emptyList(), byteArrayOf(1))))
+        val widgetFolder = folder / "${widget.id.value}"
+        rawFileSystem.write(widgetFolder / "99999999999x225 always.json") { writeUtf8("{}") }
+        rawFileSystem.write(widgetFolder / "406x99999999999 always.json") { writeUtf8("{}") }
+
+        assertEquals(setOf(key), repository.keysOf(widget.id, area))
+        assertEquals(setOf(area), repository.areasOf(widget.id, key))
+    }
+
+    private fun widgetFileOf(widget: HomeWidget): Path = folder / "${widget.id.value}" / "widget.json"
 
     private fun newTestFolder(): Path {
         val path = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "motif-widget-test-${Random.nextInt(Int.MAX_VALUE)}"

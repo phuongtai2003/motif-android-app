@@ -18,6 +18,7 @@ import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
+import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
 import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
 import dev.taiphuong.motif.feature.widget.impl.homescreen.ALARM_WINDOW_MILLIS
@@ -198,7 +199,7 @@ class HomeWidgetReceiverTest {
         )
         assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
 
-        assertEquals(ready, repository.widgetAt(place))
+        assertEquals(WidgetAtPlace.Found(ready), repository.widgetAt(place))
         assertEquals(setOf(area), repository.areasOf(ready.id, PageKey("always")))
     }
 
@@ -244,7 +245,7 @@ class HomeWidgetReceiverTest {
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, place.value),
         )
 
-        assertEquals(asked, repository.widgetAt(place))
+        assertEquals(WidgetAtPlace.Found(asked), repository.widgetAt(place))
         assertEquals(setOf(area), repository.areasOf(asked.id, PageKey("$day")))
         val opened = assertNotNull(shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity)
         assertEquals(Intent.ACTION_MAIN, opened.action)
@@ -285,7 +286,14 @@ class HomeWidgetReceiverTest {
     private fun TestScope.receiver(): HomeWidgetReceiver {
         val dispatcher = UnconfinedTestDispatcher(testScheduler)
         val androidHomeScreen =
-            AndroidHomeScreen(context, repository, WidgetViews(context), alarm, { day }, dispatcher)
+            AndroidHomeScreen(
+                context = context,
+                repository = repository,
+                views = WidgetViews(context),
+                nextDayAlarm = alarm,
+                today = { day },
+                dispatcher = dispatcher,
+            )
         val homeScreen = object : HomeScreen by androidHomeScreen {
             override suspend fun update(place: PlaceId) {
                 updates += place

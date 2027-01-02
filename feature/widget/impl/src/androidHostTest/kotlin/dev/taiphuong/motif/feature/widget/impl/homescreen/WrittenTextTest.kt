@@ -31,6 +31,7 @@ import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.design.widget.readWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
+import dev.taiphuong.motif.domain.widget.model.LiveText
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
@@ -45,6 +46,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.xmlpull.v1.XmlPullParser
 
 private const val DENSITY = 3
 private const val COLOR_DIFF_THRESHOLD = 60
@@ -263,6 +265,44 @@ class WrittenTextTest {
         }
 
         assertEquals(emptyList(), problems)
+    }
+
+    @Test
+    fun `bold and capitals layouts use textFontWeight 700 in place of textStyle`() {
+        val context = composeRule.activity
+        val area = WidgetArea(406, 225)
+        val cases = listOf(
+            LiveText(LiveTextName.TIME, 10f, 80f, 100f, 48f, isBold = true, 0f, Color.BLACK, false, false, null),
+            LiveText(LiveTextName.WEEKDAY, 10f, 80f, 100f, 24f, isBold = false, 0f, Color.BLACK, false, true, null),
+            LiveText(LiveTextName.DAYS_LEFT, 10f, 80f, 100f, 48f, isBold = true, 0f, Color.BLACK, false, false, null),
+        )
+        val androidNamespace = "http://schemas.android.com/apk/res/android"
+        val baseRecipe = loudRecipe(
+            WidgetKind.COUNTDOWN,
+            "art: ⛩️\nlabel: days until Japan",
+            BlockLook.BIG_VALUE_COLORED,
+        )
+
+        fonts.forEach { font ->
+            val recipe = baseRecipe.copy(tokens = baseRecipe.tokens + ("font" to TokenValue.Option(font)))
+            val widget = HomeWidget(HomeWidgetId(1), recipe, WidgetSetup.Countdown(countdownTarget))
+            cases.forEach { liveText ->
+                val remoteViews = context.writtenText(liveText, widget, area, sampleDay)
+                val layoutId = remoteViews.layoutId
+                val layoutName = context.resources.getResourceEntryName(layoutId)
+                val parser = context.resources.getLayout(layoutId)
+                var event = parser.eventType
+                while (event != XmlPullParser.START_TAG && event != XmlPullParser.END_DOCUMENT) {
+                    event = parser.next()
+                }
+                assertEquals(700, parser.getAttributeIntValue(androidNamespace, "textFontWeight", -1), layoutName)
+                assertEquals(null, parser.getAttributeValue(androidNamespace, "textStyle"), layoutName)
+                parser.close()
+
+                val view = remoteViews.apply(context, FrameLayout(context)) as TextView
+                assertEquals(700, view.typeface.weight, layoutName)
+            }
+        }
     }
 
     private fun renderCompose(widthPx: Int, heightPx: Int, set: () -> Unit): Bitmap {

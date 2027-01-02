@@ -16,6 +16,7 @@ import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
+import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
 import dev.taiphuong.motif.feature.widget.api.PhoneWidgets
 import kotlin.test.Test
@@ -51,7 +52,7 @@ class IosHomeScreenTest {
 
         assertEquals(setOf(WidgetKind.CLOCK, WidgetKind.DATE), homeScreen.kinds)
         assertFalse(homeScreen.askToAdd(widget, preview))
-        assertEquals(widget, repository.widgetAt(PlaceId(widget.id.value.toInt())))
+        assertEquals(WidgetAtPlace.Found(widget), repository.widgetAt(PlaceId(widget.id.value.toInt())))
 
         homeScreen.showUpdates()
         assertEquals(1, phoneWidgets.reloads)
@@ -244,6 +245,11 @@ class IosHomeScreenTest {
         val viKey = date.pageKeyOn(today, "vi-VN")
         repository.savePage(date.id, WidgetPage(areas[0], viKey, emptyList(), byteArrayOf(1)))
         repository.savePage(date.id, WidgetPage(areas[1], viKey, emptyList(), byteArrayOf(1)))
+        homeScreen.update(place)
+
+        assertEquals(englishDays, repository.savedDays[date.id])
+
+        repository.canRead = false
         homeScreen.update(place)
 
         assertEquals(englishDays, repository.savedDays[date.id])

@@ -1,6 +1,8 @@
 package dev.taiphuong.motif.feature.widget.impl.homescreen
 
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.ContextWrapper
 import android.os.Bundle
@@ -9,6 +11,7 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.RemoteViews
 import android.widget.TextView
+import androidx.activity.ComponentActivity
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeWidgetRepository
 import dev.taiphuong.motif.core.testing.fixture.sampleWidgets
 import dev.taiphuong.motif.core.testing.fixture.slowMonth
@@ -37,12 +40,19 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Runnable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -70,6 +80,9 @@ class AndroidHomeScreenTest {
     fun restoreLocales() {
         LocaleList.setDefault(localesBefore)
         MemoryLimitedAppWidgetManager.maxBitmapBytes = Long.MAX_VALUE
+        PinningAppWidgetManager.canPin = true
+        PinningAppWidgetManager.pinAccepted = true
+        PinningAppWidgetManager.onPinRequest = null
     }
 
     @Test
@@ -210,6 +223,104 @@ class AndroidHomeScreenTest {
     }
 
     @Test
+    fun `AppInFront starts true and follows activity pause and resume`() {
+        val tracker = AppInFront(context)
+        assertTrue(tracker.isInFront.value)
+
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).create().start().resume()
+        assertTrue(tracker.isInFront.value)
+
+        activity.pause()
+        assertFalse(tracker.isInFront.value)
+
+        activity.resume()
+        assertTrue(tracker.isInFront.value)
+    }
+
+    @Test
+    @Config(shadows = [PinningAppWidgetManager::class])
+    fun `askToAdd returns true when the question opens and stays for half a second`() = runTest {
+        val clock = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val preview = WidgetPage(wide, always, emptyList(), pngBytes(10, 10))
+        val isInFront = MutableStateFlow(true)
+        val answer = async { homeScreen(isInFront = isInFront).askToAdd(clock, preview) }
+
+        advanceTimeBy(100)
+        runCurrent()
+        isInFront.update { false }
+        advanceTimeBy(499)
+        runCurrent()
+        assertFalse(answer.isCompleted)
+        advanceTimeBy(1)
+        runCurrent()
+
+        assertTrue(answer.await())
+    }
+
+    @Test
+    @Config(shadows = [PinningAppWidgetManager::class])
+    fun `askToAdd returns false when the question closes after ninety milliseconds`() = runTest {
+        val clock = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val preview = WidgetPage(wide, always, emptyList(), pngBytes(10, 10))
+        val isInFront = MutableStateFlow(true)
+        val answer = async { homeScreen(isInFront = isInFront).askToAdd(clock, preview) }
+
+        advanceTimeBy(20)
+        runCurrent()
+        isInFront.update { false }
+        advanceTimeBy(90)
+        runCurrent()
+        isInFront.update { true }
+        runCurrent()
+
+        assertFalse(answer.await())
+    }
+
+    @Test
+    @Config(shadows = [PinningAppWidgetManager::class])
+    fun `askToAdd returns false when no question appears within two seconds`() = runTest {
+        val clock = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val preview = WidgetPage(wide, always, emptyList(), pngBytes(10, 10))
+        val isInFront = MutableStateFlow(true)
+        val answer = async { homeScreen(isInFront = isInFront).askToAdd(clock, preview) }
+
+        advanceTimeBy(1_999)
+        runCurrent()
+        assertFalse(answer.isCompleted)
+        advanceTimeBy(1)
+        runCurrent()
+
+        assertFalse(answer.await())
+    }
+
+    @Test
+    @Config(shadows = [PinningAppWidgetManager::class])
+    fun `askToAdd returns true when no question appears but a new place was added`() = runTest {
+        context.placeWidget(place, wide)
+        val clock = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val preview = WidgetPage(wide, always, emptyList(), pngBytes(10, 10))
+        val isInFront = MutableStateFlow(true)
+        PinningAppWidgetManager.onPinRequest = { context.placeWidget(otherPlace, wide) }
+
+        assertTrue(homeScreen(isInFront = isInFront).askToAdd(clock, preview))
+    }
+
+    @Test
+    fun `an unreadable repository leaves the shown widget untouched`() = runTest {
+        context.placeWidget(place, wide)
+        savePicture(widgetAt(place), wide)
+        val homeScreen = homeScreen()
+        homeScreen.update(place)
+        assertEquals(wide.width, widthOfPageAt(place))
+
+        repository.canRead = false
+        homeScreen.update(place)
+
+        assertEquals(wide.width, widthOfPageAt(place))
+        assertNull(context.shownAt(place)?.findViewById<TextView>(R.id.message))
+    }
+
+    @Test
     fun `a page with broken bytes is deleted on update`() = runTest {
         context.placeWidget(place, wide)
         val widget = widgetAt(place)
@@ -283,12 +394,14 @@ class AndroidHomeScreenTest {
 
     private fun TestScope.homeScreen(
         context: Context = this@AndroidHomeScreenTest.context,
+        isInFront: StateFlow<Boolean> = MutableStateFlow(true),
         dispatcher: CoroutineDispatcher = UnconfinedTestDispatcher(testScheduler),
     ) = AndroidHomeScreen(
         context = context,
         repository = repository,
         views = WidgetViews(context),
         nextDayAlarm = NextDayAlarm(context),
+        isInFront = isInFront,
         today = { LocalDate(2027, 5, 14) },
         dispatcher = dispatcher,
     )
@@ -337,6 +450,28 @@ class AndroidHomeScreenTest {
 
         companion object {
             var maxBitmapBytes: Long = Long.MAX_VALUE
+        }
+    }
+
+    @Implements(AppWidgetManager::class)
+    class PinningAppWidgetManager : ShadowAppWidgetManager() {
+        @Implementation
+        override fun isRequestPinAppWidgetSupported(): Boolean = canPin
+
+        @Implementation
+        override fun requestPinAppWidget(
+            provider: ComponentName,
+            extras: Bundle?,
+            successCallback: PendingIntent?,
+        ): Boolean {
+            onPinRequest?.invoke()
+            return pinAccepted
+        }
+
+        companion object {
+            var canPin: Boolean = true
+            var pinAccepted: Boolean = true
+            var onPinRequest: (() -> Unit)? = null
         }
     }
 }

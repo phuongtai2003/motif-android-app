@@ -19,24 +19,35 @@ import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.today
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
+import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
 import dev.taiphuong.motif.feature.widget.impl.ACTION_ADDED
 import dev.taiphuong.motif.feature.widget.impl.EXTRA_HOME_WIDGET
 import dev.taiphuong.motif.feature.widget.impl.HomeWidgetReceiver
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.LocalDate
+
+private val QUESTION_OPEN_TIMEOUT = 2.seconds
+private val QUESTION_STAY_TIME = 500.milliseconds
 
 internal class AndroidHomeScreen(
     private val context: Context,
     private val repository: HomeWidgetRepository,
     private val views: WidgetViews,
     private val nextDayAlarm: NextDayAlarm,
+    private val isInFront: StateFlow<Boolean> = MutableStateFlow(true),
     private val today: () -> LocalDate = ::today,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : HomeScreen {
@@ -56,31 +67,48 @@ internal class AndroidHomeScreen(
 
     override suspend fun askToAdd(widget: HomeWidget, preview: WidgetPage): Boolean = withContext(dispatcher) {
         if (!manager.isRequestPinAppWidgetSupported) return@withContext false
+        val placesBefore = placeIds()
         val extras = Bundle().apply {
             putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, views.preview(widget, preview))
         }
-        try {
+        val accepted = try {
             manager.requestPinAppWidget(receiver, extras, answerIntent(widget.id))
         } catch (_: IllegalStateException) {
             false
         }
+        if (!accepted) return@withContext false
+        didQuestionStay() || hasNewPlace(placesBefore)
     }
 
     override suspend fun update(place: PlaceId) = withContext(dispatcher) {
         nextDayAlarm.schedule()
         oneUpdateAtATime.withLock {
-            val widget = repository.widgetAt(place)
-            val day = today()
-            val contents = if (widget == null) {
-                sequenceOf(views.empty())
-            } else {
-                views.bestFirst(widget, pagesOf(widget, place, day), day)
+            val contents = when (val found = repository.widgetAt(place)) {
+                is WidgetAtPlace.Found -> {
+                    val day = today()
+                    views.bestFirst(found.widget, pagesOf(found.widget, place, day), day)
+                }
+
+                WidgetAtPlace.None -> sequenceOf(views.empty())
+
+                WidgetAtPlace.NotReadable -> return@withLock
             }
             showFirstThatFits(place, contents)
         }
     }
 
     override suspend fun showUpdates() = Unit
+
+    private suspend fun didQuestionStay(): Boolean {
+        val leftFront = withTimeoutOrNull(QUESTION_OPEN_TIMEOUT) { isInFront.first { !it } } != null
+        if (!leftFront) return false
+        val returnedEarly = withTimeoutOrNull(QUESTION_STAY_TIME) { isInFront.first { it } } != null
+        return !returnedEarly
+    }
+
+    private fun placeIds(): Set<Int> = manager.getAppWidgetIds(receiver).toSet()
+
+    private fun hasNewPlace(before: Set<Int>): Boolean = placeIds().any { it !in before }
 
     private fun showFirstThatFits(place: PlaceId, contents: Sequence<RemoteViews>) {
         for (content in contents) {

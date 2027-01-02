@@ -9,4 +9,4 @@
     android:format24Hour="HH:mm"
     android:includeFontPadding="false"
     android:maxLines="1"
-    android:textStyle="bold" />
+    android:textFontWeight="700" />

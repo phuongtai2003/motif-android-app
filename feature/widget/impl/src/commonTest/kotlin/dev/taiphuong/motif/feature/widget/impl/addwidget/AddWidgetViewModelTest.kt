@@ -30,6 +30,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -206,6 +207,22 @@ class AddWidgetViewModelTest {
 
         assertEquals(AddWidgetStep.BY_HAND, viewModel.state.value.step)
         assertEquals(emptyList(), effects)
+    }
+
+    @Test
+    fun `a second tap on Add while waiting for the phone does nothing`() = runTest {
+        val finishWaiting = CompletableDeferred<Unit>()
+        homeScreen.acceptsPin = false
+        homeScreen.onAsk = { _, _ -> finishWaiting.await() }
+        val viewModel = viewModel(countdownDesign.id)
+        viewModel.onIntent(AddWidgetIntent.SetDay(LocalDate(2027, 6, 20)))
+
+        repeat(2) { viewModel.onIntent(AddWidgetIntent.Add) }
+        finishWaiting.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(1, homeScreen.asked.size)
+        assertEquals(AddWidgetStep.BY_HAND, viewModel.state.value.step)
     }
 
     @Test

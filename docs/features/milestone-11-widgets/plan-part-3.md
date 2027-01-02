@@ -97,7 +97,7 @@ This replaces `WidgetMoment` and `widgetMoments` of `plan.md`. Days stay right w
 4. "Cancel": Motif hears nothing. The copy stays ready until the next one.
 
 - **A widget without a known place** shows the ready widget. So does one added by hand. Without a ready one it says "Make a widget in Motif".
-- **"Add it by hand"** appears when the phone can't add widgets or refuses the request.
+- **"Add it by hand"** appears when the phone can't add widgets, refuses the request, or closes its question within half a second without adding one.
 - **Failed** (no space, or not drawn within 8 s): the reel stays and says "Couldn't make the widget. Try again."
 
 **Countdown sheet:** the text comes from the design, at most 30 characters. The day is empty at first, and "Add" waits for both. The calendar offers tomorrow to 999 days ahead, for three digits. A journey to the west can make it 1,000, and the widget then stays at 999. Both survive rotation and app kill.

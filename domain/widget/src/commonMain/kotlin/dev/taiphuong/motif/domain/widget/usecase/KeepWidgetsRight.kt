@@ -8,9 +8,11 @@ import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.today
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
+import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
 import dev.taiphuong.motif.domain.widget.rule.DAYS_TO_DRAW_AHEAD
 import dev.taiphuong.motif.domain.widget.rule.daysToDrawAhead
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
+import kotlin.random.Random
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.DateTimeUnit
@@ -21,6 +23,7 @@ class KeepWidgetsRight(
     private val homeScreen: HomeScreen,
     private val repository: HomeWidgetRepository,
     private val painter: WidgetPainter,
+    private val random: Random = Random.Default,
     private val today: () -> LocalDate = ::today,
 ) {
     private val lock = Mutex()
@@ -37,12 +40,15 @@ class KeepWidgetsRight(
     suspend fun showToday() {
         val places = homeScreen.places()
         places.keys.filter { hasPageOfToday(it) }.forEach { homeScreen.update(it) }
-        places.filterNot { (place, areas) -> hasAllPagesOfToday(place, areas) }.keys.forEach { showToday(it) }
+        places.filterNot { (place, areas) -> hasAllPagesOfToday(place, areas) }
+            .keys
+            .shuffled(random)
+            .forEach { showToday(it) }
         if (places.isNotEmpty()) homeScreen.showUpdates()
     }
 
     suspend fun showToday(place: PlaceId) {
-        val widget = repository.widgetAt(place)
+        val widget = widgetOrNull(place)
         if (widget != null) drawMissingAreasOfToday(widget, place)
         homeScreen.update(place)
     }
@@ -60,12 +66,12 @@ class KeepWidgetsRight(
     }
 
     private suspend fun hasPageOfToday(place: PlaceId): Boolean {
-        val widget = repository.widgetAt(place) ?: return true
+        val widget = widgetOrNull(place) ?: return true
         return areasOfToday(widget).isNotEmpty()
     }
 
     private suspend fun hasAllPagesOfToday(place: PlaceId, areas: Set<WidgetArea>): Boolean {
-        val widget = repository.widgetAt(place) ?: return true
+        val widget = widgetOrNull(place) ?: return true
         val drawnAreas = areasOfToday(widget)
         return drawnAreas.isNotEmpty() && drawnAreas.containsAll(areas)
     }
@@ -73,10 +79,10 @@ class KeepWidgetsRight(
     private suspend fun drawAhead(places: Map<PlaceId, Set<WidgetArea>>): Boolean {
         var hasDrawn = false
         val areasByWidget = places.entries
-            .mapNotNull { (place, areas) -> repository.widgetAt(place)?.let { it to areas } }
+            .mapNotNull { (place, areas) -> widgetOrNull(place)?.let { it to areas } }
             .groupBy({ it.first }, { it.second })
-        areasByWidget.forEach { (widget, areasOfPlaces) ->
-            areasOfPlaces.flatten().toSet().forEach { if (drawAhead(widget, it)) hasDrawn = true }
+        areasByWidget.entries.shuffled(random).forEach { (widget, areasOfPlaces) ->
+            areasOfPlaces.flatten().toSet().shuffled(random).forEach { if (drawAhead(widget, it)) hasDrawn = true }
             deleteOldPagesIfReady(widget)
         }
         return hasDrawn
@@ -84,7 +90,7 @@ class KeepWidgetsRight(
 
     private suspend fun deleteOldPagesIfReady(widget: HomeWidget) {
         val areasOfPlaces = homeScreen.places().entries
-            .filter { (place, _) -> repository.widgetAt(place)?.id == widget.id }
+            .filter { (place, _) -> widgetOrNull(place)?.id == widget.id }
             .map { (_, areas) -> areas }
         if (areasOfPlaces.isEmpty() || areasOfPlaces.any { it.isEmpty() }) return
         val areas = areasOfPlaces.flatten().toSet()
@@ -115,6 +121,9 @@ class KeepWidgetsRight(
 
     private suspend fun areasOf(widget: HomeWidget, day: LocalDate): Set<WidgetArea> =
         repository.areasOf(widget.id, widget.keyOn(day))
+
+    private suspend fun widgetOrNull(place: PlaceId): HomeWidget? =
+        (repository.widgetAt(place) as? WidgetAtPlace.Found)?.widget
 
     private fun HomeWidget.keyOn(day: LocalDate): PageKey = pageKeyOn(day, homeScreen.language)
 }

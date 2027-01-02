@@ -18,6 +18,7 @@ import kotlin.math.roundToInt
 import kotlinx.datetime.LocalDate
 
 private const val DIP = TypedValue.COMPLEX_UNIT_DIP
+private const val BOLD_WEIGHT = 700
 private const val WEEKDAY_FORMAT = "EEEE"
 private const val MONTH_FORMAT = "LLLL"
 private const val DAY_FORMAT = "d"
@@ -112,9 +113,9 @@ private enum class WrittenFont(
     }
 
     fun topOf(text: LiveText, density: Float): Float {
-        val style = if (text.isBold || text.isCapitals) Typeface.BOLD else Typeface.NORMAL
+        val normal = Typeface.create(family, Typeface.NORMAL)
         val paint = Paint().apply {
-            typeface = Typeface.create(family, style)
+            typeface = if (text.isBold || text.isCapitals) Typeface.create(normal, BOLD_WEIGHT, false) else normal
             textSize = text.size * density
         }
         return text.baseline + paint.fontMetricsInt.ascent / density

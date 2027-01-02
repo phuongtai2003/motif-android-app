@@ -17,7 +17,7 @@ class FakeHomeScreen(
     val updated: MutableList<PlaceId> = mutableListOf()
     var updatesShown: Int = 0
         private set
-    var onAsk: ((HomeWidget, WidgetPage) -> Unit)? = null
+    var onAsk: (suspend (HomeWidget, WidgetPage) -> Unit)? = null
 
     override suspend fun places(): Map<PlaceId, Set<WidgetArea>> = currentPlaces
 

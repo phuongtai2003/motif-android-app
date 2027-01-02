@@ -10,8 +10,8 @@
     <string name="widget_by_hand_title">Add it by hand</string>
     <string name="widget_by_hand_body">Your home screen doesn't let apps add widgets. It takes three steps, and the widget then shows this design.</string>
     <string name="widget_step_one">Touch and hold an empty place on the home screen</string>
-    <string name="widget_step_two">Tap “Widgets” and look for Motif</string>
-    <string name="widget_step_three">Drag the Motif widget to its place</string>
+    <string name="widget_step_two">Tap “Widgets” or “Kit”, and look for Motif</string>
+    <string name="widget_step_three">Drag the Motif widget to its place, or tap “Add”</string>
     <string name="widget_ready_title">Ready for your home screen</string>
     <string name="widget_ready_body">Apps can't add widgets on an iPhone. It takes three steps, and the widget then shows this design.</string>
     <string name="widget_ready_step_two">Tap “Edit”, then “Add Widget”, and look for Motif</string>

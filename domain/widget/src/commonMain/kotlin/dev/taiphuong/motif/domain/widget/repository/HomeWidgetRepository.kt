@@ -15,7 +15,7 @@ interface HomeWidgetRepository {
 
     suspend fun widgets(): List<HomeWidget>
 
-    suspend fun widgetAt(place: PlaceId): HomeWidget?
+    suspend fun widgetAt(place: PlaceId): WidgetAtPlace
 
     suspend fun put(id: HomeWidgetId, place: PlaceId): Boolean
 
