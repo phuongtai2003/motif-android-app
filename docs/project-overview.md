@@ -78,7 +78,7 @@ adb shell run-as dev.taiphuong.motif mkdir -p files/models
 adb exec-in run-as dev.taiphuong.motif sh -c 'cat > files/models/<file name>' < models/<file name>
 ```
 
-- `emulator-5554` (`Pixel_10_Pro_XL`) and the vivo hold model files. Never clear or uninstall the app there. `emulator-5556` (`Motif_No_Model`) is free to use.
+- `emulator-5554` (`Pixel_10_Pro_XL`) and the real Android phone hold model files. Never clear or uninstall the app there. `emulator-5556` (`Motif_No_Model`) is free to use.
 
 ## Testing strategy
 
@@ -131,7 +131,7 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 
 **App**
 - TalkBack says "20 designs added" again after each turn. Beyond that, TalkBack, VoiceOver and hardware keyboards were not tried.
-- Cold start on the vivo is between 300 and 420 ms, depending on the day. The goal is 300 ms, and the cause is not known.
+- Cold start on a real Android phone is between 300 and 420 ms, depending on the day. The goal is 300 ms, and the cause is not known.
 - Edits and locks in Detail are lost when the app is closed, or when the user taps another design beside it.
 - A failed save from a cell shows no message. Detail does.
 - A slider moved during a Shuffle is overwritten.
@@ -140,7 +140,12 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 **Models**
 - Leaving the app while a model loads can freeze it half loaded until the app is opened again.
 - A right SHA-256 says which file it is, not that it is harmless.
-- On the vivo the nightly job runs only after changed phone settings, and only while Motif is still open in the background.
+- On a real Android phone the nightly job runs only after changed phone settings, and only while Motif is still open in the background.
+
+**Widgets on Android**
+- Some phones delete Motif's alarm for midnight when it leaves the screen. Android's own hourly update then brings the new day, up to 1 hour 45 minutes late. Clock and date are never late.
+- A phone that stops an app which is swiped away from the recent apps stops this too: the other widgets keep the old day until Motif is opened.
+- Some launchers report a smaller area than they use and scale the widget down for its label, so the design has wide margins there.
 
 **Workarounds that stay until a library is fixed**
 - `PagedDesignGrid` asks for an empty cell again every 50 ms, because Paging 3.5.3 forgets a request that comes before the list is connected. 3.6.0-alpha01 does too.
@@ -149,6 +154,7 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 - The GPU library of the engine is our own build in `litert-gpu/`, because Google's freezes the screen while a model loads. A fix of [issue 4315](https://github.com/google-ai-edge/LiteRT-LM/issues/4315) would end it. `EngineBuildTest` fails when the engine gets a new version without a new build.
 - Guava is raised to 33.7.2 in `:data:generation`, until the engine brings a version without GHSA-xxph-c9ww-hj94.
 - `AndroidHomeScreen` shows a smaller picture when Android refuses a widget's pictures as too large. Android sets that limit once, when the phone starts, so it is too low after a change of the screen's resolution or on an opened foldable. A limit that follows the screen would end it.
+- `AndroidHomeScreen` opens "Add it by hand" when Motif is back in front within half a second after its request, because some launchers accept it, show no question and say nothing. An answer from Android about a refused request would end it.
 
 **iOS**
 - Only simulators were tried: no real speed, GPU, memory, locked Keychain or store review.

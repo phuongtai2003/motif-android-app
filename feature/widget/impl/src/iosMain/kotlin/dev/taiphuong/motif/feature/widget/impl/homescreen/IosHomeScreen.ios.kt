@@ -17,6 +17,7 @@ import dev.taiphuong.motif.domain.widget.model.WidgetDays
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.today
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
+import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
 import dev.taiphuong.motif.domain.widget.rule.daysLeftOn
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
 import dev.taiphuong.motif.feature.widget.api.PhoneWidgets
@@ -53,7 +54,7 @@ internal class IosHomeScreen(
     }
 
     override suspend fun update(place: PlaceId) {
-        val widget = repository.widgetAt(place) ?: return
+        val widget = (repository.widgetAt(place) as? WidgetAtPlace.Found)?.widget ?: return
         val day = today()
         val activeLanguage = currentLanguage()
         val key = widget.pageKeyOn(day, activeLanguage)

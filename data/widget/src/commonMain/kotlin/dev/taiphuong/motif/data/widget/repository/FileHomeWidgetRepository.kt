@@ -20,6 +20,7 @@ import dev.taiphuong.motif.domain.widget.model.WidgetDays
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
+import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -66,18 +67,18 @@ internal class FileHomeWidgetRepository(
         }
     }
 
-    override suspend fun widgetAt(place: PlaceId): HomeWidget? = withContext(dispatcher) {
+    override suspend fun widgetAt(place: PlaceId): WidgetAtPlace = withContext(dispatcher) {
         lock.withLock {
             try {
                 val root = folder()
-                val index = readIndex(root) ?: return@withLock null
+                val index = readIndex(root) ?: return@withLock WidgetAtPlace.None
                 val assigned = index.places[place]
-                val id = assigned ?: index.ready ?: return@withLock null
-                val widget = readWidget(root, id) ?: return@withLock null
-                if (assigned == null) writeTextAtomically(root / HOME_FILE, index.borrowed(id, place).toJson())
-                widget
+                val id = assigned ?: index.ready ?: return@withLock WidgetAtPlace.None
+                val widget = readWidget(root, id) ?: return@withLock WidgetAtPlace.None
+                if (assigned == null) saveBorrowedPlace(root, index, id, place)
+                WidgetAtPlace.Found(widget)
             } catch (_: IOException) {
-                null
+                WidgetAtPlace.NotReadable
             }
         }
     }
@@ -200,7 +201,7 @@ internal class FileHomeWidgetRepository(
             fileSystem.list(root)
                 .mapNotNull { it.name.toLongOrNull() }
                 .sortedDescending()
-                .mapNotNull { readWidget(root, HomeWidgetId(it)) }
+                .mapNotNull { readWidgetOrNull(root, HomeWidgetId(it)) }
         } catch (_: IOException) {
             emptyList()
         }
@@ -266,9 +267,24 @@ internal class FileHomeWidgetRepository(
         return parseHomeIndex(fileSystem.read(path) { readUtf8() })
     }
 
+    private fun saveBorrowedPlace(root: Path, index: HomeIndex, id: HomeWidgetId, place: PlaceId) {
+        try {
+            writeTextAtomically(root / HOME_FILE, index.borrowed(id, place).toJson())
+        } catch (_: IOException) {
+            Unit
+        }
+    }
+
     private fun readWidget(root: Path, id: HomeWidgetId): HomeWidget? {
-        val text = readTextOrNull(root / "${id.value}" / WIDGET_FILE) ?: return null
-        return parseHomeWidget(id, text)
+        val path = root / "${id.value}" / WIDGET_FILE
+        if (!fileSystem.exists(path)) return null
+        return parseHomeWidget(id, fileSystem.read(path) { readUtf8() })
+    }
+
+    private fun readWidgetOrNull(root: Path, id: HomeWidgetId): HomeWidget? = try {
+        readWidget(root, id)
+    } catch (_: IOException) {
+        null
     }
 
     private fun storedPages(root: Path, id: HomeWidgetId): List<StoredPage> {
@@ -278,8 +294,11 @@ internal class FileHomeWidgetRepository(
             return emptyList()
         }
         return files.mapNotNull { file ->
-            val (width, height, key) = pageFileName.matchEntire(file.name)?.destructured ?: return@mapNotNull null
-            StoredPage(WidgetArea(width.toInt(), height.toInt()), PageKey(key))
+            val (widthText, heightText, key) = pageFileName.matchEntire(file.name)?.destructured
+                ?: return@mapNotNull null
+            val width = widthText.toIntOrNull() ?: return@mapNotNull null
+            val height = heightText.toIntOrNull() ?: return@mapNotNull null
+            StoredPage(WidgetArea(width, height), PageKey(key))
         }
     }
 

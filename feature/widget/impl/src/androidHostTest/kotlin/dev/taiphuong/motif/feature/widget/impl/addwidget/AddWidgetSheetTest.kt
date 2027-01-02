@@ -101,7 +101,7 @@ class AddWidgetSheetTest {
 
         composeRule.onNodeWithText("Add it by hand").assertIsDisplayed()
         composeRule.onNodeWithText("Touch and hold an empty place on the home screen").assertIsDisplayed()
-        composeRule.onNodeWithText("Tap “Widgets” and look for Motif").assertIsDisplayed()
-        composeRule.onNodeWithText("Drag the Motif widget to its place").assertIsDisplayed()
+        composeRule.onNodeWithText("Tap “Widgets” or “Kit”, and look for Motif").assertIsDisplayed()
+        composeRule.onNodeWithText("Drag the Motif widget to its place, or tap “Add”").assertIsDisplayed()
     }
 }

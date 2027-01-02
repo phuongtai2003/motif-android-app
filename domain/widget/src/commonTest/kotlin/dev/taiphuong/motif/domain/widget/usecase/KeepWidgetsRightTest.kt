@@ -18,9 +18,12 @@ import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
+import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -110,13 +113,13 @@ class KeepWidgetsRightTest {
         val first = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
         val byHand = PlaceId(7)
 
-        assertEquals(first, repository.widgetAt(byHand))
+        assertEquals(WidgetAtPlace.Found(first), repository.widgetAt(byHand))
 
         val second = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
-        assertEquals(first, repository.widgetAt(byHand))
+        assertEquals(WidgetAtPlace.Found(first), repository.widgetAt(byHand))
 
         repository.put(second.id, byHand)
-        assertEquals(second, repository.widgetAt(byHand))
+        assertEquals(WidgetAtPlace.Found(second), repository.widgetAt(byHand))
     }
 
     @Test
@@ -192,7 +195,7 @@ class KeepWidgetsRightTest {
         secondRun.join()
         assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
 
-        assertEquals(first.id, repository.widgetAt(place)?.id)
+        assertEquals(WidgetAtPlace.Found(first), repository.widgetAt(place))
     }
 
     @Test
@@ -356,7 +359,7 @@ class KeepWidgetsRightTest {
         val refresh = KeepWidgetsRight(home, repository, FakeWidgetPainter()) { dayZero }
 
         refresh.showToday(place)
-        assertEquals(pendingRequest.id, repository.widgetAt(place)?.id)
+        assertEquals(WidgetAtPlace.Found(pendingRequest), repository.widgetAt(place))
         assertTrue(repository.put(olderRequest.id, place))
         assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
         refresh()
@@ -476,6 +479,67 @@ class KeepWidgetsRightTest {
         keepRight()
 
         assertEquals(3, home.updatesShown)
+    }
+
+    @Test
+    fun `showToday shuffles the places that still need a picture`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val widgetsByPlace = (1..6).associate { number ->
+            val widget = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+            val widgetPlace = PlaceId(number)
+            repository.put(widget.id, widgetPlace)
+            widgetPlace to widget
+        }
+        val home = FakeHomeScreen(currentPlaces = widgetsByPlace.keys.associateWith { setOf(area) })
+        val painter = FakeWidgetPainter()
+        val expectedOrder = widgetsByPlace.keys.shuffled(Random(1)).map(widgetsByPlace::getValue)
+        assertNotEquals(widgetsByPlace.values.toList(), expectedOrder)
+
+        KeepWidgetsRight(home, repository, painter, Random(1)) { dayZero }.showToday()
+
+        assertEquals(expectedOrder, painter.painted.map { it.first })
+    }
+
+    @Test
+    fun `drawing ahead shuffles the order of widgets`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val widgets = (1..6).map { number ->
+            val widget = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+            val widgetPlace = PlaceId(number)
+            repository.put(widget.id, widgetPlace)
+            repository.savePage(widget.id, pageOf(widget, area, dayZero, "en-US"))
+            widgetPlace to widget
+        }
+        val home = FakeHomeScreen(currentPlaces = widgets.associate { (widgetPlace, _) -> widgetPlace to setOf(area) })
+        val painter = FakeWidgetPainter()
+        val expectedOrder = widgets.map { it.second }.shuffled(Random(1))
+        assertNotEquals(widgets.map { it.second }, expectedOrder)
+
+        KeepWidgetsRight(home, repository, painter, Random(1)) { dayZero }.invoke()
+
+        assertEquals(expectedOrder, painter.painted.map { it.first }.distinct())
+    }
+
+    @Test
+    fun `an unreadable widget is treated like none when deciding what to draw`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val readable = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val unreadablePlace = PlaceId(1)
+        val readablePlace = PlaceId(2)
+        repository.put(readable.id, readablePlace)
+        val flakyRepository = object : HomeWidgetRepository by repository {
+            override suspend fun widgetAt(place: PlaceId): WidgetAtPlace =
+                if (place == unreadablePlace) WidgetAtPlace.NotReadable else repository.widgetAt(place)
+        }
+        val home = FakeHomeScreen(
+            currentPlaces = mapOf(unreadablePlace to setOf(area), readablePlace to setOf(area)),
+        )
+        val painter = FakeWidgetPainter()
+
+        KeepWidgetsRight(home, flakyRepository, painter) { dayZero }.invoke()
+
+        assertEquals(listOf(readable), painter.painted.map { it.first })
+        assertEquals(listOf(unreadablePlace, readablePlace), home.updated)
     }
 
     private fun pageOf(widget: HomeWidget, area: WidgetArea, day: LocalDate, language: String) =

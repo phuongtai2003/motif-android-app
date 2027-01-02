@@ -10,4 +10,4 @@
     android:includeFontPadding="false"
     android:maxLines="1"
     android:textAllCaps="true"
-    android:textStyle="bold" />
+    android:textFontWeight="700" />

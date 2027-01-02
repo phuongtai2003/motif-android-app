@@ -34,6 +34,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -466,6 +467,24 @@ class ReelViewModelTest {
 
         assertEquals(1, homeScreen.asked.size)
         assertEquals(emptyList(), effects)
+    }
+
+    @Test
+    fun `a second tap on Add to home screen while waiting for the phone does nothing`() = runTest {
+        val clock = Design(DesignId(11), strawberryClock)
+        designs.setDesigns(listOf(clock))
+        val finishWaiting = CompletableDeferred<Unit>()
+        homeScreen.acceptsPin = false
+        homeScreen.onAsk = { _, _ -> finishWaiting.await() }
+        val viewModel = reel(opened = 11)
+        val effects = effectsOf(viewModel)
+
+        repeat(2) { viewModel.onIntent(ReelIntent.AddToHomeScreen) }
+        finishWaiting.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(1, homeScreen.asked.size)
+        assertEquals(listOf<ReelEffect>(ReelEffect.Navigate(AddWidgetNavKey(clock.id))), effects)
     }
 
     @Test

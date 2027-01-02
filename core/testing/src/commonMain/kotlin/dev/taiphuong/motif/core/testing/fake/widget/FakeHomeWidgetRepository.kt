@@ -10,6 +10,7 @@ import dev.taiphuong.motif.domain.widget.model.WidgetDays
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
+import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
 
 private const val MAX_ASKED = 3
 
@@ -24,6 +25,7 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
     var readyWidget: HomeWidget? = null
         private set
     var canStore: Boolean = true
+    var canRead: Boolean = true
     var keptPlaces: Set<PlaceId>? = null
         private set
 
@@ -40,13 +42,13 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
 
     override suspend fun widgets(): List<HomeWidget> = widgets.values.sortedByDescending { it.id.value }
 
-    override suspend fun widgetAt(place: PlaceId): HomeWidget? {
+    override suspend fun widgetAt(place: PlaceId): WidgetAtPlace {
+        if (!canRead) return WidgetAtPlace.NotReadable
         val existing = places[place]
-        if (existing != null) return widgets[existing]
-        val ready = readyWidget ?: return null
-        if (!canStore) return null
-        places[place] = ready.id
-        return ready
+        if (existing != null) return widgets[existing]?.let(WidgetAtPlace::Found) ?: WidgetAtPlace.None
+        val ready = readyWidget ?: return WidgetAtPlace.None
+        if (canStore) places[place] = ready.id
+        return WidgetAtPlace.Found(ready)
     }
 
     override suspend fun put(id: HomeWidgetId, place: PlaceId): Boolean {
