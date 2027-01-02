@@ -6,11 +6,14 @@ import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetDays
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 
 interface HomeWidgetRepository {
     suspend fun makeReady(recipe: Recipe, setup: WidgetSetup): HomeWidget?
+
+    suspend fun widgets(): List<HomeWidget>
 
     suspend fun widgetAt(place: PlaceId): HomeWidget?
 
@@ -25,6 +28,8 @@ interface HomeWidgetRepository {
     suspend fun areasOf(id: HomeWidgetId, key: PageKey): Set<WidgetArea>
 
     suspend fun savePage(id: HomeWidgetId, page: WidgetPage): Boolean
+
+    suspend fun saveDays(id: HomeWidgetId, days: WidgetDays): Boolean
 
     suspend fun deletePage(id: HomeWidgetId, area: WidgetArea, key: PageKey)
 

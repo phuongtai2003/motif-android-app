@@ -212,7 +212,7 @@ private fun ReelPages(
                 reelDesign != null -> ReelPage(
                     reelDesign = reelDesign,
                     showsBack = showsBack,
-                    showsWidgets = state.showsWidgets,
+                    widgetKinds = state.widgetKinds,
                     pageActions = pageActions,
                     onIntent = { intent ->
                         showThisPage()

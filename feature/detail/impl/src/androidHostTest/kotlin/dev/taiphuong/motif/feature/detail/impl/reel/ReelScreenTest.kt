@@ -152,7 +152,7 @@ class ReelScreenTest {
 
     @Test
     fun `without a home screen that shows widgets the reel hides Add to home screen`() {
-        composeRule.setContent { ReelPicture(reelOf(widgetPage).copy(showsWidgets = false), darkTheme = false) }
+        composeRule.setContent { ReelPicture(reelOf(widgetPage).copy(widgetKinds = emptySet()), darkTheme = false) }
 
         composeRule.onNodeWithText("Add to home screen").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Add to home screen").assertDoesNotExist()

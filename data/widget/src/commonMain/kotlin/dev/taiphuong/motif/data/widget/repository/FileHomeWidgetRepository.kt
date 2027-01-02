@@ -2,17 +2,21 @@ package dev.taiphuong.motif.data.widget.repository
 
 import dev.taiphuong.motif.data.widget.ioDispatcher
 import dev.taiphuong.motif.data.widget.mapper.HomeIndex
-import dev.taiphuong.motif.data.widget.mapper.liveTextsToJson
+import dev.taiphuong.motif.data.widget.mapper.StoredPiece
+import dev.taiphuong.motif.data.widget.mapper.daysToJson
+import dev.taiphuong.motif.data.widget.mapper.pageToJson
 import dev.taiphuong.motif.data.widget.mapper.parseHomeIndex
 import dev.taiphuong.motif.data.widget.mapper.parseHomeWidget
-import dev.taiphuong.motif.data.widget.mapper.parseLiveTexts
+import dev.taiphuong.motif.data.widget.mapper.parsePage
 import dev.taiphuong.motif.data.widget.mapper.toJson
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.PlaceId
+import dev.taiphuong.motif.domain.widget.model.TextPicture
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetDays
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
@@ -24,10 +28,10 @@ import okio.BufferedSink
 import okio.FileSystem
 import okio.IOException
 import okio.Path
-import okio.use
 
 private const val HOME_FILE = "home.json"
 private const val WIDGET_FILE = "widget.json"
+private const val DAYS_FILE = "days.json"
 private const val PNG_EXTENSION = ".png"
 private const val JSON_EXTENSION = ".json"
 private const val TEMP_EXTENSION = ".tmp"
@@ -39,6 +43,7 @@ internal class FileHomeWidgetRepository(
     private val folder: () -> Path,
     private val fileSystem: FileSystem = FileSystem.SYSTEM,
     private val dispatcher: CoroutineDispatcher = ioDispatcher,
+    private val flush: (Path) -> Unit = { flushToStorage(fileSystem, it) },
 ) : HomeWidgetRepository {
     private val lock = Mutex()
 
@@ -110,35 +115,38 @@ internal class FileHomeWidgetRepository(
     }
 
     override suspend fun page(id: HomeWidgetId, area: WidgetArea, key: PageKey): WidgetPage? = withContext(dispatcher) {
-        val base = pageBase(folder(), id, area, key)
-        val jsonPath = base.withSuffix(JSON_EXTENSION)
-        val pngPath = base.withSuffix(PNG_EXTENSION)
-        val jsonText = readTextOrNull(jsonPath) ?: return@withContext null
-        val texts = parseLiveTexts(jsonText) ?: return@withContext null
-        val picture = readBytesOrNull(pngPath) ?: return@withContext null
-        if (picture.isEmpty()) return@withContext null
-        WidgetPage(area, key, texts, picture)
+        val root = rootOrNull() ?: return@withContext null
+        val base = pageBase(root, id, area, key)
+        val parsed = readTextOrNull(base.withSuffix(JSON_EXTENSION))?.let(::parsePage) ?: return@withContext null
+        val picture = readBytesOrNull(base.withSuffix(PNG_EXTENSION))?.takeIf { it.isNotEmpty() }
+            ?: return@withContext null
+        val pieces = readPiecesOrNull(base, parsed.pieces) ?: return@withContext null
+        WidgetPage(area, key, parsed.texts, picture, pieces)
     }
 
     override suspend fun keysOf(id: HomeWidgetId, area: WidgetArea): Set<PageKey> = withContext(dispatcher) {
-        storedPages(id).filter { it.area == area && isWhole(id, it) }.map { it.key }.toSet()
+        val root = rootOrNull() ?: return@withContext emptySet()
+        storedPages(root, id).filter { it.area == area && isWhole(root, id, it) }.map { it.key }.toSet()
     }
 
     override suspend fun areasOf(id: HomeWidgetId, key: PageKey): Set<WidgetArea> = withContext(dispatcher) {
-        storedPages(id).filter { it.key == key && isWhole(id, it) }.map { it.area }.toSet()
+        val root = rootOrNull() ?: return@withContext emptySet()
+        storedPages(root, id).filter { it.key == key && isWhole(root, id, it) }.map { it.area }.toSet()
     }
 
     override suspend fun savePage(id: HomeWidgetId, page: WidgetPage): Boolean = withContext(dispatcher) {
         lock.withLock {
             try {
-                val widgetFolder = folder() / "${id.value}"
+                val root = folder()
+                val widgetFolder = root / "${id.value}"
                 fileSystem.createDirectories(widgetFolder)
-                val base = pageBase(folder(), id, page.area, page.key)
+                val base = pageBase(root, id, page.area, page.key)
                 val pngPath = base.withSuffix(PNG_EXTENSION)
                 val jsonPath = base.withSuffix(JSON_EXTENSION)
                 fileSystem.delete(jsonPath, mustExist = false)
                 writeBytesAtomically(pngPath, page.picture)
-                writeTextAtomically(jsonPath, liveTextsToJson(page.texts))
+                writePieces(base, page.pieces)
+                writeTextAtomically(jsonPath, pageToJson(page))
                 true
             } catch (_: IOException) {
                 false
@@ -153,6 +161,7 @@ internal class FileHomeWidgetRepository(
                     val base = pageBase(folder(), id, area, key)
                     fileSystem.delete(base.withSuffix(JSON_EXTENSION), mustExist = false)
                     fileSystem.delete(base.withSuffix(PNG_EXTENSION), mustExist = false)
+                    if (fileSystem.exists(base)) fileSystem.deleteRecursively(base)
                 } catch (_: IOException) {
                     return@withLock
                 }
@@ -163,18 +172,9 @@ internal class FileHomeWidgetRepository(
     override suspend fun keepPages(id: HomeWidgetId, pages: Map<WidgetArea, Set<PageKey>>) {
         withContext(dispatcher) {
             lock.withLock {
-                val widgetFolder = folder() / "${id.value}"
+                val widgetFolder = (rootOrNull() ?: return@withLock) / "${id.value}"
                 if (!fileSystem.exists(widgetFolder)) return@withLock
-                val keptNames = buildSet {
-                    add(WIDGET_FILE)
-                    pages.forEach { (area, keys) ->
-                        keys.forEach { key ->
-                            val base = "${area.width}x${area.height} ${key.value}"
-                            add("$base$PNG_EXTENSION")
-                            add("$base$JSON_EXTENSION")
-                        }
-                    }
-                }
+                val keptNames = keptEntryNames(pages)
                 val entries = try {
                     fileSystem.list(widgetFolder)
                 } catch (_: IOException) {
@@ -193,6 +193,73 @@ internal class FileHomeWidgetRepository(
         }
     }
 
+    override suspend fun widgets(): List<HomeWidget> = withContext(dispatcher) {
+        try {
+            val root = folder()
+            if (!fileSystem.exists(root)) return@withContext emptyList()
+            fileSystem.list(root)
+                .mapNotNull { it.name.toLongOrNull() }
+                .sortedDescending()
+                .mapNotNull { readWidget(root, HomeWidgetId(it)) }
+        } catch (_: IOException) {
+            emptyList()
+        }
+    }
+
+    override suspend fun saveDays(id: HomeWidgetId, days: WidgetDays): Boolean = withContext(dispatcher) {
+        lock.withLock {
+            try {
+                val root = folder()
+                val widget = readWidget(root, id) ?: return@withLock false
+                writeTextAtomically(root / "${id.value}" / DAYS_FILE, daysToJson(widget, days))
+                true
+            } catch (_: IOException) {
+                false
+            }
+        }
+    }
+
+    private fun rootOrNull(): Path? = try {
+        folder()
+    } catch (_: IOException) {
+        null
+    }
+
+    private fun writePieces(base: Path, pieces: List<TextPicture>) {
+        if (fileSystem.exists(base)) fileSystem.deleteRecursively(base)
+        if (pieces.isEmpty()) return
+        fileSystem.createDirectories(base)
+        pieces.forEachIndexed { index, piece -> writeBytesAtomically(base / "$index$PNG_EXTENSION", piece.picture) }
+    }
+
+    private fun readPiecesOrNull(base: Path, stored: List<StoredPiece>): List<TextPicture>? = stored.map { piece ->
+        val bytes = readBytesOrNull(base / piece.file)?.takeIf { it.isNotEmpty() } ?: return null
+        TextPicture(
+            name = piece.name,
+            text = piece.text,
+            left = piece.left,
+            top = piece.top,
+            width = piece.width,
+            height = piece.height,
+            advance = piece.advance,
+            advances = piece.advances,
+            picture = bytes,
+        )
+    }
+
+    private fun keptEntryNames(pages: Map<WidgetArea, Set<PageKey>>): Set<String> = buildSet {
+        add(WIDGET_FILE)
+        add(DAYS_FILE)
+        pages.forEach { (area, keys) ->
+            keys.forEach { key ->
+                val base = "${area.width}x${area.height} ${key.value}"
+                add(base)
+                add("$base$PNG_EXTENSION")
+                add("$base$JSON_EXTENSION")
+            }
+        }
+    }
+
     private fun readIndex(root: Path): HomeIndex? {
         val path = root / HOME_FILE
         if (!fileSystem.exists(path)) return null
@@ -204,9 +271,9 @@ internal class FileHomeWidgetRepository(
         return parseHomeWidget(id, text)
     }
 
-    private fun storedPages(id: HomeWidgetId): List<StoredPage> {
+    private fun storedPages(root: Path, id: HomeWidgetId): List<StoredPage> {
         val files = try {
-            fileSystem.list(folder() / "${id.value}")
+            fileSystem.list(root / "${id.value}")
         } catch (_: IOException) {
             return emptyList()
         }
@@ -216,10 +283,12 @@ internal class FileHomeWidgetRepository(
         }
     }
 
-    private fun isWhole(id: HomeWidgetId, page: StoredPage): Boolean {
-        val base = pageBase(folder(), id, page.area, page.key)
+    private fun isWhole(root: Path, id: HomeWidgetId, page: StoredPage): Boolean {
+        val base = pageBase(root, id, page.area, page.key)
         val pictureSize = fileSystem.metadataOrNull(base.withSuffix(PNG_EXTENSION))?.size ?: 0L
-        return pictureSize > 0L && readTextOrNull(base.withSuffix(JSON_EXTENSION))?.let(::parseLiveTexts) != null
+        if (pictureSize <= 0L) return false
+        val parsed = readTextOrNull(base.withSuffix(JSON_EXTENSION))?.let(::parsePage) ?: return false
+        return parsed.pieces.all { (fileSystem.metadataOrNull(base / it.file)?.size ?: 0L) > 0L }
     }
 
     private fun nextAvailableId(root: Path, index: HomeIndex): Long {
@@ -261,7 +330,7 @@ internal class FileHomeWidgetRepository(
     private fun writeAtomically(target: Path, write: BufferedSink.() -> Unit) {
         val temp = target.withSuffix(TEMP_EXTENSION)
         fileSystem.write(temp, writerAction = write)
-        fileSystem.openReadWrite(temp).use { it.flush() }
+        flush(temp)
         fileSystem.atomicMove(temp, target)
     }
 

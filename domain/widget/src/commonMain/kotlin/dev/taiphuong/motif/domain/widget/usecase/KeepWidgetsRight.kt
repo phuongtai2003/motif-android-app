@@ -26,11 +26,11 @@ class KeepWidgetsRight(
     private val lock = Mutex()
 
     suspend operator fun invoke() {
-        if (!homeScreen.showsWidgets) return
+        if (homeScreen.kinds.isEmpty()) return
         showToday()
         lock.withLock {
             repository.keepOnly { homeScreen.places().keys }
-            drawAhead(homeScreen.places())
+            if (drawAhead(homeScreen.places())) homeScreen.showUpdates()
         }
     }
 
@@ -38,6 +38,7 @@ class KeepWidgetsRight(
         val places = homeScreen.places()
         places.keys.filter { hasPageOfToday(it) }.forEach { homeScreen.update(it) }
         places.filterNot { (place, areas) -> hasAllPagesOfToday(place, areas) }.keys.forEach { showToday(it) }
+        if (places.isNotEmpty()) homeScreen.showUpdates()
     }
 
     suspend fun showToday(place: PlaceId) {
@@ -69,14 +70,16 @@ class KeepWidgetsRight(
         return drawnAreas.isNotEmpty() && drawnAreas.containsAll(areas)
     }
 
-    private suspend fun drawAhead(places: Map<PlaceId, Set<WidgetArea>>) {
+    private suspend fun drawAhead(places: Map<PlaceId, Set<WidgetArea>>): Boolean {
+        var hasDrawn = false
         val areasByWidget = places.entries
             .mapNotNull { (place, areas) -> repository.widgetAt(place)?.let { it to areas } }
             .groupBy({ it.first }, { it.second })
         areasByWidget.forEach { (widget, areasOfPlaces) ->
-            areasOfPlaces.flatten().toSet().forEach { drawAhead(widget, it) }
+            areasOfPlaces.flatten().toSet().forEach { if (drawAhead(widget, it)) hasDrawn = true }
             deleteOldPagesIfReady(widget)
         }
+        return hasDrawn
     }
 
     private suspend fun deleteOldPagesIfReady(widget: HomeWidget) {
@@ -88,11 +91,13 @@ class KeepWidgetsRight(
         if (areasOfToday(widget).containsAll(areas)) deleteOldPages(widget, areas)
     }
 
-    private suspend fun drawAhead(widget: HomeWidget, area: WidgetArea) {
+    private suspend fun drawAhead(widget: HomeWidget, area: WidgetArea): Boolean {
         val drawnPages = repository.keysOf(widget.id, area)
-        for (day in widget.daysToDrawAhead(today(), drawnPages, homeScreen.language)) {
-            if (!draw(widget, area, day)) return
+        val days = widget.daysToDrawAhead(today(), drawnPages, homeScreen.language)
+        for (day in days) {
+            if (!draw(widget, area, day)) return day != days.first()
         }
+        return days.isNotEmpty()
     }
 
     private suspend fun draw(widget: HomeWidget, area: WidgetArea, day: LocalDate): Boolean {

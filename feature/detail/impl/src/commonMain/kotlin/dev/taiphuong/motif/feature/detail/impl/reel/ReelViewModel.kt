@@ -49,7 +49,7 @@ internal class ReelViewModel(
     private val _state = MutableStateFlow(
         ReelUiState(
             feedWithLastPage = key.list as? DesignList.Feed,
-            showsWidgets = homeScreen.showsWidgets,
+            widgetKinds = homeScreen.kinds,
         ),
     )
     val state: StateFlow<ReelUiState> = _state.asStateFlow()

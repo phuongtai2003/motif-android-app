@@ -56,7 +56,7 @@ class IosProjectRulesTest {
     }
 
     @Test
-    fun `the only property list of the iOS app holds three keys and no address type`() {
+    fun `the property lists of the iOS app hold only their expected keys and no address type`() {
         assertEquals(
             mapOf(
                 "iosApp/Info.plist" to listOf(
@@ -64,22 +64,73 @@ class IosProjectRulesTest {
                     "UIBackgroundModes",
                     "BGTaskSchedulerPermittedIdentifiers",
                 ),
+                "iosApp/MotifWidget/Info.plist" to listOf(
+                    "NSExtension",
+                    "NSExtensionPointIdentifier",
+                ),
             ),
             propertyListKeys(readAll(xcodeSettings)),
-            "Compose needs the first key and the nightly job the other two, and Xcode makes the rest. An address " +
-                "type (CFBundleURLTypes) would let another app open a screen of this one.",
+            "Compose needs the first key of Info.plist, the nightly job the other two, the widget extension its " +
+                "extension point, and Xcode makes the rest. An address type (CFBundleURLTypes) would let another " +
+                "app open a screen of this one.",
         )
     }
 
     @Test
-    fun `the only background job of the iOS app is the nightly one`() {
+    fun `the property lists name only the nightly job and the widget extension point`() {
         val nightlyTask = readAll(productionCodeFiles).values.firstNotNullOf(nameOfNightlyTask::find).groupValues[1]
 
         assertEquals(
-            mapOf("iosApp/Info.plist" to listOf("processing", nightlyTask)),
+            mapOf(
+                "iosApp/Info.plist" to listOf("processing", nightlyTask),
+                "iosApp/MotifWidget/Info.plist" to listOf("com.apple.widgetkit-extension"),
+            ),
             propertyListTexts(readAll(xcodeSettings)),
-            "iOS never starts a job whose name is not in Info.plist. The name there is NIGHTLY_TASK of " +
-                ":data:generation, and the job needs only the mode processing.",
+            "iOS never starts a job whose name is not in Info.plist, and the extension needs only the WidgetKit " +
+                "extension point.",
+        )
+    }
+
+    @Test
+    fun `the only entitlement of the iOS app is the widget App Group`() {
+        val settings = readAll(xcodeSettings)
+
+        assertEquals(
+            mapOf("iosApp/Motif.entitlements" to listOf("com.apple.security.application-groups")),
+            entitlementKeys(settings),
+            "Only the App Group entitlement is approved for sharing widgets/ between Motif and MotifWidget.",
+        )
+        assertEquals(
+            mapOf("iosApp/Motif.entitlements" to listOf("group.dev.taiphuong.motif")),
+            entitlementTexts(settings),
+            "Only group.dev.taiphuong.motif may be listed in Motif.entitlements.",
+        )
+    }
+
+    @Test
+    fun `another entitlement, another App Group or a second entitlements file is found`() {
+        val files = mapOf(
+            "iosApp/Motif.entitlements" to
+                "<key>com.apple.security.application-groups</key><string>group.dev.taiphuong.other</string>" +
+                "<key>aps-environment</key><string>development</string>",
+            "iosApp/Extra.entitlements" to
+                "<key>com.apple.developer.icloud-services</key><string>CloudKit</string>",
+            "iosApp/Info.plist" to "<key>UIBackgroundModes</key><string>processing</string>",
+        )
+
+        assertEquals(
+            mapOf(
+                "iosApp/Motif.entitlements" to listOf("com.apple.security.application-groups", "aps-environment"),
+                "iosApp/Extra.entitlements" to listOf("com.apple.developer.icloud-services"),
+            ),
+            entitlementKeys(files),
+        )
+        assertEquals(
+            mapOf(
+                "iosApp/Motif.entitlements" to listOf("group.dev.taiphuong.other", "development"),
+                "iosApp/Extra.entitlements" to listOf("CloudKit"),
+            ),
+            entitlementTexts(files),
         )
     }
 
@@ -167,11 +218,16 @@ class IosProjectRulesTest {
         return File(set, "Contents.json").isFile && File(set, "AppIcon.png").isFile
     }
 
-    private fun propertyListKeys(files: Map<String, String>) = valuesInPropertyLists(files, propertyListKey)
+    private fun propertyListKeys(files: Map<String, String>) = valuesInFiles(".plist", files, propertyListKey)
 
-    private fun propertyListTexts(files: Map<String, String>) = valuesInPropertyLists(files, propertyListText)
+    private fun propertyListTexts(files: Map<String, String>) = valuesInFiles(".plist", files, propertyListText)
 
-    private fun valuesInPropertyLists(files: Map<String, String>, value: Regex): Map<String, List<String>> = files
-        .filterKeys { it.endsWith(".plist") }
-        .mapValues { (_, text) -> value.findAll(text).map { it.groupValues[1] }.toList() }
+    private fun entitlementKeys(files: Map<String, String>) = valuesInFiles(".entitlements", files, propertyListKey)
+
+    private fun entitlementTexts(files: Map<String, String>) = valuesInFiles(".entitlements", files, propertyListText)
+
+    private fun valuesInFiles(extension: String, files: Map<String, String>, value: Regex): Map<String, List<String>> =
+        files
+            .filterKeys { it.endsWith(extension) }
+            .mapValues { (_, text) -> value.findAll(text).map { it.groupValues[1] }.toList() }
 }

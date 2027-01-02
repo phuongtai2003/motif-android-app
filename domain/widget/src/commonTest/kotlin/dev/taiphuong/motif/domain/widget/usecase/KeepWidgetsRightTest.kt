@@ -338,7 +338,7 @@ class KeepWidgetsRightTest {
     @Test
     fun `without a home screen that shows widgets nothing is touched`() = runTest {
         val repository = FakeHomeWidgetRepository()
-        val home = FakeHomeScreen(showsWidgets = false, currentPlaces = mapOf(place to setOf(area)))
+        val home = FakeHomeScreen(kinds = emptySet(), currentPlaces = mapOf(place to setOf(area)))
 
         KeepWidgetsRight(home, repository, FakeWidgetPainter()) { dayZero }.invoke()
 
@@ -419,6 +419,63 @@ class KeepWidgetsRightTest {
         earlierRun.join()
 
         assertNotNull(repository.page(month.id, small, month.pageKeyOn(dayZero, home.language)))
+    }
+
+    @Test
+    fun `showUpdates runs once after today and once more only when days were drawn ahead`() = runTest {
+        val clockRepository = FakeHomeWidgetRepository()
+        val clock = assertNotNull(clockRepository.makeReady(strawberryClock, WidgetSetup.None))
+        clockRepository.put(clock.id, place)
+        val clockHome = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
+
+        KeepWidgetsRight(clockHome, clockRepository, FakeWidgetPainter()) { dayZero }.invoke()
+
+        assertEquals(1, clockHome.updatesShown)
+
+        val monthRepository = FakeHomeWidgetRepository()
+        val month = assertNotNull(monthRepository.makeReady(slowMonth, WidgetSetup.None))
+        monthRepository.put(month.id, place)
+        val monthHome = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
+        val monthKeepRight = KeepWidgetsRight(monthHome, monthRepository, FakeWidgetPainter()) { dayZero }
+
+        monthKeepRight()
+        assertEquals(2, monthHome.updatesShown)
+
+        monthKeepRight()
+        assertEquals(3, monthHome.updatesShown)
+
+        val failingRepository = FakeHomeWidgetRepository()
+        val failingMonth = assertNotNull(failingRepository.makeReady(slowMonth, WidgetSetup.None))
+        failingRepository.put(failingMonth.id, place)
+        val failingHome = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
+        val failingPainter = FakeWidgetPainter(onPaint = { widget, targetArea, date ->
+            if (date > dayZero) null else pageOf(widget, targetArea, date, failingHome.language)
+        })
+
+        KeepWidgetsRight(failingHome, failingRepository, failingPainter) { dayZero }.invoke()
+
+        assertEquals(1, failingHome.updatesShown)
+    }
+
+    @Test
+    fun `showUpdates runs once after today and once more after drawing ahead with ten places`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val places = (1..10).associate { number ->
+            val widget = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+            val widgetPlace = PlaceId(number)
+            repository.put(widget.id, widgetPlace)
+            widgetPlace to setOf(area)
+        }
+        val home = FakeHomeScreen(currentPlaces = places)
+        val keepRight = KeepWidgetsRight(home, repository, FakeWidgetPainter()) { dayZero }
+
+        keepRight()
+
+        assertEquals(2, home.updatesShown)
+
+        keepRight()
+
+        assertEquals(3, home.updatesShown)
     }
 
     private fun pageOf(widget: HomeWidget, area: WidgetArea, day: LocalDate, language: String) =

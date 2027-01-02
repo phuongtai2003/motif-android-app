@@ -11,10 +11,8 @@ private const val DESIGNS_READ_AHEAD = 2
 
 internal data class ReelDesign(val design: Design, val manifest: TemplateManifest)
 
-internal fun ReelDesign.showsAddToHomeScreen(showsWidgets: Boolean): Boolean {
-    val kind = design.recipe.blocks?.widget ?: return false
-    return showsWidgets && kind != WidgetKind.WEATHER
-}
+internal fun ReelDesign.showsAddToHomeScreen(widgetKinds: Set<WidgetKind>): Boolean =
+    design.recipe.blocks?.widget in widgetKinds
 
 internal data class ReelUiState(
     val ids: List<DesignId> = emptyList(),
@@ -22,7 +20,7 @@ internal data class ReelUiState(
     val shown: Int = 0,
     val designs: Map<DesignId, ReelDesign?> = emptyMap(),
     val feedWithLastPage: DesignList.Feed? = null,
-    val showsWidgets: Boolean = true,
+    val widgetKinds: Set<WidgetKind> = WidgetKind.entries.toSet() - WidgetKind.WEATHER,
 ) {
     val lastPage: Int? get() = ids.size.takeIf { feedWithLastPage != null && ids.isNotEmpty() }
     val pageCount: Int get() = if (lastPage == null) ids.size else ids.size + 1

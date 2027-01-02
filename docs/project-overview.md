@@ -22,7 +22,7 @@ graph TD
 | Module | What it holds |
 |---|---|
 | `:app` | Android start: Koin, WorkManager, `MotifActivity` |
-| `iosApp/` | Xcode project with one Swift file |
+| `iosApp/` | Xcode project with the app (`MotifApp.swift`) and the `MotifWidget` extension (`MotifWidget.swift`), sharing App Group `group.dev.taiphuong.motif` |
 | `:shared` | What both apps start with: `MotifApp`, first screen, database error, back stacks, bar and rail, panes, sheets, the list of Koin modules, the iOS framework |
 | `:feature:onboarding` | Welcome, five steps, "Here's your taste". Tastes with its four screens and "Start over", which Settings opens |
 | `:feature:feed` | Grid with type bar, Quick mix and Load more, and the last page of the reel |
@@ -31,7 +31,7 @@ graph TD
 | `:feature:library` | Saved, Collections, History, a collection, the sheet Add to collection |
 | `:feature:practice` | A design to describe, and what the guess named and left out |
 | `:feature:settings` | Settings, Appearance, AI models, Choose a model |
-| `:feature:widget` | Home screen widgets on Android, the countdown and by-hand sheet |
+| `:feature:widget` | Home screen widgets on Android and iOS, the countdown and by-hand sheet |
 | `:feature:benchmark` | The test screen for the models, debug only |
 | `:domain:design` | Recipes, manifests, tokens, presets, validation, prompt compiler, shuffle, collections |
 | `:domain:generation` | Models, `ModelSession`, recipe prompt and parser, `FillFeedPage`, the nightly designs |
@@ -44,7 +44,7 @@ graph TD
 | `:data:practice` | Past guesses in Room, without their text |
 | `:data:settings` | Appearance in DataStore |
 | `:data:taste` | Picks, answers and what the app learned about themes, styles and tones, in Room. Sliders and the step of onboarding in DataStore |
-| `:data:widget` | Home screen widgets and their drawn pages in `files/widgets/` |
+| `:data:widget` | Home screen widgets and their drawn pages in `files/widgets/` on Android and `widgets/` inside App Group `group.dev.taiphuong.motif` on iOS (excluded from backup) |
 | `:core:model` | Small types that several domains share |
 | `:core:database` | Encrypted Room database, DAOs, passphrase |
 | `:core:datastore` | `SavedPreferences`, which reads and saves DataStore values and goes on after a read error, and the folder of the files on iOS |

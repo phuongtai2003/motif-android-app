@@ -55,17 +55,12 @@ import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.feature.widget.impl.Res
 import dev.taiphuong.motif.feature.widget.impl.widget_add
 import dev.taiphuong.motif.feature.widget.impl.widget_add_to_home_screen
-import dev.taiphuong.motif.feature.widget.impl.widget_by_hand_body
-import dev.taiphuong.motif.feature.widget.impl.widget_by_hand_title
 import dev.taiphuong.motif.feature.widget.impl.widget_cancel
 import dev.taiphuong.motif.feature.widget.impl.widget_could_not_make
 import dev.taiphuong.motif.feature.widget.impl.widget_day
 import dev.taiphuong.motif.feature.widget.impl.widget_formatted_day
 import dev.taiphuong.motif.feature.widget.impl.widget_ok
 import dev.taiphuong.motif.feature.widget.impl.widget_pick_a_day
-import dev.taiphuong.motif.feature.widget.impl.widget_step_one
-import dev.taiphuong.motif.feature.widget.impl.widget_step_three
-import dev.taiphuong.motif.feature.widget.impl.widget_step_two
 import dev.taiphuong.motif.feature.widget.impl.widget_text
 import kotlin.math.roundToInt
 import kotlinx.datetime.LocalDate
@@ -159,23 +154,18 @@ private fun CountdownForm(state: AddWidgetUiState, previewRecipe: Recipe, onInte
 @Composable
 private fun ByHandSteps(state: AddWidgetUiState, previewRecipe: Recipe) {
     Text(
-        text = stringResource(Res.string.widget_by_hand_title),
+        text = stringResource(byHandTexts.title),
         style = MaterialTheme.typography.titleLarge,
         modifier = Modifier.semantics { heading() },
     )
     Text(
-        text = stringResource(Res.string.widget_by_hand_body),
+        text = stringResource(byHandTexts.body),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     WidgetPreviewCard(previewRecipe, state.today, state.previewDaysLeft)
-    val steps = listOf(
-        stringResource(Res.string.widget_step_one),
-        stringResource(Res.string.widget_step_two),
-        stringResource(Res.string.widget_step_three),
-    )
-    steps.forEachIndexed { index, text ->
-        StepRow(number = index + 1, text = text)
+    byHandTexts.steps.forEachIndexed { index, text ->
+        StepRow(number = index + 1, text = stringResource(text))
     }
 }
 

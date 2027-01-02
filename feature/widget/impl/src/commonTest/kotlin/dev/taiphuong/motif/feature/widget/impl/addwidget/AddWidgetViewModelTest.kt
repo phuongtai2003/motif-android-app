@@ -13,17 +13,21 @@ import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.defaultTokens
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.widget.model.PlaceId
+import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.rule.MAX_DAYS_LEFT
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
 import dev.taiphuong.motif.domain.widget.usecase.AddWidget
+import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
 import dev.taiphuong.motif.feature.widget.api.AddWidgetNavKey
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
@@ -232,6 +236,38 @@ class AddWidgetViewModelTest {
         assertEquals(listOf<AddWidgetEffect>(AddWidgetEffect.Dismiss), effectsOf(viewModel))
     }
 
+    @Test
+    fun `opening the steps by hand starts drawing placed widgets`() = runTest {
+        val ready = assertNotNull(widgetRepository.makeReady(strawberryClock, WidgetSetup.None))
+        val place = PlaceId(ready.id.value.toInt())
+        val area = WidgetArea(338, 160)
+        widgetRepository.put(ready.id, place)
+        homeScreen.currentPlaces = mapOf(place to setOf(area))
+
+        viewModel(clockDesign.id)
+
+        assertEquals(1, painter.painted.size)
+        assertEquals(1, homeScreen.updatesShown)
+    }
+
+    @Test
+    fun `countdown draws only once the sheet moves to the steps by hand`() = runTest {
+        homeScreen.acceptsPin = false
+        homeScreen.onAsk = { widget, _ ->
+            val place = PlaceId(widget.id.value.toInt())
+            homeScreen.currentPlaces = mapOf(place to setOf(WidgetArea(338, 160)))
+        }
+        val viewModel = viewModel(countdownDesign.id)
+        assertEquals(0, painter.painted.size)
+
+        viewModel.onIntent(AddWidgetIntent.SetDay(LocalDate(2027, 6, 20)))
+        viewModel.onIntent(AddWidgetIntent.Add)
+
+        assertEquals(AddWidgetStep.BY_HAND, viewModel.state.value.step)
+        assertEquals(1, painter.painted.size)
+        assertEquals(1, homeScreen.updatesShown)
+    }
+
     private fun viewModel(
         id: DesignId,
         savedState: SavedStateHandle = SavedStateHandle(),
@@ -240,6 +276,7 @@ class AddWidgetViewModelTest {
         designRepository = designs,
         templateRepository = FakeTemplateRepository(),
         addWidget = AddWidget(widgetRepository, painter, homeScreen) { today },
+        keepWidgetsRight = KeepWidgetsRight(homeScreen, widgetRepository, painter) { today },
         savedState = savedState,
         key = AddWidgetNavKey(id),
         today = { today },

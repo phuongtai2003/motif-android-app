@@ -1,12 +1,13 @@
 package dev.taiphuong.motif.domain.widget
 
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 
 interface HomeScreen {
-    val showsWidgets: Boolean
+    val kinds: Set<WidgetKind>
 
     val language: String
 
@@ -15,4 +16,6 @@ interface HomeScreen {
     suspend fun askToAdd(widget: HomeWidget, preview: WidgetPage): Boolean
 
     suspend fun update(place: PlaceId)
+
+    suspend fun showUpdates()
 }

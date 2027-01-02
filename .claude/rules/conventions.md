@@ -52,7 +52,7 @@ feature/<name>/impl/          domain/<name>/        data/<name>/
 
 - A feature with several screens has one folder for each. A contract and a ViewModel import nothing from `component/`.
 - A folder holds at most 12 production files. Small modules stay flat.
-- `ModelDownloadWorker`, `DailyDropWorker`, `HomeWidgetReceiver` and `MotifDatabase` never move or change their name, because the phone stores it.
+- `ModelDownloadWorker`, `DailyDropWorker`, `HomeWidgetReceiver`, `MotifDatabase`, the iOS widget kind `"motif"` and the App Group `group.dev.taiphuong.motif` never move or change their name, because the phone stores them.
 
 ## Code
 
@@ -81,7 +81,7 @@ Reference feature: Feed. Copy its shape.
 - **Network:** only `HttpModelTransfer` and `UrlSessionModelTransfer` open a connection. Nothing opens an address or shares text. Ask first.
 - **Logs:** none, except the model name in `LiteRtModelEngine`.
 - **Panes, sheets, bar and rail:** only `:shared` names their libraries. A new sheet goes into `isSheet()`.
-- **Platform code:** `expect` in `commonMain`, `actual` in `Xxx.android.kt` and `Xxx.ios.kt`. No screen or ViewModel for one platform.
+- **Platform code:** `expect` in `commonMain`, `actual` in `Xxx.android.kt` and `Xxx.ios.kt`. No screen or ViewModel for one platform. Swift stays small: the start of the app and the widget extension.
 - **Gradle:** versions only in `libs.versions.toml`, `implementation` only, typesafe accessors.
 - **Skills:** `.claude/skills/` comes from `github.com/android/skills` (commit `c3391a1f`) and stays unmodified. These rules win over it.
 

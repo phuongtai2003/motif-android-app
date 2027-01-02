@@ -17,9 +17,6 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.koin.android)
         }
-        iosMain.dependencies {
-            implementation(projects.core.datastore)
-        }
         commonTest.dependencies {
             implementation(projects.core.testing)
             implementation(libs.kotlin.test)
