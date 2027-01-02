@@ -56,7 +56,7 @@ The limits and the cheaper forms are in `design-system.md`, section 4. Nobody ca
 
 **2. Colors, type and shapes.** The nine values of each theme, type, shapes, calm motion, press and haptics, and the shared parts: buttons, chips, switches, progress, cookie, dialogs and empty states. It can't be split, because half of it would mix two looks on every screen.
 
-**3. Lists and bar.** Cell, light, its color rule, header of Feed, type bar, loading and errors in Feed, glass bar and rail, ring around the picked design.
+**3. Lists and bar.** Cell, light, its color rule, header of Feed, type bar, loading and errors in Feed, glass bar and rail, ring around the picked design. Every cell keeps its drawn design as a picture from this part on, because light and blur are too slow without it. When it is drawn again and what it costs is in `design-system.md`, section 4. At the end the real Feed is measured once more on a real Android phone, with the limits of part 1, against the build before.
 
 **4. Opening.** The shared movement in Navigation 3, also back, also caught, also in two panes, and the focus of the screen reader. **Try first** on an emulator and a simulator, for one day at most. If it can't be caught or stutters, a fade with a scale from 96% stays, and the developer hears it before the part goes on.
 
@@ -68,7 +68,7 @@ The limits and the cheaper forms are in `design-system.md`, section 4. Nobody ca
 
 **8. Settings and first start.** Appearance on the first page, AI models, tastes, the steps of onboarding, the sheets for widgets and for the design of the day, the database error.
 
-**9. Depth.** First pull request: token, drawing, both prompts, lock, Shuffle, slider. Second: both code exports and the three looks. The proof that counts: old designs give the same pictures and the same prompts as before.
+**9. Depth.** First pull request: token, drawing, both prompts, lock, Shuffle, slider. Second: both code exports and the three looks. The proof that counts: old designs give the same pictures and the same prompts as before. Shadow and light inside a design need no cheaper form in cells, because these show the kept pictures of part 3. A changed depth draws the picture again.
 
 **10. Widgets.** Light and shadow in the pictures for both home screens, the corner that stays clean, the line and the empty state of #446, and the size of the files on the iPhone.
 
@@ -103,7 +103,7 @@ Milestone 11 stays open until #462 and #466 are done, after the last part of Mil
 ## What it costs
 
 - **Recorded pictures:** 792 for Android and 779 for iOS today. Part 2 changes all 692 of the app on each system. Parts 3 to 8 change most of them once more, and part 11 the 100 and 87 of the designs. They are looked at in sheets, each once.
-- **A real Android phone:** parts 1 and 11, at most 15 minutes each.
+- **A real Android phone:** parts 1, 3 and 11, at most 15 minutes each.
 - **Libraries, fonts, network, database:** nothing new. The depth is one more value in the stored recipe, so no migration.
 
 ## Which part changes which other document
@@ -114,6 +114,6 @@ A rule changes only when it is already true for the next builder.
 |---|---|---|
 | `docs/motif.md`: progress, milestones, "App look", F15 | Done | This plan |
 | `.claude/rules/preferences.md`: the look | Done | This plan |
-| `.claude/rules/conventions.md`, and section 8 of `docs/motif.md` | Blur also for the bar and the round buttons | Part 1, if it says yes |
+| `.claude/rules/conventions.md`, and section 8 of `docs/motif.md` | Blur also for the bar and the round buttons, and no thumbnails only on the disk | Done, part 1 |
 | `CLAUDE.md`: the row of Appearance | It has no screen of its own | Part 8 |
 | `docs/motif.md`: 6.2 and F12 | The token `depth` | Part 9 |

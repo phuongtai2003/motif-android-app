@@ -322,9 +322,9 @@ A short call sorts it into `DesignWishes(component, theme, styles, tone)`, with 
 ## 8. Rendering
 
 - `DesignView` draws a recipe. `DesignFrame` scales it into its bounds by changing the density. `DesignPreview` is the 4:5 cell.
-- Blur uses Haze behind `GlassBackdrop`, `glassSource` and `glassBlur` in `:core:designsystem`. Only templates use it.
+- Blur uses Haze behind `GlassBackdrop`, `glassSource` and `glassBlur` in `:core:designsystem`. Only templates, the navigation bar and round buttons over a design use it.
 - The app's text is in Google Sans Flex. Designs use the system fonts, so prompt and export stay true.
-- No thumbnails: Feed scrolls fast enough without them (Milestone 6, AC-36).
+- No thumbnails on the disk. From Milestone 12, part 3, a cell keeps its drawn design as a picture in memory, because light and blur are too slow without it.
 
 ## 9. Data
 

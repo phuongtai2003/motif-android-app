@@ -85,15 +85,21 @@ Under the status bar lies a fade of the page color, 44 dp high, so that designs 
 
 ### What it costs while scrolling
 
-Part 1 measures these three on the slowest case: Feed with 8 designs in view.
+Part 1 measured the slowest case: Feed with up to 8 designs in view, on a real Android phone at 60 Hz. The numbers are in `plan-part-1.md`.
 
-| | Best form | Cheaper form | Last form |
-|---|---|---|---|
-| Light under each design | `dropShadow` in the color | One flat ellipse with a radial gradient, without blur, drawn in the same pass | Hairline and the small gray shadow |
-| Glass of the bar | Blur of what scrolls behind, with Haze, which is already a library | Solid card with hairline and shadow. Round buttons over a still design keep their blur | The same |
-| Shadow and light inside new designs | Drawn in every frame, like the rest of a design | The cell keeps the drawn design as a picture while it scrolls, about 1.5 MB for each one in view | Cells draw designs without their depth |
+| | Chosen | Not chosen |
+|---|---|---|
+| Light under each design | `dropShadow` in the color | A flat gradient, which was slower. Only a hairline and the small gray shadow |
+| Glass of the bar | Blur of what scrolls behind, with Haze, which is already a library | Solid card with hairline and shadow |
+| The design in a cell | Kept as a picture | Drawn in every frame |
 
-**Good enough:** at least 90% of the frames within 32 ms, as `frame_times.py` checks today, and the slowest tenth at most 10% slower than today's build in the same session. If a form fails, the next one counts, and the developer gets the numbers. With the last forms the look stays calm, but the table is no longer lit.
+**The kept picture is a condition, no option.** With designs drawn live, both light and blur were too slow.
+
+- A cell draws its design once and then shows the picture, about 1.5 MB for each design in view, so about 12 MB for 8. Pictures far out of view are let go.
+- It is drawn again when the design changes, when the cell gets another size, and on a new day for a widget that shows the date. The app's theme changes nothing inside a design.
+- It stays in memory only, never in a file.
+
+**Good enough:** at least 90% of the frames within 32 ms, as `frame_times.py` checks today, and the slowest tenth at most 10% slower than today's build in the same session. Part 3 measures the real Feed once more with these limits.
 
 ## 5. Components
 
@@ -180,11 +186,11 @@ The theme uses `MotionScheme.standard()` instead of `expressive()`.
 ## 9. What breaks a rule
 
 - **Preferences,** "Material 3 Expressive, colorful, a little cartoon-like": now "Calm, with a small cartoon touch". Agreed in step 1.
-- **Conventions,** "Blur is only for templates": also for the bar and the round buttons, if the measurement is good.
+- **Conventions,** "Blur is only for templates": also for the bar and the round buttons, because the measurement was good.
 - **F15,** a page for Appearance: now on the first page of Settings.
 
 Material 3 stays the library. Which ideas come from the design skills is in `design.md`.
 
 ## 10. Not proven yet
 
-Frame times, the opening movement in Navigation 3, and TalkBack and VoiceOver on a device. What only an iPhone can show stays a known gap.
+The opening movement in Navigation 3, and TalkBack and VoiceOver on a device. What only an iPhone can show stays a known gap.
