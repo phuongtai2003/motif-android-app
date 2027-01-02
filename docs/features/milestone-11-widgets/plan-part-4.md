@@ -218,6 +218,6 @@ Pull request 1:
 
 Pull request 2:
 
-- [ ] Review
-- [ ] Testing: T-4 to T-6, T-8 and T-10
-- [ ] Security testing: the list of designs, hidden widgets
+- [x] Review: nothing that must be fixed. Two countdowns from one design looked the same in the list, fixed (2 January 2027, d21af7b4)
+- [x] Testing: T-1 to T-10 pass on a simulator, after one fix: closing the sheet stopped the drawing (2 January 2027, d21af7b4). Open: a real iPhone, and countdown and quote on a locked one
+- [x] Security testing: six notes, two fixed (2 January 2027, a5ead6d8)
