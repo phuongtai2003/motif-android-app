@@ -37,8 +37,11 @@ import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import dev.taiphuong.motif.domain.taste.usecase.StartNewDay
 import dev.taiphuong.motif.domain.widget.HomeScreen
+import dev.taiphuong.motif.domain.widget.model.DayDesign
 import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
+import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.PlaceId
+import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
 import dev.taiphuong.motif.domain.widget.usecase.FollowSavedDesigns
 import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
@@ -738,6 +741,93 @@ class MainViewModelTest {
 
         assertEquals(listOf(DesignId(1)), changed.await().designs.map { it.id })
     }
+
+    @Test
+    fun `a removal that could not be written is made before the widgets are drawn when Motif is opened`() = runTest {
+        val failed = CompletableDeferred<Unit>()
+        val changed = CompletableDeferred<DesignOfTheDay>()
+        val storedWidgets = FakeHomeWidgetRepository()
+        storedWidgets.makeDesignOfTheDayReady(dayDesigns(1), today)
+        val keepRight = lazy { KeepWidgetsRight(FakeHomeScreen(), storedWidgets, FakeWidgetPainter()) { today } }
+        val widgets = object : HomeWidgetRepository by storedWidgets {
+            override suspend fun changeDesigns(widget: DesignOfTheDay): Boolean {
+                if (failed.complete(Unit)) return false
+                assertFalse(keepRight.isInitialized())
+                return storedWidgets.changeDesigns(widget).also { changed.complete(widget) }
+            }
+        }
+        val follow = lazy { followSavedDesigns(designs, widgets) }
+        val viewModel = viewModel(keepWidgetsRight = keepRight, followSavedDesigns = follow)
+        failed.await()
+
+        viewModel.onIntent(MainIntent.EnterApp)
+
+        assertEquals(emptyList(), changed.await().designs)
+    }
+
+    @Test
+    fun `saved designs are not read when Motif is opened with an unreadable database`() = runTest {
+        val watched = WatchedDesigns(designs)
+        val widgets = FakeHomeWidgetRepository()
+        widgets.makeDesignOfTheDayReady(dayDesigns(1), today)
+        val keepRight = lazy { KeepWidgetsRight(FakeHomeScreen(), widgets, FakeWidgetPainter()) { today } }
+        val viewModel = viewModel(
+            designStorage = unreadableStorage(),
+            keepWidgetsRight = keepRight,
+            followSavedDesigns = lazy { followSavedDesigns(watched, widgets) },
+        )
+
+        viewModel.onIntent(MainIntent.EnterApp)
+
+        assertTrue(keepRight.isInitialized())
+        assertEquals(0, watched.timesObserved.value)
+    }
+
+    @Test
+    fun `Start fresh empties the design of the day before the database is deleted`() = runTest {
+        val widgets = FakeHomeWidgetRepository()
+        widgets.makeDesignOfTheDayReady(dayDesigns(1), today)
+        val copiesAtDeletion = CompletableDeferred<List<WidgetCopy>>()
+        val storage = object : DesignStorage by unreadableStorage() {
+            override suspend fun startFresh(): DesignStorageState {
+                copiesAtDeletion.complete(widgets.widgets())
+                return DesignStorageState.Ready
+            }
+        }
+        val viewModel =
+            viewModel(designStorage = storage, followSavedDesigns = lazy { followSavedDesigns(designs, widgets) })
+
+        viewModel.onIntent(MainIntent.StartFresh)
+
+        assertEquals(DesignOfTheDay(HomeWidgetId(1), emptyList(), today), copiesAtDeletion.await().single())
+    }
+
+    @Test
+    fun `Start fresh updates the home screen also when the database stays unreadable`() = runTest {
+        val place = PlaceId(1)
+        val updated = CompletableDeferred<PlaceId>()
+        val homeScreen = object : HomeScreen by FakeHomeScreen(currentPlaces = mapOf(place to emptySet())) {
+            override suspend fun update(place: PlaceId) {
+                updated.complete(place)
+            }
+        }
+        val storage = object : DesignStorage by unreadableStorage() {
+            override suspend fun startFresh() = DesignStorageState.Unreadable
+        }
+        val viewModel = viewModel(
+            designStorage = storage,
+            keepWidgetsRight = lazy {
+                KeepWidgetsRight(homeScreen, FakeHomeWidgetRepository(), FakeWidgetPainter()) { today }
+            },
+        )
+
+        viewModel.onIntent(MainIntent.StartFresh)
+
+        assertEquals(place, updated.await())
+    }
+
+    private fun dayDesigns(vararg numbers: Long): List<DayDesign> =
+        numbers.map { DayDesign(DesignId(it), sampleDesign(it, "Design $it").recipe) }
 
     private suspend fun MainViewModel.awaitStartScreen(startScreen: StartScreen) =
         state.first { it.startScreen == startScreen }

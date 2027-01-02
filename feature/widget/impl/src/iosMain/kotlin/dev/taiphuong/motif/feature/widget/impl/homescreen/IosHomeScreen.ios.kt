@@ -89,7 +89,9 @@ internal class IosHomeScreen(
     private suspend fun keptCopies(): List<WidgetCopy> {
         val copies = repository.widgets()
         val picked = pickedIds() ?: return copies
-        return copies.filterIndexed { index, copy -> index < NEWEST_COPIES_KEPT || copy.id in picked }
+        return copies.filterIndexed { index, copy ->
+            index < NEWEST_COPIES_KEPT || copy.id in picked || copy is DesignOfTheDay
+        }
     }
 
     private suspend fun pickedIds(): Set<HomeWidgetId>? = withTimeoutOrNull(PICKED_TIMEOUT) {

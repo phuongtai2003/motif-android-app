@@ -24,6 +24,7 @@ import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
 import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
+import dev.taiphuong.motif.domain.widget.rule.canHavePage
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -91,8 +92,10 @@ internal class FileHomeWidgetRepository(
         lock.withLock {
             try {
                 val root = folder()
-                readWidget(root, widget.id) ?: return@withLock false
-                writeTextAtomically(root / "${widget.id.value}" / WIDGET_FILE, widget.toJson())
+                val stored = readWidget(root, widget.id) as? DesignOfTheDay ?: return@withLock false
+                val widgetFolder = root / "${widget.id.value}"
+                if (!widget.designs.containsAll(stored.designs)) deleteRemovedDesigns(widget, widgetFolder)
+                writeTextAtomically(widgetFolder / WIDGET_FILE, widget.toJson())
                 true
             } catch (_: IOException) {
                 false
@@ -184,6 +187,7 @@ internal class FileHomeWidgetRepository(
         lock.withLock {
             try {
                 val root = folder()
+                if (readWidget(root, id)?.canHavePage(page.key) == false) return@withLock false
                 val widgetFolder = root / "${id.value}"
                 fileSystem.createDirectories(widgetFolder)
                 val base = pageBase(root, id, page.area, page.key)
@@ -253,6 +257,7 @@ internal class FileHomeWidgetRepository(
             try {
                 val root = folder()
                 val widget = readWidget(root, id) ?: return@withLock false
+                if (days.days.any { !widget.canHavePage(it.page) }) return@withLock false
                 writeTextAtomically(root / "${id.value}" / DAYS_FILE, daysToJson(widget, days))
                 true
             } catch (_: IOException) {
@@ -265,6 +270,16 @@ internal class FileHomeWidgetRepository(
         .mapNotNull { it.name.toLongOrNull() }
         .sortedDescending()
         .mapNotNull { readWidgetOrNull(root, HomeWidgetId(it)) }
+
+    private fun deleteRemovedDesigns(widget: DesignOfTheDay, widgetFolder: Path) {
+        fileSystem.delete(widgetFolder / DAYS_FILE, mustExist = false)
+        fileSystem.list(widgetFolder)
+            .filterNot { it.name == WIDGET_FILE || widget.canHavePage(pageKeyIn(it.name)) }
+            .forEach { fileSystem.deleteRecursively(it) }
+    }
+
+    private fun pageKeyIn(fileName: String): PageKey =
+        PageKey(fileName.substringAfter(' ').removeSuffix(PNG_EXTENSION).removeSuffix(JSON_EXTENSION))
 
     private fun rootOrNull(): Path? = try {
         folder()

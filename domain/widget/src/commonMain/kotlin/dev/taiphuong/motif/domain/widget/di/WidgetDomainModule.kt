@@ -10,6 +10,6 @@ import org.koin.dsl.module
 val widgetDomainModule: Module = module {
     factory { AddWidget(get(), get(), get()) }
     factory { ObserveDesignsOfTheDay(get(), get()) }
-    factory { FollowSavedDesigns(get(), get(), get()) }
+    single { FollowSavedDesigns(get(), get(), get()) }
     single { KeepWidgetsRight(get(), get(), get()) }
 }

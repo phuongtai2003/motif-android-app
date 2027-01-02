@@ -4,7 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.domain.widget.model.AddWidgetResult
+import dev.taiphuong.motif.domain.widget.model.DayDesign
 import dev.taiphuong.motif.domain.widget.usecase.AddWidget
+import dev.taiphuong.motif.domain.widget.usecase.FollowSavedDesigns
 import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
 import dev.taiphuong.motif.domain.widget.usecase.ObserveDesignsOfTheDay
 import kotlinx.coroutines.CoroutineScope
@@ -25,6 +27,7 @@ internal class DesignOfTheDayViewModel(
     private val observeDesignsOfTheDay: ObserveDesignsOfTheDay,
     private val addWidget: AddWidget,
     private val keepWidgetsRight: KeepWidgetsRight,
+    private val followSavedDesigns: FollowSavedDesigns,
     private val savedState: SavedStateHandle,
     private val drawingScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
 ) : ViewModel() {
@@ -52,12 +55,18 @@ internal class DesignOfTheDayViewModel(
         if (designs.isEmpty() || state.value.isAdding) return
         _state.update { it.copy(isAdding = true) }
         viewModelScope.launch {
-            when (addWidget.addDesignOfTheDay(designs)) {
+            when (addAndCatchUp(designs)) {
                 AddWidgetResult.ASKED -> send(DesignOfTheDayEffect.Dismiss)
                 AddWidgetResult.BY_HAND -> showStepsByHand()
                 AddWidgetResult.FAILED, AddWidgetResult.NEEDS_DAY -> showFailure()
             }
         }
+    }
+
+    private suspend fun addAndCatchUp(designs: List<DayDesign>): AddWidgetResult = try {
+        addWidget.addDesignOfTheDay(designs)
+    } finally {
+        drawingScope.launch { followSavedDesigns.catchUp() }
     }
 
     private fun showStepsByHand() {

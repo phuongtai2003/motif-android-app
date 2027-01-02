@@ -47,14 +47,19 @@ const val MAX_DESIGNS_OF_THE_DAY = 7
 fun DesignOfTheDay.designOn(day: LocalDate): DayDesign?                       // null without a design
 fun DesignOfTheDay.withNewest(newest: List<DayDesign>, today: LocalDate): DesignOfTheDay
 fun WidgetCopy.recipeOn(day: LocalDate): Recipe?
+fun WidgetCopy.canHavePage(key: PageKey): Boolean
 
 class ObserveDesignsOfTheDay(designRepository, templateRepository) { operator fun invoke(): Flow<List<DayDesign>> }
-class FollowSavedDesigns(observeDesignsOfTheDay, repository, keepWidgetsRight, today) { suspend operator fun invoke() }
+class FollowSavedDesigns(observeDesignsOfTheDay, repository, keepWidgetsRight, today) {
+    suspend operator fun invoke()
+    suspend fun catchUp()
+    suspend fun forgetDesigns()                                               // for "Start fresh"
+}
 
 // :domain:widget, changed
 interface HomeWidgetRepository {
     suspend fun makeDesignOfTheDayReady(designs: List<DayDesign>, firstDay: LocalDate): DesignOfTheDay?  // the same copy again, if there is one
-    suspend fun changeDesigns(widget: DesignOfTheDay): Boolean                // false when the copy is gone
+    suspend fun changeDesigns(widget: DesignOfTheDay): Boolean                // false when the copy is gone or can't be written
     suspend fun widgets(): List<WidgetCopy>
 }
 class AddWidget { suspend fun addDesignOfTheDay(designs: List<DayDesign>): AddWidgetResult }
@@ -81,15 +86,16 @@ LibraryUiState.showsDesignOfTheDay, LibraryIntent.OpenDesignOfTheDay, LibrarySca
 | What happens | The widget |
 |---|---|
 | A design is saved | Shows it tomorrow. Today's stays. With seven, the oldest leaves, and if that is today's, the new one shows at once |
-| Another design is removed from Saved | Leaves it out. An older one that moves up gets the last turn |
+| Another design is removed from Saved | Leaves it out. An older one that moves up comes after the others, and yesterday's design last, so it shows again only when no other is left |
 | Today's design is removed | Shows the next one at once |
 | All are removed | "Save a design first". The next saved design shows at once |
 | One design is saved | Shows it each day |
 | "Not for me" | No change, a saved design can't get it |
 | "Start over" | No change, it keeps Saved |
+| "Start fresh" | "Save a design first" |
 | A saved widget design | Isn't among the seven |
 
-**Noticing it:** `FollowSavedDesigns` runs while Motif is open, which is the only time designs are saved. It compares numbers only, because a saved recipe never changes. Before `KeepWidgetsRight` deletes old pictures it reads the copy again, so a run that is still drawing keeps the picture of a design saved meanwhile. What isn't drawn when Motif stops is drawn at its next opening, on Android also by the hourly update.
+**Noticing it:** `FollowSavedDesigns` runs while Motif is open, which is the only time designs are saved. `catchUp()` also runs each time Motif is opened, so a write that failed is tried again, and after the sheet has added the widget. It compares numbers only, because a saved recipe never changes. Before `KeepWidgetsRight` deletes old pictures it reads the copy again, so a run that is still drawing keeps the picture of a design saved meanwhile. What isn't drawn when Motif stops is drawn at its next opening, on Android also by the hourly update.
 
 **Motif closed for weeks:** Android has all pages, so nothing runs out. The iPhone has a list of 400 days, then "Open Motif once".
 
@@ -103,7 +109,7 @@ LibraryUiState.showsDesignOfTheDay, LibraryIntent.OpenDesignOfTheDay, LibrarySca
 
 **Android:** alarm, hourly update, restart and tap stay as they are. When a phone deletes the alarm, the hourly update brings the new day. TalkBack reads "Design of the day, Fair Share", new each day.
 
-**Outside the encrypted database** lie, for up to seven designs, the recipe (title, texts, look, tags), its pictures and the sentence with its title, but not the typed request. Folder and backup are as before. A removed design is gone from there within about a second, also when the widget is on no home screen: `KeepWidgetsRight` then only deletes. iOS keeps only "Design of the day" as the picked title.
+**Outside the encrypted database** lie, for up to seven designs, the recipe (title, texts, look, tags), its pictures and the sentence with its title, but not the typed request. Folder and backup are as before. A removed design leaves with the change itself: `changeDesigns` deletes the list of days, then its pictures, then writes the copy. When that stops in the middle, the next catch-up does the rest. A picture or list that comes late isn't stored. "Start fresh" empties the copy before it deletes the database. iOS keeps only "Design of the day" as the picked title.
 
 **Earlier points that stay open,** because this part doesn't touch them: copies of other widgets stay until ten newer ones exist, a month needs up to 15 MB, and a widget whose setting can't be read counts as "nothing picked".
 

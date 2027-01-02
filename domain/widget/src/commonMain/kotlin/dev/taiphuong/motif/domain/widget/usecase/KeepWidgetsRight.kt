@@ -2,7 +2,6 @@ package dev.taiphuong.motif.domain.widget.usecase
 
 import dev.taiphuong.motif.domain.widget.HomeScreen
 import dev.taiphuong.motif.domain.widget.WidgetPainter
-import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.PlaceId
@@ -38,7 +37,6 @@ class KeepWidgetsRight(
         lock.withLock {
             homeScreen.cleanUp(repository)
             if (drawAhead(homeScreen.places())) homeScreen.showUpdates()
-            deletePagesOfRemovedDesigns()
         }
     }
 
@@ -116,23 +114,12 @@ class KeepWidgetsRight(
         return repository.savePage(widget.id, page)
     }
 
-    private suspend fun deletePagesOfRemovedDesigns() {
-        repository.widgets().filterIsInstance<DesignOfTheDay>().forEach { widget ->
-            val drawnAreas = widget.keysInUse().flatMap { repository.areasOf(widget.id, it) }.toSet()
-            deleteOldPages(widget, drawnAreas)
-        }
-    }
-
     private suspend fun deleteOldPages(widget: WidgetCopy, areas: Set<WidgetArea>) {
-        val keys = widget.keysInUse()
-        repository.keepPages(widget.id, areas.associateWith { keys })
-    }
-
-    private fun WidgetCopy.keysInUse(): Set<PageKey> {
         val today = today()
-        return (-DAYS_KEPT_BEFORE_TODAY until DAYS_TO_DRAW_AHEAD)
-            .map { keyOn(today.plus(it, DateTimeUnit.DAY)) }
+        val keys = (-DAYS_KEPT_BEFORE_TODAY until DAYS_TO_DRAW_AHEAD)
+            .map { widget.keyOn(today.plus(it, DateTimeUnit.DAY)) }
             .toSet()
+        repository.keepPages(widget.id, areas.associateWith { keys })
     }
 
     private suspend fun areasOfToday(widget: WidgetCopy): Set<WidgetArea> = areasOf(widget, today())

@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.feature.widget.impl.homescreen
 
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeWidgetRepository
+import dev.taiphuong.motif.core.testing.fake.widget.FakeWidgetPainter
 import dev.taiphuong.motif.core.testing.fixture.sampleWidgets
 import dev.taiphuong.motif.core.testing.fixture.slowMonth
 import dev.taiphuong.motif.core.testing.fixture.strawberryClock
@@ -21,6 +22,7 @@ import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
 import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
+import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
 import dev.taiphuong.motif.feature.widget.api.PhoneWidgets
 import dev.taiphuong.motif.feature.widget.impl.savedDesigns
 import kotlin.test.Test
@@ -345,6 +347,37 @@ class IosHomeScreenTest {
         phoneWidgets.picked = null
         val allKept = homeScreen.places()
         assertEquals((1..12).map(::PlaceId).toSet(), allKept.keys)
+    }
+
+    @Test
+    fun `places keeps the design of the day when it is older than the newest ten and not picked`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        repository.makeDesignOfTheDayReady(savedDesigns, LocalDate(2027, 5, 14))
+        repeat(11) { repository.makeReady(strawberryClock, WidgetSetup.None) }
+        val homeScreen = IosHomeScreen(repository, FakePhoneWidgets(), today = { LocalDate(2027, 5, 14) })
+
+        assertEquals((listOf(1) + (3..12)).map(::PlaceId).toSet(), homeScreen.places().keys)
+    }
+
+    @Test
+    fun `after a removal the days come back without the removed design and iOS reads them`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val today = LocalDate(2027, 5, 14)
+        val widget = assertNotNull(repository.makeDesignOfTheDayReady(savedDesigns, today))
+        repository.put(widget.id, PlaceId(widget.id.value.toInt()))
+        val phoneWidgets = FakePhoneWidgets(picked = listOf(widget.id.value))
+        val homeScreen = IosHomeScreen(repository, phoneWidgets, today = { today }, currentLanguage = { "en-US" })
+        val keepWidgetsRight = KeepWidgetsRight(homeScreen, repository, FakeWidgetPainter()) { today }
+        keepWidgetsRight()
+        phoneWidgets.reloads = 0
+
+        repository.changeDesigns(widget.copy(designs = savedDesigns.drop(1)))
+        assertNull(repository.savedDays[widget.id])
+        keepWidgetsRight()
+
+        val pages = assertNotNull(repository.savedDays[widget.id]).days.map { it.page }.toSet()
+        assertEquals((1..6).map { PageKey("design $it") }.toSet(), pages)
+        assertTrue(phoneWidgets.reloads > 0)
     }
 
     @Test

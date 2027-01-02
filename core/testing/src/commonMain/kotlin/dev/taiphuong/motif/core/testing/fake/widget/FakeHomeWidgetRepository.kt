@@ -14,6 +14,7 @@ import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
 import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
+import dev.taiphuong.motif.domain.widget.rule.canHavePage
 import kotlinx.datetime.LocalDate
 
 private const val MAX_ASKED = 3
@@ -45,7 +46,9 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
     }
 
     override suspend fun changeDesigns(widget: DesignOfTheDay): Boolean {
-        if (!canStore || widget.id !in widgets) return false
+        val stored = widgets[widget.id] as? DesignOfTheDay ?: return false
+        if (!widget.designs.containsAll(stored.designs)) deleteRemovedDesigns(widget)
+        if (!canStore) return false
         widgets[widget.id] = widget
         if (readyWidget?.id == widget.id) readyWidget = widget
         return true
@@ -102,13 +105,14 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
         pages.keys.filter { it.first == id && it.third == key }.map { it.second }.toSet()
 
     override suspend fun savePage(id: HomeWidgetId, page: WidgetPage): Boolean {
-        if (!canStore) return false
+        if (!canStore || widgets[id]?.canHavePage(page.key) == false) return false
         pages[Triple(id, page.area, page.key)] = page
         return true
     }
 
     override suspend fun saveDays(id: HomeWidgetId, days: WidgetDays): Boolean {
-        if (!canStore || id !in widgets) return false
+        val widget = widgets[id] ?: return false
+        if (!canStore || days.days.any { !widget.canHavePage(it.page) }) return false
         savedDays[id] = days
         return true
     }
@@ -121,6 +125,11 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
         this.pages.keys.retainAll { (widgetId, area, key) ->
             widgetId != id || key in pages[area].orEmpty()
         }
+    }
+
+    private fun deleteRemovedDesigns(widget: DesignOfTheDay) {
+        savedDays.remove(widget.id)
+        pages.keys.retainAll { (widgetId, _, key) -> widgetId != widget.id || widget.canHavePage(key) }
     }
 
     private fun storeReady(widget: WidgetCopy) {

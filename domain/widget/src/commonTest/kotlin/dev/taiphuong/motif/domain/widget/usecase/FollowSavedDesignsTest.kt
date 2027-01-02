@@ -14,6 +14,7 @@ import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
+import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
 import dev.taiphuong.motif.domain.widget.rule.designOn
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
 import kotlin.test.Test
@@ -161,6 +162,72 @@ class FollowSavedDesignsTest {
 
         assertEquals(1, paintedPages().count { it == PageKey("design 3") })
         assertEquals(pageKeys(3), drawnPages())
+    }
+
+    @Test
+    fun `a removal that could not be written is made by the next catch-up`() = runTest {
+        saveDesigns(2, 1)
+        addToHomeScreen()
+        followInBackground()
+        repository.canStore = false
+        saveDesigns(1)
+        runCurrent()
+        repository.canStore = true
+
+        followSavedDesigns.catchUp()
+
+        assertEquals(listOf(DesignId(1)), widget()?.designs?.map { it.id })
+        assertEquals(pageKeys(1), drawnPages())
+    }
+
+    @Test
+    fun `an older catch-up never replaces what a newer one wrote`() = runTest {
+        saveDesigns(1)
+        addToHomeScreen()
+        val olderWrite = CompletableDeferred<Unit>()
+        val slowRepository = object : HomeWidgetRepository by repository {
+            override suspend fun changeDesigns(widget: DesignOfTheDay): Boolean {
+                if (widget.designs.size == 2) olderWrite.await()
+                return repository.changeDesigns(widget)
+            }
+        }
+        val follow = FollowSavedDesigns(observeDesignsOfTheDay, slowRepository, keepWidgetsRight) { today }
+
+        saveDesigns(2, 1)
+        backgroundScope.launch { follow.catchUp() }
+        runCurrent()
+        saveDesigns(3, 2, 1)
+        backgroundScope.launch { follow.catchUp() }
+        runCurrent()
+        olderWrite.complete(Unit)
+        runCurrent()
+
+        assertEquals(setOf(1L, 2L, 3L).map(::DesignId).toSet(), widget()?.designs?.map { it.id }?.toSet())
+    }
+
+    @Test
+    fun `forgetting the designs leaves an empty copy without pictures`() = runTest {
+        saveDesigns(2, 1)
+        addToHomeScreen()
+
+        followSavedDesigns.forgetDesigns()
+
+        assertEquals(emptyList(), widget()?.designs)
+        assertEquals(emptySet(), drawnPages())
+    }
+
+    @Test
+    fun `after forgetting a new design with an old number shows its own recipe`() = runTest {
+        saveDesigns(1)
+        addToHomeScreen()
+
+        followSavedDesigns.forgetDesigns()
+        val newDesign = sampleBlocks.first().recipe.copy(title = "Quiet Tide")
+        designRepository.setDesigns(listOf(Design(DesignId(1), newDesign, isSaved = true)))
+        followSavedDesigns.catchUp()
+
+        assertEquals(listOf("Quiet Tide"), widget()?.designs?.map { it.recipe.title })
+        assertEquals(pageKeys(1), drawnPages())
     }
 
     private fun saveDesigns(vararg newestFirst: Long) = designRepository.setDesigns(

@@ -77,6 +77,7 @@ class MainViewModel(
             if (comesBack) startNewDayBefore(startScreen)
             ensureActive()
             modelSession.value.enterApp()
+            if (state.value.isStorageOpen()) followSavedDesigns.value.catchUp()
             keepWidgetsRight.value()
         }
     }
@@ -108,7 +109,11 @@ class MainViewModel(
 
     private fun startFresh() {
         if (!canRequestStorage()) return
-        storageRequest = viewModelScope.launch { showStartScreen(designStorage.startFresh()) }
+        storageRequest = viewModelScope.launch {
+            followSavedDesigns.value.forgetDesigns()
+            viewModelScope.launch { keepWidgetsRight.value() }
+            showStartScreen(designStorage.startFresh())
+        }
     }
 
     private fun canRequestStorage(): Boolean =

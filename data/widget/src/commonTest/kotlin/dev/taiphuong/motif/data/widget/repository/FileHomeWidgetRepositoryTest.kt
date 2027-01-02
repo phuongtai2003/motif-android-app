@@ -931,6 +931,132 @@ class FileHomeWidgetRepositoryTest {
         assertEquals("DESIGN_OF_THE_DAY", json["kind"]?.jsonPrimitive?.content)
     }
 
+    @Test
+    fun `a removed design loses the days first and then its pictures before the copy is written`() = runTest {
+        val widget = storeDesignsWithPictures()
+        rawFileSystem.write(folderOf(widget) / "160x160 design 5.png.tmp") { writeUtf8("half") }
+        operations.clear()
+
+        assertTrue(repository.changeDesigns(widget.copy(designs = dayDesigns.take(1))))
+
+        assertEquals("delete:days.json", operations.first())
+        assertEquals("move:widget.json.tmp->widget.json", operations.last())
+        assertEquals(
+            setOf("widget.json", "160x160 design 12.json", "160x160 design 12.png") +
+                setOf("338x354 design 12.json", "338x354 design 12.png"),
+            filesOf(widget),
+        )
+    }
+
+    @Test
+    fun `a removal that stops before the copy is written can be made again`() = runTest {
+        val widget = storeDesignsWithPictures()
+        val smaller = widget.copy(designs = dayDesigns.take(1))
+        failJsonWrite = true
+
+        assertFalse(repository.changeDesigns(smaller))
+
+        assertEquals(listOf<WidgetCopy>(widget), repository.widgets())
+        assertFalse(filesOf(widget).any { it == "days.json" || "design 5" in it })
+        failJsonWrite = false
+        assertTrue(repository.changeDesigns(smaller))
+        assertEquals(listOf<WidgetCopy>(smaller), repository.widgets())
+    }
+
+    @Test
+    fun `a removed design stays in the copy while its pictures can not be deleted`() = runTest {
+        val widget = storeDesignsWithPictures()
+        failDelete = true
+
+        assertFalse(repository.changeDesigns(widget.copy(designs = dayDesigns.take(1))))
+
+        assertEquals(listOf<WidgetCopy>(widget), repository.widgets())
+    }
+
+    @Test
+    fun `an added design keeps the days and all pictures`() = runTest {
+        val widget = storeDesignsWithPictures()
+        val files = filesOf(widget)
+        val added = DayDesign(DesignId(20), sampleDesign(20, "Tidal Glass").recipe)
+
+        assertTrue(repository.changeDesigns(widget.copy(designs = listOf(added) + dayDesigns)))
+
+        assertEquals(files, filesOf(widget))
+    }
+
+    @Test
+    fun `a late picture of a removed design is not stored`() = runTest {
+        val widget = storeDesignsWithPictures()
+        repository.changeDesigns(widget.copy(designs = dayDesigns.take(1)))
+
+        assertFalse(repository.savePage(widget.id, pageOf("design 5", WidgetArea(160, 160))))
+
+        assertEquals(emptySet(), repository.areasOf(widget.id, PageKey("design 5")))
+    }
+
+    @Test
+    fun `the picture without a design is stored only while the copy has none`() = runTest {
+        val widget = storeDesignsWithPictures()
+        val page = pageOf("none", WidgetArea(160, 160))
+
+        assertFalse(repository.savePage(widget.id, page))
+        repository.changeDesigns(widget.copy(designs = emptyList()))
+        assertTrue(repository.savePage(widget.id, page))
+
+        assertEquals(setOf(WidgetArea(160, 160)), repository.areasOf(widget.id, PageKey("none")))
+    }
+
+    @Test
+    fun `late days that name a removed design are not stored`() = runTest {
+        val widget = storeDesignsWithPictures()
+        repository.changeDesigns(widget.copy(designs = dayDesigns.take(1)))
+
+        assertFalse(repository.saveDays(widget.id, daysOf("design 12", "design 5")))
+
+        assertFalse("days.json" in filesOf(widget))
+        assertTrue(repository.saveDays(widget.id, daysOf("design 12")))
+    }
+
+    @Test
+    fun `keepCopies keeps a picked copy whose days are gone`() = runTest {
+        val widget = storeDesignsWithPictures()
+        repeat(2) { repository.makeReady(strawberryClock, WidgetSetup.None) }
+        val smaller = widget.copy(designs = dayDesigns.take(1))
+        repository.changeDesigns(smaller)
+        assertFalse("days.json" in filesOf(widget))
+
+        repository.keepCopies(newest = 1, picked = setOf(widget.id))
+
+        assertEquals(WidgetAtPlace.Found(smaller), repository.widgetAt(PlaceId(widget.id.value.toInt())))
+    }
+
+    private suspend fun storeDesignsWithPictures(): DesignOfTheDay {
+        val widget = assertNotNull(repository.makeDesignOfTheDayReady(dayDesigns, firstDay))
+        listOf("design 12", "design 5").forEach { key ->
+            listOf(WidgetArea(160, 160), WidgetArea(338, 354)).forEach { area ->
+                assertTrue(repository.savePage(widget.id, pageOf(key, area)))
+            }
+        }
+        assertTrue(repository.saveDays(widget.id, daysOf("design 12", "design 5")))
+        return widget
+    }
+
+    private fun pageOf(key: String, area: WidgetArea) = WidgetPage(area, PageKey(key), emptyList(), byteArrayOf(1))
+
+    private fun daysOf(vararg keys: String) = WidgetDays(
+        areas = listOf(WidgetArea(160, 160)),
+        background = -1,
+        textColor = -16777216,
+        days = keys.mapIndexed { index, key ->
+            WidgetDay(LocalDate(2027, 1, 2 + index), PageKey(key), texts = emptyMap(), sentence = key)
+        },
+    )
+
+    private fun folderOf(widget: WidgetCopy): Path = folder / "${widget.id.value}"
+
+    private fun filesOf(widget: WidgetCopy): Set<String> =
+        rawFileSystem.list(folderOf(widget)).map { it.name }.toSet()
+
     private fun jsonIn(file: Path): JsonElement = Json.parseToJsonElement(rawFileSystem.read(file) { readUtf8() })
 
     private fun widgetFileOf(widget: HomeWidget): Path = folder / "${widget.id.value}" / "widget.json"

@@ -15,6 +15,7 @@ import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
 import dev.taiphuong.motif.domain.widget.usecase.AddWidget
+import dev.taiphuong.motif.domain.widget.usecase.FollowSavedDesigns
 import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
 import dev.taiphuong.motif.domain.widget.usecase.ObserveDesignsOfTheDay
 import dev.taiphuong.motif.feature.widget.impl.savedDesigns
@@ -28,6 +29,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -148,15 +150,49 @@ class DesignOfTheDayViewModelTest {
         assertEquals(7, painter.painted.size)
     }
 
+    @Test
+    fun `a design that is removed while the sheet adds the widget leaves the widget`() {
+        save(savedDesigns)
+        homeScreen.onAsk = { _, _ -> save(savedDesigns.drop(1)) }
+
+        viewModel().onIntent(DesignOfTheDayIntent.Add)
+
+        assertEquals(listOf(6L, 5L, 4L, 3L, 2L, 1L), storedIds())
+    }
+
+    @Test
+    fun `a design that is removed before the sheet is closed in the middle of adding leaves the widget too`() {
+        save(savedDesigns)
+        painter.onPaintPreview = { _, _, _ -> awaitCancellation() }
+        val viewModel = viewModel()
+        val sheet = ViewModelStore().apply { put("sheet", viewModel) }
+        viewModel.onIntent(DesignOfTheDayIntent.Add)
+        save(savedDesigns.drop(1))
+
+        sheet.clear()
+
+        assertEquals(listOf(6L, 5L, 4L, 3L, 2L, 1L), storedIds())
+    }
+
+    private fun storedIds(): List<Long> =
+        assertIs<DesignOfTheDay>(widgetRepository.readyWidget).designs.map { it.id.value }
+
     private fun save(newestFirst: List<DayDesign>) =
         designs.setDesigns(newestFirst.map { Design(it.id, it.recipe, isSaved = true) })
 
-    private fun viewModel(savedState: SavedStateHandle = SavedStateHandle()) = DesignOfTheDayViewModel(
-        observeDesignsOfTheDay = ObserveDesignsOfTheDay(designs, FakeTemplateRepository()),
-        addWidget = AddWidget(widgetRepository, painter, homeScreen) { sampleToday },
-        keepWidgetsRight = KeepWidgetsRight(homeScreen, widgetRepository, painter) { sampleToday },
-        savedState = savedState,
-    )
+    private fun viewModel(savedState: SavedStateHandle = SavedStateHandle()): DesignOfTheDayViewModel {
+        val observeDesignsOfTheDay = ObserveDesignsOfTheDay(designs, FakeTemplateRepository())
+        val keepWidgetsRight = KeepWidgetsRight(homeScreen, widgetRepository, painter) { sampleToday }
+        return DesignOfTheDayViewModel(
+            observeDesignsOfTheDay = observeDesignsOfTheDay,
+            addWidget = AddWidget(widgetRepository, painter, homeScreen) { sampleToday },
+            keepWidgetsRight = keepWidgetsRight,
+            followSavedDesigns = FollowSavedDesigns(observeDesignsOfTheDay, widgetRepository, keepWidgetsRight) {
+                sampleToday
+            },
+            savedState = savedState,
+        )
+    }
 
     private fun DesignOfTheDayViewModel.shownIds(): List<Long>? = state.value.designs?.map { it.id.value }
 

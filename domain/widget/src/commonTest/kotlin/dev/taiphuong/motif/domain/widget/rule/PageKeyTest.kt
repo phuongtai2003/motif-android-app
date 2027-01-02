@@ -84,6 +84,30 @@ class PageKeyTest {
         assertEquals(PageKey("none"), widget.pageKeyOn(leapDay, "vi-VN"))
     }
 
+    @Test
+    fun `the design of the day has pages only for its own designs`() {
+        val designs = listOf(12L, 5L).map { DayDesign(DesignId(it), widgetOf(WidgetKind.CLOCK).recipe) }
+        val widget = DesignOfTheDay(HomeWidgetId(1L), designs, firstDay = lastDay)
+
+        val keys = listOf("design 12", "design 5", "design 1", "none").map(::PageKey)
+
+        assertEquals(listOf(true, true, false, false), keys.map(widget::canHavePage))
+    }
+
+    @Test
+    fun `the design of the day without a design has only the page that says so`() {
+        val widget = DesignOfTheDay(HomeWidgetId(1L), designs = emptyList(), firstDay = lastDay)
+
+        assertEquals(listOf(true, false), listOf("none", "design 12").map { widget.canHavePage(PageKey(it)) })
+    }
+
+    @Test
+    fun `any other widget can have each page`() {
+        val quote = widgetOf(WidgetKind.QUOTE)
+
+        assertEquals(listOf(true, true), listOf("line 0", "line 9").map { quote.canHavePage(PageKey(it)) })
+    }
+
     private fun widgetOf(kind: WidgetKind, lines: String? = null): HomeWidget {
         val text = lines ?: when (kind) {
             WidgetKind.CLOCK -> "art: 🍓\nlabel: Clock"

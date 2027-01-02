@@ -13,6 +13,7 @@ import android.widget.RemoteViews
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeWidgetRepository
+import dev.taiphuong.motif.core.testing.fake.widget.FakeWidgetPainter
 import dev.taiphuong.motif.core.testing.fixture.sampleWidgets
 import dev.taiphuong.motif.core.testing.fixture.slowMonth
 import dev.taiphuong.motif.core.testing.fixture.strawberryClock
@@ -24,6 +25,8 @@ import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
+import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
+import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
 import dev.taiphuong.motif.feature.widget.impl.R
 import dev.taiphuong.motif.feature.widget.impl.placeWidget
 import dev.taiphuong.motif.feature.widget.impl.pngBytes
@@ -227,6 +230,26 @@ class AndroidHomeScreenTest {
         assertEquals(10, widthOfPictureAt(place))
 
         homeScreen(today = LocalDate(2027, 5, 15)).update(place)
+        assertEquals(20, widthOfPictureAt(place))
+    }
+
+    @Test
+    fun `the picture of a removed design stays on the home screen until the next one is drawn`() = runTest {
+        context.placeWidget(place, wide)
+        val today = LocalDate(2027, 5, 14)
+        val widget = assertNotNull(repository.makeDesignOfTheDayReady(savedDesigns, today))
+        saveDesignPicture(widget, "design 7", pixels = 10)
+        homeScreen().update(place)
+        val widthsWhileDrawing = mutableListOf<Int?>()
+        val painter = FakeWidgetPainter(onPaint = { copy, area, day ->
+            widthsWhileDrawing += widthOfPictureAt(place)
+            WidgetPage(area, copy.pageKeyOn(day, "en-US"), emptyList(), pngBytes(20, 20))
+        })
+
+        repository.changeDesigns(widget.copy(designs = savedDesigns.drop(1)))
+        KeepWidgetsRight(homeScreen(), repository, painter) { today }.showToday()
+
+        assertEquals(listOf<Int?>(10), widthsWhileDrawing)
         assertEquals(20, widthOfPictureAt(place))
     }
 

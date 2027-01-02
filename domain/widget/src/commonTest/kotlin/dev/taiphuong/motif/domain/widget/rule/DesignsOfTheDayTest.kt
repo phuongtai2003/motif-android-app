@@ -70,10 +70,38 @@ class DesignsOfTheDayTest {
     }
 
     @Test
-    fun `a removed design is left out and an older one that moves up gets the last turn`() {
-        val widget = widgetOf(8, 7, 6, 5, 4, 3, 2).withNewest(designs(8, 7, 5, 4, 3, 2, 1), today = firstDay)
+    fun `a removed design is left out and an older one that moves up comes before the one of yesterday`() {
+        val yesterday = firstDay
+        val today = dayAfter(1)
 
-        assertEquals(listOf(8, 7, 5, 4, 3, 2, 1), widget.shownFrom(firstDay, days = 7))
+        val widget = widgetOf(8, 7, 6, 5, 4, 3, 2).withNewest(designs(8, 7, 5, 4, 3, 2, 1), today)
+
+        assertEquals(8, widgetOf(8, 7, 6, 5, 4, 3, 2).shownOn(yesterday))
+        assertEquals(listOf(7, 5, 4, 3, 2, 1, 8), widget.shownFrom(today, days = 7))
+    }
+
+    @Test
+    fun `removing all but the design of yesterday at once shows the one that moves up`() {
+        val today = dayAfter(1)
+
+        val widget = widgetOf(8, 7, 6, 5, 4, 3, 2).withNewest(designs(8, 1), today)
+
+        assertEquals(listOf(1, 8), widget.shownFrom(today, days = 2))
+    }
+
+    @Test
+    fun `removing all but the design of yesterday one by one shows it only when no other is left`() {
+        val today = dayAfter(1)
+        var widget = widgetOf(8, 7, 6, 5, 4, 3, 2)
+
+        val shown = (7 downTo 2).map { removed ->
+            val saved = listOf(8) + (removed - 1 downTo 1)
+            widget = widget.withNewest(designs(*saved.toIntArray()), today)
+            widget.shownOn(today)
+        }
+
+        assertEquals(listOf<Int?>(6, 5, 4, 3, 2, 1), shown)
+        assertEquals(8, widget.withNewest(designs(8), today).shownOn(today))
     }
 
     @Test
@@ -108,9 +136,13 @@ class DesignsOfTheDayTest {
             var widget = widgetOf(*saved.take(MAX_DESIGNS_OF_THE_DAY).toIntArray())
             var yesterday: Int? = null
             (0..60).map(::dayAfter).forEach { today ->
-                repeat(random.nextInt(0, 3)) {
+                repeat(random.nextInt(0, 4)) {
                     val isSaving = saved.isEmpty() || random.nextBoolean()
-                    if (isSaving) saved.add(0, nextNumber++) else saved.removeAt(random.nextInt(saved.size))
+                    if (isSaving) {
+                        repeat(random.nextInt(1, 4)) { saved.add(0, nextNumber++) }
+                    } else {
+                        saved.removeAll(saved.shuffled(random).take(random.nextInt(1, 8)).toSet())
+                    }
                     val newest = saved.take(MAX_DESIGNS_OF_THE_DAY)
                     val before = widget.shownOn(today)
 
