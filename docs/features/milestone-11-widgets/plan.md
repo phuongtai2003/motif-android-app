@@ -155,9 +155,9 @@ On 1 January 2027, on an Android emulator, an iOS simulator and a computer, with
 
 ## Risks
 
-- **A phone that stops background work** may refuse "Add to home screen", or change month and countdown late. Not tried, needs a real Android phone. Clock and date don't depend on it.
+- **A phone that stops background work** may refuse "Add to home screen", or change month and countdown late. On a real Android phone both changed in time, by Android's hourly update. Clock and date don't depend on it.
 - **iOS decides when it asks for new entries.** They reach two hours ahead and are asked for after one. If iOS waits longer, the last entry shows "––:––" in the design's own digits instead of a wrong time. Only a real iPhone can prove a whole day, and its memory limit for widgets, about 30 MB by reports of developers.
-- **A real iPhone** needs a signing team, which is still open in the brief.
+- **A real iPhone** was not tried, because there is none.
 - **Some new Android phones** make widgets from a typed request themselves, since November 2026. Motif's work offline, on every phone and on iOS, and show the prompt.
 
 ## How it is proven
