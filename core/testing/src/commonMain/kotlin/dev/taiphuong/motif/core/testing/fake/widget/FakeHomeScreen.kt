@@ -16,7 +16,7 @@ class FakeHomeScreen(
     val updated: MutableList<PlaceId> = mutableListOf()
     var onAsk: ((HomeWidget, WidgetPage) -> Unit)? = null
 
-    override fun places(): Map<PlaceId, Set<WidgetArea>> = currentPlaces
+    override suspend fun places(): Map<PlaceId, Set<WidgetArea>> = currentPlaces
 
     override suspend fun askToAdd(widget: HomeWidget, preview: WidgetPage): Boolean {
         onAsk?.invoke(widget, preview)

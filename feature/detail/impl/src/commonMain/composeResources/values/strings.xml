@@ -102,6 +102,8 @@
     <string name="detail_remix_not_stored">Couldn't save the version. Free up some space and try again.</string>
     <string name="detail_remix_failed">Something went wrong. Try again.</string>
     <string name="detail_customize">Customize</string>
+    <string name="detail_add_to_home_screen">Add to home screen</string>
+    <string name="detail_could_not_make_widget">Couldn't make the widget. Try again.</string>
     <string name="detail_next_design">Next design</string>
     <string name="detail_previous_design">Previous design</string>
     <string name="detail_type_screen">Screen</string>

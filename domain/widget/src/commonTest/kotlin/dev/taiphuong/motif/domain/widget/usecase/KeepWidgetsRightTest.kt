@@ -10,6 +10,8 @@ import dev.taiphuong.motif.domain.design.blocks.defaultTokens
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.design.widget.readWidget
+import dev.taiphuong.motif.domain.widget.HomeScreen
+import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
@@ -21,10 +23,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -169,7 +175,7 @@ class KeepWidgetsRightTest {
         val enteredKeepOnly = CompletableDeferred<Unit>()
         val proceed = CompletableDeferred<Unit>()
         val delayed = object : HomeWidgetRepository by repository {
-            override suspend fun keepOnly(places: () -> Set<PlaceId>) {
+            override suspend fun keepOnly(places: suspend () -> Set<PlaceId>) {
                 enteredKeepOnly.complete(Unit)
                 proceed.await()
                 repository.keepOnly(places)
@@ -223,4 +229,198 @@ class KeepWidgetsRightTest {
         assertNull(repository.page(dateWidget.id, area, PageKey("en-US")))
         assertEquals(listOf(dateWidget), painter.painted.map { it.first })
     }
+
+    @Test
+    fun `a place that reports no area keeps all existing pictures of its widget`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val widget = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        repository.put(widget.id, place)
+        val home = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
+        val refresh = KeepWidgetsRight(home, repository, FakeWidgetPainter()) { dayZero }
+        refresh()
+        assertEquals(40, repository.keysOf(widget.id, area).size)
+
+        home.currentPlaces = mapOf(place to emptySet())
+        refresh()
+
+        assertEquals(40, repository.keysOf(widget.id, area).size)
+        assertNotNull(repository.page(widget.id, area, widget.pageKeyOn(dayZero, home.language)))
+    }
+
+    @Test
+    fun `a picture that is never drawn holds back no other place`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val resized = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val other = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        val otherPlace = PlaceId(2)
+        repository.put(resized.id, place)
+        repository.put(other.id, otherPlace)
+        val home = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area), otherPlace to setOf(area)))
+        val painter = FakeWidgetPainter()
+        val refresh = KeepWidgetsRight(home, repository, painter) { dayZero }
+        refresh()
+        home.updated.clear()
+        home.currentPlaces = mapOf(place to setOf(small), otherPlace to setOf(area))
+        painter.onPaint = { _, _, _ -> awaitCancellation() }
+
+        withTimeoutOrNull(8.seconds) { refresh() }
+
+        assertEquals(listOf(place, otherPlace), home.updated)
+    }
+
+    @Test
+    fun `a day that can not be drawn ends the drawing ahead of its area`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val widget = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        repository.put(widget.id, place)
+        val home = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
+        val painter = FakeWidgetPainter()
+        painter.onPaint = { model, targetArea, date ->
+            if (date > dayZero) null else pageOf(model, targetArea, date, home.language)
+        }
+
+        KeepWidgetsRight(home, repository, painter) { dayZero }.invoke()
+
+        assertEquals(listOf(dayZero, dayZero.plus(1, DateTimeUnit.DAY)), painter.painted.map { it.third })
+        assertEquals(1, repository.keysOf(widget.id, area).size)
+    }
+
+    @Test
+    fun `showToday draws and updates a place while another run is still drawing ahead`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val month = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        val clock = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val newPlace = PlaceId(2)
+        repository.put(month.id, place)
+        val home = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
+        val painter = FakeWidgetPainter()
+        painter.onPaint = { model, targetArea, date ->
+            if (date > dayZero) awaitCancellation()
+            pageOf(model, targetArea, date, home.language)
+        }
+        val keepRight = KeepWidgetsRight(home, repository, painter) { dayZero }
+        val longRun = launch { keepRight() }
+        testScheduler.runCurrent()
+        home.currentPlaces = mapOf(place to setOf(area), newPlace to setOf(small))
+        repository.put(clock.id, newPlace)
+
+        keepRight.showToday(newPlace)
+
+        assertTrue(longRun.isActive)
+        assertEquals(setOf(small), repository.areasOf(clock.id, PageKey("always")))
+        assertEquals(listOf(place, newPlace), home.updated)
+        longRun.cancel()
+    }
+
+    @Test
+    fun `a new day is shown while another run is still drawing ahead`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val widget = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        repository.put(widget.id, place)
+        val home = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
+        val painter = FakeWidgetPainter()
+        val keepRight = KeepWidgetsRight(home, repository, painter) { dayZero }
+        keepRight()
+        home.currentPlaces = mapOf(place to setOf(area, small))
+        painter.onPaint = { _, _, _ -> awaitCancellation() }
+        val longRun = launch { keepRight() }
+        testScheduler.runCurrent()
+        home.updated.clear()
+
+        val midnightRun = launch { keepRight() }
+        testScheduler.runCurrent()
+
+        assertEquals(listOf(place), home.updated)
+        midnightRun.cancel()
+        longRun.cancel()
+    }
+
+    @Test
+    fun `without a home screen that shows widgets nothing is touched`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val home = FakeHomeScreen(showsWidgets = false, currentPlaces = mapOf(place to setOf(area)))
+
+        KeepWidgetsRight(home, repository, FakeWidgetPainter()) { dayZero }.invoke()
+
+        assertNull(repository.keptPlaces)
+        assertEquals(emptyList(), home.updated)
+    }
+
+    @Test
+    fun `using a pending design as a fallback does not consume its own add request`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val olderRequest = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        val pendingRequest = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val otherPlace = PlaceId(2)
+        val home = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
+        val refresh = KeepWidgetsRight(home, repository, FakeWidgetPainter()) { dayZero }
+
+        refresh.showToday(place)
+        assertEquals(pendingRequest.id, repository.widgetAt(place)?.id)
+        assertTrue(repository.put(olderRequest.id, place))
+        assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        refresh()
+        home.currentPlaces += otherPlace to setOf(area)
+
+        assertTrue(repository.put(pendingRequest.id, otherPlace))
+    }
+
+    @Test
+    fun `a draw across midnight publishes the new day once its picture exists`() = runTest {
+        val nextDay = dayZero.plus(1, DateTimeUnit.DAY)
+        val repository = FakeHomeWidgetRepository()
+        val month = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        repository.put(month.id, place)
+        val launcher = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
+        var currentDay = dayZero
+        var shownPage: WidgetPage? = null
+        val home = object : HomeScreen by launcher {
+            override suspend fun update(place: PlaceId) {
+                shownPage = repository.page(month.id, area, month.pageKeyOn(currentDay, launcher.language))
+            }
+        }
+        val painter = FakeWidgetPainter(onPaint = { widget, targetArea, date ->
+            currentDay = nextDay
+            pageOf(widget, targetArea, date, launcher.language)
+        })
+        val refresh = KeepWidgetsRight(home, repository, painter) { currentDay }
+
+        refresh()
+
+        val keyForToday = month.pageKeyOn(nextDay, launcher.language)
+        assertNotNull(repository.page(month.id, area, keyForToday))
+        assertEquals(keyForToday, shownPage?.key)
+    }
+
+    @Test
+    fun `drawing ahead does not delete the picture from a completed resize update`() = runTest {
+        val nextDay = dayZero.plus(1, DateTimeUnit.DAY)
+        val repository = FakeHomeWidgetRepository()
+        val month = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        repository.put(month.id, place)
+        val home = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
+        val drawingAhead = CompletableDeferred<Unit>()
+        val resumeDrawing = CompletableDeferred<Unit>()
+        val painter = FakeWidgetPainter(onPaint = { widget, targetArea, date ->
+            if (targetArea == area && date == nextDay) {
+                drawingAhead.complete(Unit)
+                resumeDrawing.await()
+            }
+            pageOf(widget, targetArea, date, home.language)
+        })
+        val refresh = KeepWidgetsRight(home, repository, painter) { dayZero }
+        val earlierRun = launch { refresh() }
+        drawingAhead.await()
+
+        home.currentPlaces = mapOf(place to setOf(small))
+        refresh.showToday(place)
+        assertNotNull(repository.page(month.id, small, month.pageKeyOn(dayZero, home.language)))
+        resumeDrawing.complete(Unit)
+        earlierRun.join()
+
+        assertNotNull(repository.page(month.id, small, month.pageKeyOn(dayZero, home.language)))
+    }
+
+    private fun pageOf(widget: HomeWidget, area: WidgetArea, day: LocalDate, language: String) =
+        WidgetPage(area, widget.pageKeyOn(day, language), emptyList(), byteArrayOf(1))
 }

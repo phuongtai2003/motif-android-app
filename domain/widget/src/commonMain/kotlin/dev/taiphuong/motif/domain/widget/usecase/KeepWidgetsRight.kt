@@ -3,7 +3,8 @@ package dev.taiphuong.motif.domain.widget.usecase
 import dev.taiphuong.motif.domain.widget.HomeScreen
 import dev.taiphuong.motif.domain.widget.WidgetPainter
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
-import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
+import dev.taiphuong.motif.domain.widget.model.PageKey
+import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.today
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
@@ -24,49 +25,91 @@ class KeepWidgetsRight(
 ) {
     private val lock = Mutex()
 
-    suspend operator fun invoke() = lock.withLock {
-        repository.keepOnly { homeScreen.places().keys }
+    suspend operator fun invoke() {
+        if (!homeScreen.showsWidgets) return
+        showToday()
+        lock.withLock {
+            repository.keepOnly { homeScreen.places().keys }
+            drawAhead(homeScreen.places())
+        }
+    }
+
+    suspend fun showToday() {
         val places = homeScreen.places()
+        places.keys.filter { hasPageOfToday(it) }.forEach { homeScreen.update(it) }
+        places.filterNot { (place, areas) -> hasAllPagesOfToday(place, areas) }.keys.forEach { showToday(it) }
+    }
+
+    suspend fun showToday(place: PlaceId) {
+        val widget = repository.widgetAt(place)
+        if (widget != null) drawMissingAreasOfToday(widget, place)
+        homeScreen.update(place)
+    }
+
+    private suspend fun drawMissingAreasOfToday(widget: HomeWidget, place: PlaceId) {
         val day = today()
-        val language = homeScreen.language
-        val widgetsById = linkedMapOf<HomeWidgetId, HomeWidget>()
-        val areasByWidget = linkedMapOf<HomeWidgetId, MutableSet<WidgetArea>>()
-        places.forEach { (place, areas) ->
-            val widget = repository.widgetAt(place)
-            if (widget != null) {
-                widgetsById[widget.id] = widget
-                val widgetAreas = areasByWidget.getOrPut(widget.id) { linkedSetOf() }
-                areas.forEach { area ->
-                    ensurePage(widget, area, day, language)
-                    widgetAreas += area
-                }
-            }
-            homeScreen.update(place)
-        }
-        widgetsById.forEach { (id, widget) ->
-            val areas = areasByWidget[id].orEmpty()
-            areas.forEach { area -> drawAhead(widget, area, day, language) }
-            val hasTodayForAllAreas = areas.all { area ->
-                widget.pageKeyOn(day, language) in repository.keysOf(id, area)
-            }
-            if (hasTodayForAllAreas) {
-                val keptKeys = List(DAYS_TO_DRAW_AHEAD) {
-                    widget.pageKeyOn(day.plus(it, DateTimeUnit.DAY), language)
-                }.toSet()
-                repository.keepPages(id, areas.associateWith { keptKeys })
-            }
+        drawMissingAreas(widget, place, day)
+        val currentDay = today()
+        if (currentDay != day) drawMissingAreas(widget, place, currentDay)
+    }
+
+    private suspend fun drawMissingAreas(widget: HomeWidget, place: PlaceId, day: LocalDate) {
+        val areas = homeScreen.places()[place].orEmpty()
+        (areas - areasOf(widget, day)).forEach { draw(widget, it, day) }
+    }
+
+    private suspend fun hasPageOfToday(place: PlaceId): Boolean {
+        val widget = repository.widgetAt(place) ?: return true
+        return areasOfToday(widget).isNotEmpty()
+    }
+
+    private suspend fun hasAllPagesOfToday(place: PlaceId, areas: Set<WidgetArea>): Boolean {
+        val widget = repository.widgetAt(place) ?: return true
+        val drawnAreas = areasOfToday(widget)
+        return drawnAreas.isNotEmpty() && drawnAreas.containsAll(areas)
+    }
+
+    private suspend fun drawAhead(places: Map<PlaceId, Set<WidgetArea>>) {
+        val areasByWidget = places.entries
+            .mapNotNull { (place, areas) -> repository.widgetAt(place)?.let { it to areas } }
+            .groupBy({ it.first }, { it.second })
+        areasByWidget.forEach { (widget, areasOfPlaces) ->
+            areasOfPlaces.flatten().toSet().forEach { drawAhead(widget, it) }
+            deleteOldPagesIfReady(widget)
         }
     }
 
-    private suspend fun ensurePage(widget: HomeWidget, area: WidgetArea, day: LocalDate, language: String) {
-        if (widget.pageKeyOn(day, language) in repository.keysOf(widget.id, area)) return
-        painter.paint(widget, area, day)?.let { repository.savePage(widget.id, it) }
+    private suspend fun deleteOldPagesIfReady(widget: HomeWidget) {
+        val areasOfPlaces = homeScreen.places().entries
+            .filter { (place, _) -> repository.widgetAt(place)?.id == widget.id }
+            .map { (_, areas) -> areas }
+        if (areasOfPlaces.isEmpty() || areasOfPlaces.any { it.isEmpty() }) return
+        val areas = areasOfPlaces.flatten().toSet()
+        if (areasOfToday(widget).containsAll(areas)) deleteOldPages(widget, areas)
     }
 
-    private suspend fun drawAhead(widget: HomeWidget, area: WidgetArea, day: LocalDate, language: String) {
-        val existing = repository.keysOf(widget.id, area)
-        widget.daysToDrawAhead(day, existing, language).forEach { futureDay ->
-            painter.paint(widget, area, futureDay)?.let { repository.savePage(widget.id, it) }
+    private suspend fun drawAhead(widget: HomeWidget, area: WidgetArea) {
+        val drawnPages = repository.keysOf(widget.id, area)
+        for (day in widget.daysToDrawAhead(today(), drawnPages, homeScreen.language)) {
+            if (!draw(widget, area, day)) return
         }
     }
+
+    private suspend fun draw(widget: HomeWidget, area: WidgetArea, day: LocalDate): Boolean {
+        val page = painter.paint(widget, area, day) ?: return false
+        return repository.savePage(widget.id, page)
+    }
+
+    private suspend fun deleteOldPages(widget: HomeWidget, areas: Set<WidgetArea>) {
+        val today = today()
+        val keys = List(DAYS_TO_DRAW_AHEAD) { widget.keyOn(today.plus(it, DateTimeUnit.DAY)) }.toSet()
+        repository.keepPages(widget.id, areas.associateWith { keys })
+    }
+
+    private suspend fun areasOfToday(widget: HomeWidget): Set<WidgetArea> = areasOf(widget, today())
+
+    private suspend fun areasOf(widget: HomeWidget, day: LocalDate): Set<WidgetArea> =
+        repository.areasOf(widget.id, widget.keyOn(day))
+
+    private fun HomeWidget.keyOn(day: LocalDate): PageKey = pageKeyOn(day, homeScreen.language)
 }

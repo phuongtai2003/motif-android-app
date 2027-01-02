@@ -11,6 +11,7 @@ import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import dev.taiphuong.motif.feature.onboarding.api.ChangeTasteNavKey
 import dev.taiphuong.motif.feature.onboarding.api.TastePart
+import dev.taiphuong.motif.feature.widget.api.AddWidgetNavKey
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -73,6 +74,7 @@ class IosGraphTest {
                         DesignList.Feed(type = null),
                         PromptNavKey(DesignId(1)),
                         AddToCollectionNavKey(DesignId(1)),
+                        AddWidgetNavKey(DesignId(1)),
                         CollectionNavKey(CollectionId(1)),
                         ChangeTasteNavKey(TastePart.TONES),
                         SavedStateHandle(),

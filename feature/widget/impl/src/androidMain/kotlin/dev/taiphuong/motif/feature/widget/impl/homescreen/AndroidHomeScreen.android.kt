@@ -1,0 +1,140 @@
+package dev.taiphuong.motif.feature.widget.impl.homescreen
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.util.SizeF
+import android.widget.RemoteViews
+import androidx.core.os.BundleCompat
+import dev.taiphuong.motif.domain.widget.HomeScreen
+import dev.taiphuong.motif.domain.widget.model.HomeWidget
+import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
+import dev.taiphuong.motif.domain.widget.model.PageKey
+import dev.taiphuong.motif.domain.widget.model.PlaceId
+import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetPage
+import dev.taiphuong.motif.domain.widget.model.today
+import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
+import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
+import dev.taiphuong.motif.feature.widget.impl.ACTION_ADDED
+import dev.taiphuong.motif.feature.widget.impl.EXTRA_HOME_WIDGET
+import dev.taiphuong.motif.feature.widget.impl.HomeWidgetReceiver
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
+
+internal class AndroidHomeScreen(
+    private val context: Context,
+    private val repository: HomeWidgetRepository,
+    private val views: WidgetViews,
+    private val nextDayAlarm: NextDayAlarm,
+    private val today: () -> LocalDate = ::today,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+) : HomeScreen {
+    private val receiver = ComponentName(context, HomeWidgetReceiver::class.java)
+    private val managerOrNull: AppWidgetManager? = AppWidgetManager.getInstance(context)
+    private val manager: AppWidgetManager get() = checkNotNull(managerOrNull) { "This phone has no widgets." }
+    private val oneUpdateAtATime = Mutex()
+
+    override val showsWidgets: Boolean = managerOrNull != null
+
+    override val language: String get() = phoneLanguage()
+
+    override suspend fun places(): Map<PlaceId, Set<WidgetArea>> = withContext(dispatcher) {
+        manager.getAppWidgetIds(receiver).associate { PlaceId(it) to areasOf(PlaceId(it)) }
+    }
+
+    override suspend fun askToAdd(widget: HomeWidget, preview: WidgetPage): Boolean = withContext(dispatcher) {
+        if (!manager.isRequestPinAppWidgetSupported) return@withContext false
+        val extras = Bundle().apply {
+            putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, views.preview(widget, preview))
+        }
+        try {
+            manager.requestPinAppWidget(receiver, extras, answerIntent(widget.id))
+        } catch (_: IllegalStateException) {
+            false
+        }
+    }
+
+    override suspend fun update(place: PlaceId) = withContext(dispatcher) {
+        nextDayAlarm.schedule()
+        oneUpdateAtATime.withLock {
+            val widget = repository.widgetAt(place)
+            val day = today()
+            val contents = if (widget == null) {
+                sequenceOf(views.empty())
+            } else {
+                views.bestFirst(widget, pagesOf(widget, place, day), day)
+            }
+            showFirstThatFits(place, contents)
+        }
+    }
+
+    private fun showFirstThatFits(place: PlaceId, contents: Sequence<RemoteViews>) {
+        for (content in contents) {
+            try {
+                return manager.updateAppWidget(place.value, content)
+            } catch (_: IllegalArgumentException) {
+                continue
+            }
+        }
+    }
+
+    private fun answerIntent(id: HomeWidgetId): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        id.value.toInt(),
+        Intent(context, HomeWidgetReceiver::class.java).setAction(ACTION_ADDED).putExtra(EXTRA_HOME_WIDGET, id.value),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+    )
+
+    private suspend fun pagesOf(widget: HomeWidget, place: PlaceId, day: LocalDate): List<DecodedPage> {
+        val key = widget.pageKeyOn(day, language)
+        val drawnAreas = repository.areasOf(widget.id, key)
+        val reportedAreas = areasOf(place).ifEmpty { drawnAreas }
+        return reportedAreas
+            .mapNotNull { drawnAreas.nearestTo(it) }
+            .distinct()
+            .mapNotNull { decodeOrDelete(widget.id, it, key) }
+    }
+
+    private suspend fun decodeOrDelete(id: HomeWidgetId, area: WidgetArea, key: PageKey): DecodedPage? {
+        val page = repository.page(id, area, key) ?: return null
+        val picture = page.decodedPicture()
+        if (picture != null) return DecodedPage(page, picture)
+        repository.deletePage(id, area, key)
+        return null
+    }
+
+    private fun Set<WidgetArea>.nearestTo(area: WidgetArea): WidgetArea? =
+        minByOrNull { abs(it.width - area.width) + abs(it.height - area.height) }
+
+    private fun areasOf(place: PlaceId): Set<WidgetArea> {
+        val options = manager.getAppWidgetOptions(place.value)
+        val sizes = BundleCompat
+            .getParcelableArrayList(options, AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF::class.java)
+            .orEmpty()
+        return sizes.ifEmpty { options.uprightAndTurnedSizes() }
+            .filter { it.width >= 1f && it.height >= 1f }
+            .map { WidgetArea(it.width.roundToInt(), it.height.roundToInt()) }
+            .fold(emptySet()) { areas, area -> if (areas.any { it.isAlmost(area) }) areas else areas + area }
+    }
+
+    private fun WidgetArea.isAlmost(other: WidgetArea): Boolean =
+        abs(width - other.width) <= 1 && abs(height - other.height) <= 1
+
+    private fun Bundle.uprightAndTurnedSizes(): List<SizeF> = listOf(
+        sizeOf(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
+        sizeOf(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),
+    )
+
+    private fun Bundle.sizeOf(width: String, height: String) =
+        SizeF(getInt(width).toFloat(), getInt(height).toFloat())
+}

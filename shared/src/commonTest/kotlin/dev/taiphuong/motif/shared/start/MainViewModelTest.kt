@@ -12,6 +12,9 @@ import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fake.SilentDesignStorage
+import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeScreen
+import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeWidgetRepository
+import dev.taiphuong.motif.core.testing.fake.widget.FakeWidgetPainter
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.domain.design.repository.DesignStorage
@@ -29,6 +32,9 @@ import dev.taiphuong.motif.domain.taste.rule.OneTasteChangeAtATime
 import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import dev.taiphuong.motif.domain.taste.usecase.StartNewDay
+import dev.taiphuong.motif.domain.widget.HomeScreen
+import dev.taiphuong.motif.domain.widget.model.PlaceId
+import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -36,6 +42,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -79,6 +86,9 @@ class MainViewModelTest {
         modelRepository: ModelRepository = this@MainViewModelTest.modelRepository,
         modelSession: Lazy<ModelSession> = lazy { readySession() },
         designRepository: Lazy<FakeDesignRepository> = lazy { designs },
+        keepWidgetsRight: Lazy<KeepWidgetsRight> = lazy {
+            KeepWidgetsRight(FakeHomeScreen(), FakeHomeWidgetRepository(), FakeWidgetPainter()) { today }
+        },
         waitsForStart: Boolean = true,
     ) = MainViewModel(
         appearanceRepository,
@@ -89,6 +99,7 @@ class MainViewModelTest {
         modelSession,
         designRepository,
         lazy { startNewDay(tasteSettings) },
+        keepWidgetsRight,
     ).also { viewModel -> if (waitsForStart) viewModel.state.first { it.startScreen != null } }
 
     private fun startNewDay(tasteSettings: TasteSettingsRepository): StartNewDay {
@@ -616,6 +627,26 @@ class MainViewModelTest {
         }
 
         assertEquals(emptyList(), designs.newDayPages)
+    }
+
+    @Test
+    fun `entering the app refreshes home screen widgets after the first screen is known`() = runTest {
+        val place = PlaceId(1)
+        val updated = CompletableDeferred<PlaceId>()
+        val homeScreen = object : HomeScreen by FakeHomeScreen(currentPlaces = mapOf(place to emptySet())) {
+            override suspend fun update(place: PlaceId) {
+                updated.complete(place)
+            }
+        }
+        val keepRight = lazy { KeepWidgetsRight(homeScreen, FakeHomeWidgetRepository(), FakeWidgetPainter()) { today } }
+        val storage = FakeDesignStorage().apply { openMillis = 1_000 }
+        val viewModel = viewModel(designStorage = storage, keepWidgetsRight = keepRight, waitsForStart = false)
+
+        viewModel.onIntent(MainIntent.EnterApp)
+        assertFalse(keepRight.isInitialized())
+
+        viewModel.awaitStartScreen(StartScreen.CHOOSE_MODEL)
+        assertEquals(place, updated.await())
     }
 
     private suspend fun MainViewModel.awaitStartScreen(startScreen: StartScreen) =

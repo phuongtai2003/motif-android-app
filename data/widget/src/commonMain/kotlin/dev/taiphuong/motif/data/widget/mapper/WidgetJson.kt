@@ -46,6 +46,10 @@ internal data class HomeIndex(
         asked = (asked.filterNot { it == id } + id).takeLast(MAX_ASKED),
     )
 
+    fun borrowed(id: HomeWidgetId, place: PlaceId): HomeIndex = copy(
+        places = places + (place to id),
+    )
+
     fun assigned(id: HomeWidgetId, place: PlaceId): HomeIndex = copy(
         asked = asked.filterNot { it == id },
         places = places + (place to id),

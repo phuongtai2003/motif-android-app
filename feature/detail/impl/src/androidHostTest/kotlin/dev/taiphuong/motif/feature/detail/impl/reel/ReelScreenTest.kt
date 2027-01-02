@@ -57,9 +57,13 @@ import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeScreen
+import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeWidgetRepository
+import dev.taiphuong.motif.core.testing.fake.widget.FakeWidgetPainter
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.domain.design.usecase.ObserveIdsOfList
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
+import dev.taiphuong.motif.domain.widget.usecase.AddWidget
 import dev.taiphuong.motif.feature.detail.api.ReelNavKey
 import dev.taiphuong.motif.feature.feed.api.LastPageOfFeed
 import kotlin.test.assertEquals
@@ -134,6 +138,24 @@ class ReelScreenTest {
 
         composeRule.onNodeWithContentDescription("Strawberry O'Clock, Widget, playful, pastel").assertIsDisplayed()
         composeRule.onNodeWithText("9:41").assertDoesNotExist()
+        composeRule.onNodeWithText("Add to home screen").assertIsDisplayed().assertHasClickAction()
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h412dp-xhdpi")
+    fun `in a low and narrow window the widget button in the bar shows only its icon`() {
+        composeRule.setContent { ReelPicture(reelOf(widgetPage), darkTheme = false) }
+
+        composeRule.onNodeWithText("Add to home screen").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Add to home screen").assertIsDisplayed().assertHasClickAction()
+    }
+
+    @Test
+    fun `without a home screen that shows widgets the reel hides Add to home screen`() {
+        composeRule.setContent { ReelPicture(reelOf(widgetPage).copy(showsWidgets = false), darkTheme = false) }
+
+        composeRule.onNodeWithText("Add to home screen").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Add to home screen").assertDoesNotExist()
     }
 
     @Test
@@ -500,11 +522,14 @@ class ReelScreenTest {
     private fun show(list: DesignList = DesignList.Feed(type = null)) {
         val collections = FakeCollectionRepository(fiveDesigns)
         val templates = FakeTemplateRepository()
+        val homeScreen = FakeHomeScreen()
         val viewModel = ReelViewModel(
             designRepository = designs,
             templateRepository = templates,
             observeIdsOfList = ObserveIdsOfList(designs, collections),
             rateDesign = RateDesign(designs, collections, templates, FakeTasteRepository()),
+            homeScreen = homeScreen,
+            addWidget = AddWidget(FakeHomeWidgetRepository(), FakeWidgetPainter(), homeScreen),
             key = ReelNavKey(openedDesign, list),
         )
         composeRule.setContent {

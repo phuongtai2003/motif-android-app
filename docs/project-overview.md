@@ -31,6 +31,7 @@ graph TD
 | `:feature:library` | Saved, Collections, History, a collection, the sheet Add to collection |
 | `:feature:practice` | A design to describe, and what the guess named and left out |
 | `:feature:settings` | Settings, Appearance, AI models, Choose a model |
+| `:feature:widget` | Home screen widgets on Android, the countdown and by-hand sheet |
 | `:feature:benchmark` | The test screen for the models, debug only |
 | `:domain:design` | Recipes, manifests, tokens, presets, validation, prompt compiler, shuffle, collections |
 | `:domain:generation` | Models, `ModelSession`, recipe prompt and parser, `FillFeedPage`, the nightly designs |
@@ -147,6 +148,7 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 - `HttpModelTransfer` repeats `disconnect` until the read ends, because `HttpURLConnection` has no cancel. An HTTP library would end it.
 - The GPU library of the engine is our own build in `litert-gpu/`, because Google's freezes the screen while a model loads. A fix of [issue 4315](https://github.com/google-ai-edge/LiteRT-LM/issues/4315) would end it. `EngineBuildTest` fails when the engine gets a new version without a new build.
 - Guava is raised to 33.7.2 in `:data:generation`, until the engine brings a version without GHSA-xxph-c9ww-hj94.
+- `AndroidHomeScreen` shows a smaller picture when Android refuses a widget's pictures as too large. Android sets that limit once, when the phone starts, so it is too low after a change of the screen's resolution or on an opened foldable. A limit that follows the screen would end it.
 
 **iOS**
 - Only simulators were tried: no real speed, GPU, memory, locked Keychain or store review.

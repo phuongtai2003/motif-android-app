@@ -53,7 +53,7 @@ interface WidgetPainter {
 interface HomeScreen {
     val showsWidgets: Boolean                             // false on iOS until part 4
     val language: String                                  // of the phone, such as "vi-VN"
-    fun places(): Map<PlaceId, Set<WidgetArea>>
+    suspend fun places(): Map<PlaceId, Set<WidgetArea>>
     suspend fun askToAdd(widget: HomeWidget, preview: WidgetPage): Boolean   // false: only by hand
     suspend fun update(place: PlaceId)
 }
@@ -61,15 +61,21 @@ interface HomeWidgetRepository {
     suspend fun makeReady(recipe: Recipe, setup: WidgetSetup): HomeWidget?   // null: not stored
     suspend fun widgetAt(place: PlaceId): HomeWidget?     // an unknown place takes the ready widget and keeps it. null: none, or not stored
     suspend fun put(id: HomeWidgetId, place: PlaceId): Boolean              // false: not stored, or the widget is gone
-    suspend fun keepOnly(places: () -> Set<PlaceId>)      // asks under its lock, deletes the rest, except the ready and the asked widgets
+    suspend fun keepOnly(places: suspend () -> Set<PlaceId>)      // asks under its lock, deletes the rest, except the ready and the asked widgets
     suspend fun page(id: HomeWidgetId, area: WidgetArea, key: PageKey): WidgetPage?
     suspend fun keysOf(id: HomeWidgetId, area: WidgetArea): Set<PageKey>
+    suspend fun areasOf(id: HomeWidgetId, key: PageKey): Set<WidgetArea>    // the areas that have a whole picture for the key
     suspend fun savePage(id: HomeWidgetId, page: WidgetPage): Boolean
+    suspend fun deletePage(id: HomeWidgetId, area: WidgetArea, key: PageKey)
     suspend fun keepPages(id: HomeWidgetId, pages: Map<WidgetArea, Set<PageKey>>)   // deletes past days and old areas
 }
 class AddWidget { suspend operator fun invoke(recipe: Recipe, setup: WidgetSetup = None): AddWidgetResult }
 enum class AddWidgetResult { ASKED, BY_HAND, NEEDS_DAY, FAILED }
-class KeepWidgetsRight { suspend operator fun invoke() }  // updates each place, then draws ahead and deletes. One run after the other
+class KeepWidgetsRight {
+    suspend operator fun invoke()                         // shows today, then draws ahead and deletes, one run after the other
+    suspend fun showToday()                               // first the places with a picture, then draws the missing ones. Waits for no other run
+    suspend fun showToday(place: PlaceId)
+}
 
 // :core:render, widget/
 class DayNames(val weekdays: List<String>, val months: List<String>)   // of the phone, Monday and January first
@@ -96,11 +102,11 @@ This replaces `WidgetMoment` and `widgetMoments` of `plan.md`. Days stay right w
 
 **Countdown sheet:** the text comes from the design, at most 30 characters. The day is empty at first, and "Add" waits for both. The calendar offers tomorrow to 999 days ahead, for three digits. A journey to the west can make it 1,000, and the widget then stays at 999. Both survive rotation and app kill.
 
-**The change of the day.** Each of these runs `KeepWidgetsRight`, and each sets the next alarm:
+**The change of the day.** Each of these shows today's pictures and sets the next alarm. All but Android's update and a new size then draw ahead. Android hands over the next message only after the run, so a long one would hold back the answer to "Add" and the next step of a resize.
 
 | What | Why |
 |---|---|
-| Alarm at midnight, with a window of 10 minutes | Needs no permission. It doesn't wake the phone. A late one runs when the phone wakes |
+| Alarm at midnight, with a window of 10 minutes | Needs no permission. It doesn't wake the phone. A late one runs when the phone wakes. Each midnight has its own alarm |
 | Android's own update, every 6 hours | A lost alarm |
 | Android's update after a restart, an update of Motif or a new app icon | Alarms are gone after a restart |
 | A new time zone, clock or language | Day or words change. A date widget is drawn again for a new language, because its size comes from the longest name |
@@ -109,12 +115,12 @@ This replaces `WidgetMoment` and `widgetMoments` of `plan.md`. Days stay right w
 **Drawing**
 
 - **An area picks its size:** 4 x 2 when it is at least 1.5 times as wide as high, else 2 x 2 when its shorter side is below 250 dp, else 4 x 4. The design grows until it touches two sides, and its rows and columns share the rest. Text doesn't follow the phone's font size.
-- **Another area** is drawn as soon as the phone reports it. Until then the nearest picture is shown, centered.
+- **Another area** is drawn as soon as the phone reports it, its days ahead with the next run that draws ahead. Until then the nearest picture is shown, centered. Two areas that differ by 1 dp count as one: the emulator reports such a pair for each widget.
 - **Limit:** all pictures of one widget together may take 1.5 times the pixels of the screen. Those for the way the phone is held come first, the rest is left out.
 - **How a place is reported:** a modifier `liveText` lies on each text that changes, and on its marker or chip. It hides them and reports place, baseline and style. The written text brings its own marker or chip, which fits "May" and "September".
 - **Weekday and month** are in the phone's language. Their size comes from its longest name.
-- **Threads:** Compose draws on the main thread, one picture per frame. PNG, files and updates run on other threads. A background run ends after 8 s and goes on the next time.
-- **Drawing ahead** starts when fewer than 30 days are left, so about every 10 days. A quote needs 7 pictures and never runs out.
+- **Threads:** Compose draws on the main thread, one picture per frame. PNG, files and updates run on other threads. One picture ends after 3 s, and a background run ends after 8 s and goes on the next time.
+- **Drawing ahead** starts when fewer than 30 days are left, so about every 10 days. A quote needs 7 pictures and never runs out. The first day that can't be drawn ends it for that area.
 - **After 40 days** without a picture for today, month and progress say "Open Motif once".
 
 **Files** are in the app's private folder `files/widgets/`, as approved:
@@ -125,9 +131,9 @@ home.json                       ready widget, the last three asked about, widget
 7/406x225 2027-05-14.png, .json one picture, places of its texts
 ```
 
-- Each file is written under another name and then renamed, the `.json` after its `.png`. A new picture first deletes its old `.json`. A picture without its `.json` or without content is drawn again.
+- Each file is written under another name, flushed to the storage and then renamed, the `.json` after its `.png`. A new picture first deletes its old `.json`. A picture without its `.json` or without content is drawn again.
 - A removed widget's folder goes at once, pictures of past days and of areas that are gone with the next run that has a picture for today in every area. Opening Motif deletes all that are neither ready, nor among the last three asked about, nor on the home screen.
-- **Later versions:** a reader skips members it doesn't know, an unknown look becomes the default one, and names never change. A damaged file counts as missing. While reading `home.json` fails, nothing is added or deleted. If its text is damaged, the next "Add" starts a new one, because otherwise nobody could add a widget any more. `HomeWidgetReceiver` never moves or changes its name, because home screens store it.
+- **Later versions:** a reader skips members it doesn't know, an unknown look becomes the default one, and names never change. A damaged file counts as missing. While reading `home.json` fails, nothing is added or deleted. If its text is damaged, the next "Add" starts a new one, and the widgets that are already there then show the new design. Otherwise nobody could add a widget any more. `HomeWidgetReceiver` never moves or changes its name, because home screens store it.
 
 **App icons:** the tap aims at `MotifActivity`, never at one of the four `activity-alias` entries, with the same intent as the notifications (`OpenAppIntent.android.kt`). Motif comes back where it was, or starts on its first screen.
 
@@ -155,11 +161,12 @@ Check of each step: the tests of the changed modules. Each pull request ends wit
 
 ### Pull request 2: `milestone-11/3b-home-screen`
 
-- [ ] 6. `:feature:widget:impl`, `androidMain`: `HomeWidgetReceiver`, `homescreen/` (`AndroidHomeScreen`, `WidgetViews` for `RemoteViews`, `NextDayAlarm`), `OffScreenPainter`, manifest (receiver not exported), 12 small layouts for three fonts. The written marker encloses the whole word in all three fonts: in the trial the "y" of "Friday" stuck out in `mono`. Each update removes the old texts first. From the security test of pull request 1: one widget that fails, also with a damaged picture, never stops the others. `places()` never answers "none" after an error, because `keepOnly` would delete all. The language comes from `toLanguageTag()`, because it is part of a file name. `iosMain`: a `HomeScreen` without widgets. The Koin module of `:domain:widget`, with one `KeepWidgetsRight` for the whole app. `InjectionRulesTest` lets the receiver name Koin, `FolderRulesTest` guards its name (AC-6 to AC-9)
-- [ ] 7. `:feature:widget:api` and `addwidget/` in `commonMain`: contract, ViewModel, screen with form and three steps, preview, entry (AC-4)
-- [ ] 8. `ReelPage.kt`, `ReelBar.kt`, `ReelContract.kt`, `ReelViewModel.kt`, `strings.xml`, a new icon. In a low window the button keeps the padding of the bar at its right edge (AC-4)
-- [ ] 9. `SheetScenes.kt`, `MotifApp.kt`, `NavKeys.ios.kt`, `MainViewModel.kt` (`KeepWidgetsRight` in `enterApp`, after the first screen)
-- [ ] 10. Pictures on Android and iOS. `plan.md`: signatures, "Another area" and the Android row of the table. `conventions.md`: the receiver's name. `CLAUDE.md`: a row for the sheet
+- [x] 0. From the approval of pull request 1: `KeepWidgetsRight.kt` keeps the pictures of a place that reports no area, `FileHomeWidgetRepository.kt` flushes before it renames and writes `home.json` only when it changed (AC-8, AC-9)
+- [x] 6. `:feature:widget:impl`, `androidMain`: `HomeWidgetReceiver`, `homescreen/` (`AndroidHomeScreen`, `WidgetViews` for `RemoteViews`, `NextDayAlarm`), `OffScreenPainter`, manifest (receiver not exported), 12 small layouts for three fonts. The written marker encloses the whole word in all three fonts: in the trial the "y" of "Friday" stuck out in `mono`. Each update removes the old texts first. From the security test of pull request 1: one widget that fails, also with a damaged picture, never stops the others. `places()` never answers "none" after an error, because `keepOnly` would delete all. The language comes from `toLanguageTag()`, because it is part of a file name. `iosMain`: a `HomeScreen` without widgets. The Koin module of `:domain:widget`, with one `KeepWidgetsRight` for the whole app. `InjectionRulesTest` lets the receiver name Koin, `FolderRulesTest` guards its name (AC-6 to AC-9)
+- [x] 7. `:feature:widget:api` and `addwidget/` in `commonMain`: contract, ViewModel, screen with form and three steps, preview, entry (AC-4)
+- [x] 8. `ReelPage.kt`, `ReelBar.kt`, `ReelContract.kt`, `ReelViewModel.kt`, `strings.xml`, a new icon for the button without text. In a low window the button keeps the padding of the bar at its right edge (AC-4)
+- [x] 9. `SheetScenes.kt`, `MotifApp.kt`, `NavKeys.ios.kt`, `MainViewModel.kt` (`KeepWidgetsRight` in `enterApp`, after the first screen)
+- [x] 10. Pictures on Android and iOS. `plan.md`: signatures, "Another area" and the Android row of the table. `conventions.md`: the receiver's name. `CLAUDE.md`: a row for the sheet
 
 ## Test cases
 
@@ -217,6 +224,6 @@ Pull request 1:
 
 Pull request 2:
 
-- [ ] Review
-- [ ] Testing
-- [ ] Security testing
+- [x] Review: nine problems, eight fixed. The alarm may ring once more after the last widget is removed (2 January 2027, 7d66d866)
+- [x] Testing on emulators: T-7 and T-10 to T-17 pass, after two fixes (2 January 2027, 8d5e4e58). Open: a real Android phone
+- [x] Security testing: nothing that must be fixed (2 January 2027, 7d66d866)

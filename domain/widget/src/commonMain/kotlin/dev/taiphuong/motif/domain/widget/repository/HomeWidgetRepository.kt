@@ -16,13 +16,17 @@ interface HomeWidgetRepository {
 
     suspend fun put(id: HomeWidgetId, place: PlaceId): Boolean
 
-    suspend fun keepOnly(places: () -> Set<PlaceId>)
+    suspend fun keepOnly(places: suspend () -> Set<PlaceId>)
 
     suspend fun page(id: HomeWidgetId, area: WidgetArea, key: PageKey): WidgetPage?
 
     suspend fun keysOf(id: HomeWidgetId, area: WidgetArea): Set<PageKey>
 
+    suspend fun areasOf(id: HomeWidgetId, key: PageKey): Set<WidgetArea>
+
     suspend fun savePage(id: HomeWidgetId, page: WidgetPage): Boolean
+
+    suspend fun deletePage(id: HomeWidgetId, area: WidgetArea, key: PageKey)
 
     suspend fun keepPages(id: HomeWidgetId, pages: Map<WidgetArea, Set<PageKey>>)
 }

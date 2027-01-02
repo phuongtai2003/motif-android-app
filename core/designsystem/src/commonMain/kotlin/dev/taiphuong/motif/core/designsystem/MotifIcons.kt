@@ -35,6 +35,8 @@ object MotifIcons {
 
     val AddToCollection: DrawableResource = Res.drawable.ic_add_to_collection
 
+    val AddToHomeScreen: DrawableResource = Res.drawable.ic_add_to_home_screen
+
     val Add: DrawableResource = Res.drawable.ic_add
 
     val More: DrawableResource = Res.drawable.ic_more

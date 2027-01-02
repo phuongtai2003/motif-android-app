@@ -6,9 +6,12 @@ import org.junit.Test
 private const val MOST_FILES_IN_A_FOLDER = 12
 private const val DOWNLOAD_WORKER = "dev.taiphuong.motif.data.generation.ModelDownloadWorker"
 private const val NIGHT_WORKER = "dev.taiphuong.motif.data.generation.DailyDropWorker"
+private const val HOME_WIDGET_RECEIVER = "dev.taiphuong.motif.feature.widget.impl.HomeWidgetReceiver"
 private const val DATABASE = "dev.taiphuong.motif.core.database.MotifDatabase"
 private const val GENERATION_IN_COMMON = "data/generation/src/commonMain/kotlin/dev/taiphuong/motif/data/generation"
 private const val GENERATION_ON_ANDROID = "data/generation/src/androidMain/kotlin/dev/taiphuong/motif/data/generation"
+private const val WIDGET_ON_ANDROID =
+    "feature/widget/impl/src/androidMain/kotlin/dev/taiphuong/motif/feature/widget/impl"
 
 class FolderRulesTest {
     private val packageName = Regex("""(?m)^package\s+([\w.]+)""")
@@ -24,14 +27,14 @@ class FolderRulesTest {
     }
 
     @Test
-    fun `the two workers and the database keep their full class name`() {
-        val names = listOf(DOWNLOAD_WORKER, NIGHT_WORKER, DATABASE)
+    fun `the two workers, the widget receiver and the database keep their full class name`() {
+        val names = listOf(DOWNLOAD_WORKER, NIGHT_WORKER, HOME_WIDGET_RECEIVER, DATABASE)
         assertEquals(
             names,
             names.flatMap { fullNamesOf(it, code) },
-            "WorkManager keeps the full names of ModelDownloadWorker and DailyDropWorker on the phone, and Room " +
-                "names its schema folder after the one of MotifDatabase. Put the class back into the package of " +
-                "its module.",
+            "WorkManager keeps the full names of ModelDownloadWorker and DailyDropWorker on the phone, home screens " +
+                "store the full name of HomeWidgetReceiver, and Room names its schema folder after the one of " +
+                "MotifDatabase. Put the class back into the package of its module.",
         )
     }
 
@@ -55,6 +58,8 @@ class FolderRulesTest {
                 "package dev.taiphuong.motif.data.generation.download\n\ninternal class ModelDownloadWorker(",
             "$GENERATION_ON_ANDROID/nightly/DailyDropWorker.android.kt" to
                 "package dev.taiphuong.motif.data.generation.nightly\n\ninternal class DailyDropWorker(",
+            "$WIDGET_ON_ANDROID/homescreen/HomeWidgetReceiver.android.kt" to
+                "package dev.taiphuong.motif.feature.widget.impl.homescreen\n\ninternal class HomeWidgetReceiver(",
             "core/database/src/commonMain/kotlin/MotifDatabase.kt" to
                 "package dev.taiphuong.motif.core.database.room\n\ninternal abstract class MotifDatabase :",
         )
@@ -66,6 +71,10 @@ class FolderRulesTest {
         assertEquals(
             listOf("dev.taiphuong.motif.data.generation.nightly.DailyDropWorker"),
             fullNamesOf(NIGHT_WORKER, files),
+        )
+        assertEquals(
+            listOf("dev.taiphuong.motif.feature.widget.impl.homescreen.HomeWidgetReceiver"),
+            fullNamesOf(HOME_WIDGET_RECEIVER, files),
         )
         assertEquals(listOf("dev.taiphuong.motif.core.database.room.MotifDatabase"), fullNamesOf(DATABASE, files))
     }

@@ -12,6 +12,7 @@ import dev.taiphuong.motif.domain.settings.AppearanceRepository
 import dev.taiphuong.motif.domain.taste.model.OnboardingStep
 import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
 import dev.taiphuong.motif.domain.taste.usecase.StartNewDay
+import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +31,7 @@ class MainViewModel(
     private val modelSession: Lazy<ModelSession>,
     private val designRepository: Lazy<DesignRepository>,
     private val startNewDay: Lazy<StartNewDay>,
+    private val keepWidgetsRight: Lazy<KeepWidgetsRight>,
 ) : ViewModel() {
     private val _state = MutableStateFlow(MainUiState())
     val state: StateFlow<MainUiState> = _state.asStateFlow()
@@ -69,6 +71,7 @@ class MainViewModel(
             if (comesBack) startNewDayBefore(startScreen)
             ensureActive()
             modelSession.value.enterApp()
+            keepWidgetsRight.value()
         }
     }
 

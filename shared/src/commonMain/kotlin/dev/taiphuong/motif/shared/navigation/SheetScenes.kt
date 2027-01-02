@@ -15,6 +15,7 @@ import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SceneStrategyScope
 import dev.taiphuong.motif.feature.detail.api.PromptNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
+import dev.taiphuong.motif.feature.widget.api.AddWidgetNavKey
 
 private const val SHEET = "dev.taiphuong.motif.sheet"
 
@@ -30,7 +31,8 @@ internal fun sheetMetadata(key: NavKey): Map<String, Any> = if (key.isSheet()) m
 
 internal fun List<NavKey>.screenBelowSheets(): NavKey = last { !it.isSheet() }
 
-private fun NavKey.isSheet(): Boolean = this is AddToCollectionNavKey || this is PromptNavKey
+private fun NavKey.isSheet(): Boolean =
+    this is AddToCollectionNavKey || this is PromptNavKey || this is AddWidgetNavKey
 
 private class SheetScene(
     private val entry: NavEntry<NavKey>,

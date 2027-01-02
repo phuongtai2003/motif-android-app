@@ -12,7 +12,7 @@ class InjectionRulesTest {
     private val fileThatMayNameKoin =
         Regex(
             """\w*Modules?(\.(android|ios))?\.kt|\w*Entry\.kt|MotifApplication(\.ios)?\.kt|MotifActivity\.kt""" +
-                """|MainViewController\.ios\.kt""",
+                """|MainViewController\.ios\.kt|HomeWidgetReceiver\.android\.kt""",
         )
 
     private val overrideLoggerOrComment = Regex("""\ballowOverride\([^)]*\)|\w*(?i:logger)\w*|//.*|/\*""")
@@ -55,6 +55,7 @@ class InjectionRulesTest {
             "app/src/main/kotlin/MotifActivity.kt",
             "shared/src/iosMain/kotlin/MotifApplication.ios.kt",
             "shared/src/iosMain/kotlin/MainViewController.ios.kt",
+            "feature/widget/impl/src/androidMain/kotlin/HomeWidgetReceiver.android.kt",
         )
         val files = (allowed + offenders).associateWith { "import org.koin.core.component.KoinComponent" }
 
