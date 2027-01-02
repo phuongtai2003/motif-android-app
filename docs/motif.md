@@ -109,8 +109,8 @@ Done when: one swipe moves by one design, a design always fits the page, and Bac
 ### Phase 3
 
 - **F11. Style glossary.** A tag opens a definition, its tokens and saved examples.
-- **F12. Mix two designs.** Template and texts of one, colors and motion of the other.
-- **F13. Picture to design (AI).** From the photo picker, the camera or the share sheet. Palette gives the colors, Gemma sorts the picture (7.7). A screenshot only leads to our own templates and blocks. The small copy is deleted afterwards, and nothing leaves the phone.
+- **F12. Mix two designs.** Texts, layout and spacing of one. Colors, motion, corners, border, font, blur and see-through panels of the other.
+- **F13. Picture to design (AI).** From the photo picker, the camera or the share sheet. Code picks the colors, Gemma sorts the picture (7.7). A screenshot only leads to our own templates and blocks. The small copy is deleted afterwards, and nothing leaves the phone.
 - **F14. Home screen widgets (AI).** A typed request becomes a clock, date, month, weather, countdown, progress or quote widget on the home screen. The design of the day is one more. Weather comes from Open-Meteo for a typed city. Plan: `docs/features/milestone-11-widgets/`.
 Done when: a typed clock widget shows the right minute on the home screen while Motif is closed, and only weather goes online.
 
