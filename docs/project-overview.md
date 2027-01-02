@@ -22,7 +22,7 @@ graph TD
 | Module | What it holds |
 |---|---|
 | `:app` | Android start: Koin, WorkManager, `MotifActivity` |
-| `iosApp/` | Xcode project with the app (`MotifApp.swift`) and the `MotifWidget` extension (`MotifWidget.swift`), sharing App Group `group.dev.taiphuong.motif` |
+| `iosApp/` | Xcode project with the app (`MotifApp.swift`), shared widget files (`MotifShared/`) and the `MotifWidget` extension (`MotifWidget/`), sharing App Group `group.dev.taiphuong.motif` |
 | `:shared` | What both apps start with: `MotifApp`, first screen, database error, back stacks, bar and rail, panes, sheets, the list of Koin modules, the iOS framework |
 | `:feature:onboarding` | Welcome, five steps, "Here's your taste". Tastes with its four screens and "Start over", which Settings opens |
 | `:feature:feed` | Grid with type bar, Quick mix and Load more, and the last page of the reel |

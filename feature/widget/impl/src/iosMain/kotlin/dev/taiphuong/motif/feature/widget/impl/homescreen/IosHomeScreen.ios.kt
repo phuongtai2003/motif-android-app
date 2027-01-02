@@ -9,6 +9,7 @@ import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.design.widget.blocksAt
 import dev.taiphuong.motif.domain.widget.HomeScreen
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
+import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
@@ -22,7 +23,9 @@ import dev.taiphuong.motif.domain.widget.rule.daysLeftOn
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
 import dev.taiphuong.motif.feature.widget.api.PhoneWidgets
 import kotlin.coroutines.resume
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
@@ -30,6 +33,7 @@ import kotlinx.datetime.number
 import kotlinx.datetime.plus
 
 private val phoneAreas = listOf(WidgetArea(160, 160), WidgetArea(338, 160), WidgetArea(338, 354))
+private val PICKED_TIMEOUT = 5.seconds
 private const val NEWEST_COPIES_KEPT = 10
 private const val DAYS_BEFORE_TODAY = 2
 private const val DAYS_FOR_FULL_PAGES = 40
@@ -41,7 +45,7 @@ internal class IosHomeScreen(
     private val today: () -> LocalDate = ::today,
     private val currentLanguage: () -> String = ::phoneLanguage,
 ) : HomeScreen {
-    override val kinds: Set<WidgetKind> = setOf(WidgetKind.CLOCK, WidgetKind.DATE)
+    override val kinds: Set<WidgetKind> = WidgetKind.entries.toSet() - WidgetKind.WEATHER
 
     override val language: String get() = currentLanguage()
 
@@ -70,15 +74,22 @@ internal class IosHomeScreen(
 
     override suspend fun showUpdates() = phoneWidgets.reload()
 
+    override suspend fun cleanUp(repository: HomeWidgetRepository) {
+        val picked = pickedIds() ?: return
+        repository.keepCopies(NEWEST_COPIES_KEPT, picked)
+    }
+
     private suspend fun keptCopies(): List<HomeWidget> {
         val copies = repository.widgets()
         val picked = pickedIds() ?: return copies
-        return copies.filterIndexed { index, copy -> index < NEWEST_COPIES_KEPT || copy.id.value in picked }
+        return copies.filterIndexed { index, copy -> index < NEWEST_COPIES_KEPT || copy.id in picked }
     }
 
-    private suspend fun pickedIds(): Set<Long>? = suspendCancellableCoroutine { continuation ->
-        phoneWidgets.findPicked { ids ->
-            if (continuation.isActive) continuation.resume(ids?.toSet())
+    private suspend fun pickedIds(): Set<HomeWidgetId>? = withTimeoutOrNull(PICKED_TIMEOUT) {
+        suspendCancellableCoroutine { continuation ->
+            phoneWidgets.findPicked { ids ->
+                if (continuation.isActive) continuation.resume(ids?.map(::HomeWidgetId)?.toSet())
+            }
         }
     }
 
@@ -118,7 +129,10 @@ internal class IosHomeScreen(
         WidgetKind.DATE ->
             "${names.weekdays[day.dayOfWeek.isoDayNumber - 1]}, ${day.day} ${names.months[day.month.number - 1]}"
 
-        WidgetKind.COUNTDOWN -> "Countdown, ${daysLeftOn(day)} ${textOn(day, BlockKind.CAPTION)}"
+        WidgetKind.COUNTDOWN -> {
+            val daysLeft = daysLeftOn(day)
+            "Countdown, $daysLeft ${countdownCaptionForVoice(daysLeft, textOn(day, BlockKind.CAPTION))}"
+        }
 
         WidgetKind.MONTH -> "Month, ${textOn(day, BlockKind.CALENDAR)} ${day.day}, ${day.year}"
 

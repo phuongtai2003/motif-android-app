@@ -13,11 +13,14 @@ import kotlinx.datetime.LocalDate
 internal fun Context.descriptionOf(widget: HomeWidget, day: LocalDate): String? = when (widget.kind) {
     WidgetKind.CLOCK, WidgetKind.DATE, WidgetKind.WEATHER -> null
 
-    WidgetKind.COUNTDOWN -> getString(
-        R.string.widget_talkback_countdown,
-        widget.daysLeftOn(day).withPhoneDigits(),
-        widget.textOn(day, BlockKind.CAPTION),
-    )
+    WidgetKind.COUNTDOWN -> {
+        val daysLeft = widget.daysLeftOn(day)
+        getString(
+            R.string.widget_talkback_countdown,
+            daysLeft.withPhoneDigits(),
+            countdownCaptionForVoice(daysLeft, widget.textOn(day, BlockKind.CAPTION)),
+        )
+    }
 
     WidgetKind.MONTH -> getString(
         R.string.widget_talkback_month,

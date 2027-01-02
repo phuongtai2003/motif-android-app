@@ -19,6 +19,8 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 
+private const val DAYS_KEPT_BEFORE_TODAY = 2
+
 class KeepWidgetsRight(
     private val homeScreen: HomeScreen,
     private val repository: HomeWidgetRepository,
@@ -32,7 +34,7 @@ class KeepWidgetsRight(
         if (homeScreen.kinds.isEmpty()) return
         showToday()
         lock.withLock {
-            repository.keepOnly { homeScreen.places().keys }
+            homeScreen.cleanUp(repository)
             if (drawAhead(homeScreen.places())) homeScreen.showUpdates()
         }
     }
@@ -113,7 +115,9 @@ class KeepWidgetsRight(
 
     private suspend fun deleteOldPages(widget: HomeWidget, areas: Set<WidgetArea>) {
         val today = today()
-        val keys = List(DAYS_TO_DRAW_AHEAD) { widget.keyOn(today.plus(it, DateTimeUnit.DAY)) }.toSet()
+        val keys = (-DAYS_KEPT_BEFORE_TODAY until DAYS_TO_DRAW_AHEAD)
+            .map { widget.keyOn(today.plus(it, DateTimeUnit.DAY)) }
+            .toSet()
         repository.keepPages(widget.id, areas.associateWith { keys })
     }
 

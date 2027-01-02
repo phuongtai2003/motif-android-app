@@ -31,7 +31,7 @@ What lost:
 | Which thread can draw? | Only the main one. On another thread Compose crashed once, because all texts share one unguarded cache |
 | How long is the main thread busy? | 2 to 23 ms for each picture (release) |
 | How long until all is drawn? (debug) | Today 0.1 to 0.8 s. All days of a clock or date 3 s, of a month 7 s |
-| How big are the files? | Clock and countdown 0.3 MB, date 0.6 MB, progress 5 MB, month 6 MB |
+| How big are the files? | Clock and countdown 0.3 MB, date 0.6 MB, progress up to 11 MB, month up to 15 MB, depending on the design |
 | Do the small pictures fit together? | At most 2 pixels off, at 3 pixels for each point |
 | Is the clock right each minute? | Yes, 16 minutes on two clocks, 3 s after the change. At two of them both were late at 1 s |
 | Does the day change? | Date, month and countdown within 1 s, in another time zone |
@@ -49,11 +49,13 @@ What lost:
 interface HomeScreen {
     val kinds: Set<WidgetKind>                            // was showsWidgets. iOS: clock and date, in pull request 2 all but weather
     suspend fun showUpdates()                             // new: iOS reads all files again. Android does nothing
+    suspend fun cleanUp(repository: HomeWidgetRepository) // default calls keepOnly; iOS asks findPicked before taking the file lock
 }
 class WidgetPage(/* as before */, val pieces: List<TextPicture> = emptyList())   // Android has none
 interface HomeWidgetRepository {
     suspend fun widgets(): List<HomeWidget>               // new, newest first. Without the lock, because keepOnly asks under it
     suspend fun saveDays(id: HomeWidgetId, days: WidgetDays): Boolean   // new
+    suspend fun keepCopies(newest: Int, picked: Set<HomeWidgetId>)      // new: keeps newest, picked and unreadable copies even after a damaged home.json
 }
 // :domain:widget, new
 class TextPicture(val name: LiveTextName, val text: String, val left: Float, val top: Float, val width: Float, val height: Float,
@@ -71,13 +73,13 @@ interface PhoneWidgets {
     fun findPicked(answer: (List<Long>?) -> Unit)         // the copies that widgets were set to. null: iOS didn't answer
 }
 // :feature:widget:impl
-internal expect val byHandTexts: ByHandTexts              // title, body and three steps of each platform
+@Composable internal expect fun byHandTexts(designTitle: String): ByHandTexts   // title, body and three steps of each platform
 // :shared, iosMain
 fun startMotif(phoneWidgets: PhoneWidgets)
 ```
 
 ```swift
-struct Design: AppEntity { let id: Int; let title: String; let kind: String }
+struct Design: AppEntity { let id: String; let title: String; let kind: String }   // id holds number and title
 struct PickDesign: WidgetConfigurationIntent { @Parameter(title: "Design") var design: Design? }
 ```
 
@@ -96,9 +98,11 @@ struct PickDesign: WidgetConfigurationIntent { @Parameter(title: "Design") var d
 | Widget | Shows |
 |---|---|
 | New, nothing picked | The design made ready last, also after the next one is made ready |
-| Picked in "Design" | This design, also after newer ones |
+| Picked in "Design" | This design when both number and title fit, also after newer ones |
 | The picked copy is gone | "Make a widget in Motif", never another design |
 | No design made ready yet | "Make a widget in Motif" |
+
+The picker lists only copies that can be shown, newest first (from the same function that finds the newest one), with the title and the kind below it.
 
 **What iOS gets**
 
@@ -108,7 +112,8 @@ struct PickDesign: WidgetConfigurationIntent { @Parameter(title: "Design") var d
 | All others | 40, one for each day | At midnight | After 40 days "Open Motif once" |
 
 - The last entry never has a time or day, so a widget never shows a wrong one.
-- Days start two days before today (for westward travel), then list 400 days ahead for clock, date, countdown and quote, and 40 for month and progress.
+- When no readable design is found, iOS is asked to come back after 15 minutes (not at midnight), so "Make a widget in Motif" doesn't stay after a restart before first unlock.
+- Days start two days before today (for westward travel), then list 400 days ahead for clock, date, countdown and quote, and 40 for month and progress. `KeepWidgetsRight.deleteOldPages` keeps the two days before today for month and progress without drawing them.
 
 **Drawing**
 
@@ -130,15 +135,15 @@ home.json, 7/widget.json            as on Android
 
 - The `.json` is written last. `IosHomeScreen.update` writes `days.json` only once today's page exists in all three areas. Swift never reads `home.json`: it picks the highest-numbered folder with a readable `days.json`, so an undrawn copy never blanks existing widgets.
 - **Real flush:** okio calls only `fflush` on iOS, which doesn't reach the storage. So iOS calls `NSFileHandle.synchronizeAndReturnError` before the rename.
-- **Kept:** the ready copy, the newest ten, and each one that a widget was set to. If iOS doesn't answer, nothing is deleted.
+- **Kept:** the ready copy, the newest ten, and each one that a widget was set to. iOS is asked for picked copies before taking the file lock with a 5-second limit; no answer deletes nothing. Cleaning up never deletes a picked copy (even after a damaged `home.json`) or a copy whose `widget.json` throws `IOException`: only copies that were read, are missing or are damaged may go.
 - **Out of the backup:** `widgets/` gets `NSURLIsExcludedFromBackupKey` each time Motif opens it.
 - **What lies there:** pictures, recipe and day of the copies, nothing else of Motif.
 
 **Tap:** iOS opens Motif where it was. The widget has no address.
 
-**Locked iPhone,** from Apple's documentation, not tried: widgets show in StandBy and in the Today view. Countdown and quote get `.privacySensitive()`, so iOS hides them while the iPhone is locked, if its owner set it so. The others tell nothing personal. The files keep iOS's normal protection: readable after the first unlock.
+**Locked iPhone,** from Apple's documentation, not tried: widgets show in StandBy and in the Today view. Countdown and quote get `.privacySensitive()` on the whole content, so iOS hides them while the iPhone is locked, if its owner set it so; clock, date, month and progress do not. The files keep iOS's normal protection: readable after the first unlock.
 
-**VoiceOver** reads one sentence for each widget, such as "Countdown, 12 days until Japan".
+**VoiceOver** reads one sentence for each widget, such as "Countdown, 12 days until Japan" and "Countdown, 1 day until Japan" (not "1 days", on iOS and Android).
 
 ## Steps
 
@@ -158,10 +163,10 @@ All Motif widgets show the design made ready last.
 
 ### Pull request 2: `milestone-11/4b-iphone-edit-widget`
 
-- [ ] 8. `IosHomeScreen`: all kinds but weather, and the sentences for VoiceOver (AC-6, AC-8)
-- [ ] 9. `iosApp/MotifShared/Design.swift` in both targets: `Design`, its query, `PickDesign`. `MotifWidget.swift`: `AppIntentConfiguration`, asks right after adding. `findPicked` and the cleaning in `places()` (AC-5, AC-9)
-- [ ] 10. `.privacySensitive()` for countdown and quote (AC-9)
-- [ ] 11. `strings.xml`: step three names the design. Pictures, `project-overview.md`, ticks
+- [x] 8. `IosHomeScreen`: all kinds but weather, and the sentences for VoiceOver (AC-6, AC-8)
+- [x] 9. `iosApp/MotifShared/` (`WidgetStorage.swift`, `Design.swift`) in both targets: `Design` (id holds number and title), its query, `PickDesign`. `iosApp/MotifWidget/` split into `WidgetEntries.swift` and `MotifWidget.swift`: `AppIntentConfiguration`, asks right after adding, 15-minute reload when missing. `findPicked` and the cleaning in `cleanUp()` / `keepCopies()` (AC-5, AC-9)
+- [x] 10. `.privacySensitive()` for countdown and quote (AC-9)
+- [x] 11. `strings.xml`: step three names the design. Pictures, `project-overview.md`, ticks
 
 ## Test cases
 
@@ -186,7 +191,7 @@ Approved: the first option of each. Pictures: `evidence/part-4/plan/`.
 
 1. **Clock without new entries:** "––:––" in the design's own digits. Cost: only VoiceOver says what to do. Or "Open Motif once" in place of the whole design, as month and progress do.
 2. **A new widget** shows the design made ready last, and iOS asks for "Design" right after adding. Cost: without an answer the widget follows each newer design. Or iOS's own default: an old design in the trial.
-3. **Kept copies:** the newest ten, and all that a widget was set to. Cost: the eleventh has to be made ready again. Or all: nothing is ever deleted, and each month needs 6 MB.
+3. **Kept copies:** the newest ten, and all that a widget was set to. Cost: the eleventh has to be made ready again. Or all: nothing is ever deleted, and a month needs up to 15 MB.
 4. **Picture in iOS's widget list:** "Your widget from Motif" on Motif's green. Cost: no preview of the design. Or the design made ready last, but iOS keeps the first one it saw.
 5. **Locked iPhone:** countdown and quote can be hidden. Or never: everybody near the phone can read them.
 6. **Step three** in pull request 2: "Pick a size, tap “Add Widget” and choose “Red Gate”", with the title of the design. Cost: a changed text of `design.md`.
@@ -197,7 +202,7 @@ Approved: the first option of each. Pictures: `evidence/part-4/plan/`.
 ## Risks
 
 - **iOS decides when it asks again.** Entries a minute apart are more than Apple recommends, and an iPhone may be stricter than the simulator.
-- **After a move to a new iPhone** the shared folder is missing. The widgets say "Make a widget in Motif", until a new copy gets the same number.
+- **After a move to a new iPhone** the shared folder is missing. Because `Design.id` holds both the number and the title, a picked widget says "Make a widget in Motif" unless a new copy gets both the same number and the same title.
 - **Stretching:** up to 1.4% on iPhones with a tall screen, 4% on the iPhone SE, 5% on iPads.
 
 **Only a real iPhone can show:** the App Group with a signing team, a whole day of the clock with iOS's limits, StandBy and hidden widgets on a locked iPhone, widgets after a restart before the first unlock, memory and time.

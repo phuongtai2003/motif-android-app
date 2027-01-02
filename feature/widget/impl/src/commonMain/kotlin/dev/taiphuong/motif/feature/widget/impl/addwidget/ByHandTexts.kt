@@ -1,7 +1,8 @@
 package dev.taiphuong.motif.feature.widget.impl.addwidget
 
-import org.jetbrains.compose.resources.StringResource
+import androidx.compose.runtime.Composable
 
-internal class ByHandTexts(val title: StringResource, val body: StringResource, val steps: List<StringResource>)
+internal class ByHandTexts(val title: String, val body: String, val steps: List<String>)
 
-internal expect val byHandTexts: ByHandTexts
+@Composable
+internal expect fun byHandTexts(designTitle: String): ByHandTexts

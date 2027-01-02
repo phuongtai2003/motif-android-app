@@ -15,6 +15,6 @@
     <string name="widget_ready_title">Ready for your home screen</string>
     <string name="widget_ready_body">Apps can't add widgets on an iPhone. It takes three steps, and the widget then shows this design.</string>
     <string name="widget_ready_step_two">Tap “Edit”, then “Add Widget”, and look for Motif</string>
-    <string name="widget_ready_step_three">Pick a size and tap “Add Widget”</string>
+    <string name="widget_ready_step_three">Pick a size, tap “Add Widget” and choose “%1$s”</string>
     <string name="widget_formatted_day">%1$s, %2$s %3$s %4$s</string>
 </resources>

@@ -57,6 +57,9 @@ class KeepWidgetsRightTest {
 
         assertEquals(setOf(place), repository.keptPlaces)
         assertEquals(listOf(place), homeScreen.updated)
+        assertNull(
+            repository.page(widget.id, area, widget.pageKeyOn(dayZero.plus(-1, DateTimeUnit.DAY), homeScreen.language)),
+        )
         assertNotNull(repository.page(widget.id, area, widget.pageKeyOn(dayZero, homeScreen.language)))
         assertNotNull(
             repository.page(widget.id, area, widget.pageKeyOn(dayZero.plus(30, DateTimeUnit.DAY), homeScreen.language)),
@@ -68,7 +71,7 @@ class KeepWidgetsRightTest {
     }
 
     @Test
-    fun `when fewer than thirty days remain only the missing days up to forty are drawn and past ones deleted`() =
+    fun `when fewer than thirty days remain only the missing days up to forty are drawn and older ones deleted`() =
         runTest {
             val repository = FakeHomeWidgetRepository()
             val widget = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
@@ -88,6 +91,20 @@ class KeepWidgetsRightTest {
             currentDay = dayZero.plus(11, DateTimeUnit.DAY)
             keepRight()
             assertEquals(11, painter.painted.size)
+            assertNotNull(
+                repository.page(
+                    widget.id,
+                    area,
+                    widget.pageKeyOn(dayZero.plus(9, DateTimeUnit.DAY), homeScreen.language),
+                ),
+            )
+            assertNotNull(
+                repository.page(
+                    widget.id,
+                    area,
+                    widget.pageKeyOn(dayZero.plus(10, DateTimeUnit.DAY), homeScreen.language),
+                ),
+            )
             assertNotNull(repository.page(widget.id, area, widget.pageKeyOn(currentDay, homeScreen.language)))
             assertNotNull(
                 repository.page(
@@ -101,10 +118,10 @@ class KeepWidgetsRightTest {
                 repository.page(
                     widget.id,
                     area,
-                    widget.pageKeyOn(dayZero.plus(10, DateTimeUnit.DAY), homeScreen.language),
+                    widget.pageKeyOn(dayZero.plus(8, DateTimeUnit.DAY), homeScreen.language),
                 ),
             )
-            assertEquals(40, repository.keysOf(widget.id, area).size)
+            assertEquals(42, repository.keysOf(widget.id, area).size)
         }
 
     @Test
@@ -540,6 +557,25 @@ class KeepWidgetsRightTest {
 
         assertEquals(listOf(readable), painter.painted.map { it.first })
         assertEquals(listOf(unreadablePlace, readablePlace), home.updated)
+    }
+
+    @Test
+    fun `cleanup runs through the home screen`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val widget = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        repository.put(widget.id, place)
+        var cleanedUp = false
+        val baseHome = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
+        val home = object : HomeScreen by baseHome {
+            override suspend fun cleanUp(repository: HomeWidgetRepository) {
+                cleanedUp = true
+            }
+        }
+
+        KeepWidgetsRight(home, repository, FakeWidgetPainter()) { dayZero }.invoke()
+
+        assertTrue(cleanedUp)
+        assertNull(repository.keptPlaces)
     }
 
     private fun pageOf(widget: HomeWidget, area: WidgetArea, day: LocalDate, language: String) =

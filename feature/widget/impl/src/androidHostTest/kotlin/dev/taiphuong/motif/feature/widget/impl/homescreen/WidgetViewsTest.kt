@@ -194,6 +194,25 @@ class WidgetViewsTest {
     }
 
     @Test
+    fun `TalkBack says 1 day instead of 1 days when one day is left`() {
+        val countdownRecipe = sampleWidgets.first { it.blocks?.widget == WidgetKind.COUNTDOWN }
+        val oneDayLeft = HomeWidget(HomeWidgetId(1), countdownRecipe, WidgetSetup.Countdown(LocalDate(2027, 5, 15)))
+        val zeroDaysLeft = HomeWidget(HomeWidgetId(2), countdownRecipe, WidgetSetup.Countdown(sampleDay))
+        val page = decodedPage(WidgetPage(WidgetArea(406, 225), PageKey("always"), emptyList(), pngBytes(10, 10)))
+
+        val oneDayView = views.bestFirst(
+            oneDayLeft,
+            listOf(page),
+            sampleDay,
+        ).first().apply(context, FrameLayout(context))
+        val zeroDaysView =
+            views.bestFirst(zeroDaysLeft, listOf(page), sampleDay).first().apply(context, FrameLayout(context))
+
+        assertEquals("Countdown, 1 day until Japan", oneDayView.contentDescription?.toString())
+        assertEquals("Countdown, 0 days until Japan", zeroDaysView.contentDescription?.toString())
+    }
+
+    @Test
     fun `empty widget says Make a widget in Motif`() {
         val applied = views.empty().apply(context, FrameLayout(context))
 

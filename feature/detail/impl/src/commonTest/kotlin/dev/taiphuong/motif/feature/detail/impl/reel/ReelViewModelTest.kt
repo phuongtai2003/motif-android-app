@@ -14,11 +14,15 @@ import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.core.testing.fixture.sampleWidgets
 import dev.taiphuong.motif.core.testing.fixture.strawberryClock
+import dev.taiphuong.motif.domain.design.blocks.ARRANGED_TEMPLATE
+import dev.taiphuong.motif.domain.design.blocks.defaultTokens
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.DesignSource
+import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.usecase.ObserveIdsOfList
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.design.widget.readWidget
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
@@ -447,6 +451,34 @@ class ReelViewModelTest {
         val noWidgetsState = reel(opened = 11).state.value
         assertEquals(emptySet(), noWidgetsState.widgetKinds)
         assertFalse(checkNotNull(noWidgetsState.shownDesign).showsAddToHomeScreen(noWidgetsState.widgetKinds))
+    }
+
+    @Test
+    fun `Add to home screen shows for every widget kind except weather`() {
+        val dateRecipe = Recipe(
+            template = ARRANGED_TEMPLATE,
+            title = "Olive Day",
+            slots = emptyMap(),
+            tokens = defaultTokens,
+            tags = listOf("earthy"),
+            blocks = checkNotNull(readWidget("art: 🌿", WidgetKind.DATE)),
+        )
+        val byKind = WidgetKind.entries.mapIndexed { index, kind ->
+            val recipe = if (kind == WidgetKind.DATE) {
+                dateRecipe
+            } else {
+                sampleWidgets.first { it.blocks?.widget == kind }
+            }
+            kind to Design(DesignId(20L + index), recipe)
+        }
+        designs.setDesigns(byKind.map { it.second })
+        homeScreen.kinds = WidgetKind.entries.toSet() - WidgetKind.WEATHER
+
+        byKind.forEach { (kind, design) ->
+            val state = reel(opened = design.id.value).state.value
+            val shown = checkNotNull(state.shownDesign).showsAddToHomeScreen(state.widgetKinds)
+            assertEquals(kind != WidgetKind.WEATHER, shown, "Unexpected button visibility for $kind")
+        }
     }
 
     @Test
