@@ -2,7 +2,7 @@
 
 Status: Approved on 1 January 2027
 
-Criteria and shared decisions are in `plan.md`, the screens in `design.md`. After each part both apps build and `./gradlew check` passes. Each part runs in its own worktree and branch, and is planned just before it is built. F11, F12 and F13 also belong to Milestone 11 and are not in here.
+Criteria and shared decisions are in `plan.md`, the screens in `design.md`. After each part both apps build and `./gradlew check` passes. Each part runs in its own worktree and branch, and is planned just before it is built. F11, F12 and F13 also belong to Milestone 11: parts 7 to 13 in `../milestone-11-picture/parts.md`.
 
 | Part | Goal | Completes | Depends on | Size | Status |
 |---|---|---|---|---|---|
