@@ -75,13 +75,11 @@ enum WidgetStorage {
     }
 
     static func readyWidgets(in root: URL? = folder) -> [ReadyWidget] {
-        guard let root,
-              let names = try? FileManager.default.contentsOfDirectory(atPath: root.path)
-        else { return [] }
-        return names
-            .compactMap(positiveWidgetId)
-            .sorted(by: >)
-            .compactMap { readyWidget(id: $0, in: root) }
+        widgetIds(in: root).compactMap { readyWidget(id: $0, in: root) }
+    }
+
+    static func newestReadyWidget(in root: URL? = folder) -> ReadyWidget? {
+        widgetIds(in: root).lazy.compactMap { readyWidget(id: $0, in: root) }.first
     }
 
     static func readyWidget(id: Int, title: String, in root: URL? = folder) -> ReadyWidget? {
@@ -106,6 +104,13 @@ enum WidgetStorage {
     static func data(_ path: String, in root: URL? = folder) -> Data? {
         guard let fullPath = root?.appendingPathComponent(path).path else { return nil }
         return FileManager.default.contents(atPath: fullPath)
+    }
+
+    private static func widgetIds(in root: URL?) -> [Int] {
+        guard let root,
+              let names = try? FileManager.default.contentsOfDirectory(atPath: root.path)
+        else { return [] }
+        return names.compactMap(positiveWidgetId).sorted(by: >)
     }
 }
 

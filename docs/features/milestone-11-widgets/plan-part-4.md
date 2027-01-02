@@ -203,6 +203,7 @@ Approved: the first option of each. Pictures: `evidence/part-4/plan/`.
 
 - **iOS decides when it asks again.** Entries a minute apart are more than Apple recommends, and an iPhone may be stricter than the simulator.
 - **After a move to a new iPhone** the shared folder is missing. Because `Design.id` holds both the number and the title, a picked widget says "Make a widget in Motif" unless a new copy gets both the same number and the same title.
+- **The title of a picked design** is in iOS's own settings of the widget, and may be in its backup. Nothing of it reaches Spotlight, Siri or Shortcuts.
 - **Stretching:** up to 1.4% on iPhones with a tall screen, 4% on the iPhone SE, 5% on iPads.
 
 **Only a real iPhone can show:** the App Group with a signing team, a whole day of the clock with iOS's limits, StandBy and hidden widgets on a locked iPhone, widgets after a restart before the first unlock, memory and time.

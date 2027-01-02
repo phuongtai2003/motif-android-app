@@ -18,7 +18,11 @@ class IosProjectRulesTest {
     private val iconSetting = Regex("""ASSETCATALOG_COMPILER_APPICON_NAME = """)
     private val alternateIconSetting = Regex("""ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "([^"]*)";""")
     private val startAddress =
-        Regex("""\b(onOpenURL|onContinueUserActivity|openURLContexts|NSUserActivity)\b|\bopen url\b""")
+        Regex("""\b(onOpenURL|onContinueUserActivity|openURLContexts|NSUserActivity|widgetURL)\b|\bopen url\b""")
+    private val searchOrShortcut = Regex(
+        """\b(CoreSpotlight|CSSearchable\w*|IndexedEntity|AppShortcutsProvider|IntentDonationManager""" +
+            """|INInteraction|AssistantIntent|AssistantEntity|donate)\b""",
+    )
 
     @Test
     fun `the Xcode project names no team, no signing identity and no exception for unsafe connections`() {
@@ -198,10 +202,38 @@ class IosProjectRulesTest {
             "Third.swift" to "func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) {}",
             "Fourth.swift" to "func application(_ app: UIApplication, open url: URL) -> Bool { true }",
             "Fifth.swift" to "func scene(_ scene: UIScene, continue activity: NSUserActivity) {}",
+            "Sixth.swift" to "WidgetContentView(entry: entry).widgetURL(address)",
         )
         val others = mapOf("MotifApp.swift" to "WindowGroup { MotifView().ignoresSafeArea() }")
 
         assertEquals(offenders.keys.toList(), filesThatName(startAddress, offenders + others))
+    }
+
+    @Test
+    fun `no Swift file gives designs to Spotlight, Siri or Shortcuts`() {
+        assertEquals(
+            emptyList(),
+            filesThatName(searchOrShortcut, readAll(swiftFiles)),
+            "The title of a design can hold the user's words. Only \"Edit Widget\" lists designs.",
+        )
+    }
+
+    @Test
+    fun `every way to give designs to Spotlight, Siri or Shortcuts is found, and other Swift code is not`() {
+        val offenders = mapOf(
+            "First.swift" to "import CoreSpotlight",
+            "Second.swift" to "CSSearchableIndex.default().indexAppEntities(designs)",
+            "Third.swift" to "extension Design: IndexedEntity {}",
+            "Fourth.swift" to "struct Shortcuts: AppShortcutsProvider {}",
+            "Fifth.swift" to "try await IntentDonationManager.shared.donate(intent: PickDesign())",
+            "Sixth.swift" to "INInteraction(intent: intent, response: nil)",
+            "Seventh.swift" to "@AssistantIntent(schema: .photos.search)",
+            "Eighth.swift" to "@AssistantEntity(schema: .photos.asset)",
+            "Ninth.swift" to "PickDesign().donate()",
+        )
+        val others = mapOf("Design.swift" to "struct PickDesign: WidgetConfigurationIntent {}")
+
+        assertEquals(offenders.keys.toList(), filesThatName(searchOrShortcut, offenders + others))
     }
 
     private fun iconSetsThatTheAppAsksFor() = readAll(productionCodeFiles).values

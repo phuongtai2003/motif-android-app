@@ -64,7 +64,7 @@ struct WidgetTimelineProvider: AppIntentTimelineProvider {
 }
 
 func loadReadyWidget(for design: Design?, in root: URL? = WidgetStorage.folder) -> ReadyWidget? {
-    guard let design else { return WidgetStorage.readyWidgets(in: root).first }
+    guard let design else { return WidgetStorage.newestReadyWidget(in: root) }
     guard let parsed = parseDesignIdentifier(design.id) else { return nil }
     return WidgetStorage.readyWidget(id: parsed.widgetId, title: parsed.title, in: root)
 }
