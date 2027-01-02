@@ -34,11 +34,12 @@ class KeepWidgetsRight(
 
     suspend operator fun invoke() {
         if (homeScreen.kinds.isEmpty()) return
-        showThisHour()
+        showToday()
         lock.withLock {
             homeScreen.cleanUp(repository)
             if (drawAhead(homeScreen.places())) homeScreen.showUpdates()
         }
+        keepForecastsFresh()
     }
 
     suspend fun showThisHour() {

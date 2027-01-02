@@ -34,7 +34,7 @@ All need Xcode.
 - **Xcode project:** `iosApp` and `MotifWidget` (`dev.taiphuong.motif.widget`) share one App Group (`group.dev.taiphuong.motif`). No team, signing, network exceptions or URL types, and no logging in Swift (`IosProjectRulesTest`).
 - **Network in Swift:** only `WeatherForecast.swift`, because the weather widget loads its forecast while Motif is closed (`NetworkRulesTest`).
 - **Same weather twice:** who changes `WeatherNow.kt` also changes `WeatherNow.swift`.
-- **Swift files:** read files with `FileManager.contents(atPath:)`, because `NetworkRulesTest` forbids `Data(contentsOf:)`.
+- **Swift files:** read files through `WidgetStorage` or with `FileManager.contents(atPath:)`, because `NetworkRulesTest` forbids `Data(contentsOf:)`.
 
 ## Pictures
 

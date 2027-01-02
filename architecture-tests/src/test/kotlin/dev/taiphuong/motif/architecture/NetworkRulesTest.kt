@@ -45,6 +45,7 @@ class NetworkRulesTest {
         "com.google.ai.edge.litertlm.RangeFetcher",
         "android.app.DownloadManager",
         "android.webkit",
+        "MediaMetadataRetriever",
         "SocketChannel",
         "SSLCertificateSocketFactory",
         "NSURLConnection",
@@ -88,7 +89,7 @@ class NetworkRulesTest {
     private val wayOut = Regex(""""[a-z]+:[^"]*"|\bopenUri\([^)]*\)|${addressOrSharedText.pattern}""")
 
     private val addressOrSharedTextInSwift = Regex(
-        """\bShareLink\b|\bLink\s*\(|\bUIApplication\s*\.\s*shared\s*\.\s*open\b""",
+        """\bShareLink\b|\bLink\s*\(|\bUIApplication\s*\.\s*shared\s*\.\s*open\b|\.\s*open\s*\(""",
     )
 
     @Test
@@ -249,11 +250,14 @@ class NetworkRulesTest {
             "Link(destination: address) { Text(name) }",
             "ShareLink(item: prompt)",
             "UIApplication.shared.open(address)",
+            "application.open(address)",
+            "scene?.open(address, options: nil)",
         )
         val others = listOf(
             "NavigationLink(\"Settings\") { SettingsView() }",
             "Text(\"Link\")",
             "UIApplication.shared.isIdleTimerDisabled = true",
+            "door.opened(at: now)",
         )
 
         assertEquals(offenders, (offenders + others).filter { addressOrSharedTextInSwift.containsMatchIn(it) })
@@ -359,6 +363,7 @@ class NetworkRulesTest {
     fun `every other way of Android to connect is found, and a file of the device is not`() {
         val connections = listOf(
             "android.media.MediaPlayer().setDataSource(address)",
+            "android.media.MediaMetadataRetriever().setDataSource(address, headers)",
             "android.net.SSLCertificateSocketFactory.getDefault(0).createSocket(host, 443)",
             "java.nio.channels.SocketChannel.open()",
         )

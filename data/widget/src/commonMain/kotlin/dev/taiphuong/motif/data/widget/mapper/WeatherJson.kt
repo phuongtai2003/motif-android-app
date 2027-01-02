@@ -77,9 +77,10 @@ private fun ForecastHour.toJson() = JsonObject(
 
 internal fun parseForecast(json: String): Forecast? = parseSafely {
     val root = Json.parseToJsonElement(json).asObject()
+    require(root.member("version").asInt() == FORMAT_VERSION)
     Forecast(
         loadedAt = root.member("loadedAt").asTime(),
-        hours = root.list("hours").map { parseForecastHour(it.asObject()) },
+        hours = root.list("hours").map { parseForecastHour(it.asObject()) }.also { require(it.isNotEmpty()) },
     )
 }
 

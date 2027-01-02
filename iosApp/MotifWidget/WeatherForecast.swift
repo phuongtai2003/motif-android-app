@@ -8,6 +8,7 @@ private let secondsUntilOld = 3 * 3_600
 private let secondsOfOneFailure = 0.0..<60.0
 private let longestLoad: Duration = .seconds(5)
 private let largestAnswer = 65_536
+private let largestForecastFile = 65_536
 private let mostHours = 200
 private let secondsUntilYear10000 = 0...253_402_300_799
 private let possibleCelsius = -90.0...60.0
@@ -29,7 +30,8 @@ struct Forecast: Codable {
     let hours: [ForecastHour]
 
     var isUsable: Bool {
-        secondsUntilYear10000.contains(loadedAt) && hours.allSatisfy(\.isUsable)
+        version == formatVersion && secondsUntilYear10000.contains(loadedAt)
+            && !hours.isEmpty && hours.allSatisfy(\.isUsable)
     }
 
     func isFresh(at now: Date) -> Bool {
@@ -44,7 +46,8 @@ actor Forecasts {
     private var failures: [Int: Date] = [:]
 
     static func stored(for ready: ReadyWidget, in root: URL? = WidgetStorage.folder) -> Forecast? {
-        guard let forecast: Forecast = WidgetStorage.read(fileName(of: ready), in: root), forecast.isUsable
+        guard let forecast: Forecast = WidgetStorage.read(fileName(of: ready), upTo: largestForecastFile, in: root),
+              forecast.isUsable
         else { return nil }
         return forecast
     }

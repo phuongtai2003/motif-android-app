@@ -585,7 +585,7 @@ class KeepWidgetsRightTest {
     }
 
     @Test
-    fun `an old forecast is loaded after the stored hour was shown and before days are drawn ahead`() = runTest {
+    fun `an old forecast is loaded after the stored hour was shown and the days ahead were drawn`() = runTest {
         val repository = FakeHomeWidgetRepository()
         val lagoonWeather = sampleWidgets.first { it.blocks?.widget == WidgetKind.WEATHER }
         val weather = assertNotNull(repository.makeReady(lagoonWeather, WidgetSetup.Weather(copenhagen)))
@@ -595,22 +595,20 @@ class KeepWidgetsRightTest {
         repository.put(month.id, monthPlace)
         val home = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area), monthPlace to setOf(area)))
         var shownBeforeLoading = emptyList<PlaceId>()
-        var drawnBeforeLoading = emptyList<LocalDate>()
-        val painter = FakeWidgetPainter()
+        var daysDrawnBeforeLoading = 0
         val weatherService = FakeWeatherService(
             onForecast = {
                 shownBeforeLoading = home.updated.toList()
-                drawnBeforeLoading = painter.painted.map { it.third }
+                daysDrawnBeforeLoading = repository.keysOf(month.id, area).size
                 forecastLoadedAt(home.now)
             },
         )
 
-        keepWidgetsRight(home, repository, painter, weatherService) { dayZero }.invoke()
+        keepWidgetsRight(home, repository, FakeWidgetPainter(), weatherService) { dayZero }.invoke()
 
         assertEquals(setOf(place, monthPlace), shownBeforeLoading.toSet())
-        assertEquals(setOf(dayZero), drawnBeforeLoading.toSet())
+        assertEquals(40, daysDrawnBeforeLoading)
         assertEquals(place, home.updated.last())
-        assertEquals(40, repository.keysOf(month.id, area).size)
     }
 
     private fun keepWidgetsRight(

@@ -70,10 +70,11 @@ fun weatherWithoutForecast(cityName: String): WeatherTexts = WeatherTexts(
     sentence = "Weather in $cityName, no forecast",
 )
 
-private fun Instant.startOfHour(): Instant =
+internal fun Instant.startOfHour(): Instant =
     Instant.fromEpochSeconds(epochSeconds - epochSeconds.mod(1.hours.inWholeSeconds))
 
-private val Forecast.shownHours: List<ForecastHour> get() = hours.filter { it.start < loadedAt + timeUntilTooOld }
+private val Forecast.shownHours: List<ForecastHour>
+    get() = hours.filter { it.start + 1.hours <= loadedAt + timeUntilTooOld }
 
 private fun Forecast.hourAt(now: Instant): ForecastHour? =
     shownHours.find { it.start <= now && now < it.start + 1.hours }

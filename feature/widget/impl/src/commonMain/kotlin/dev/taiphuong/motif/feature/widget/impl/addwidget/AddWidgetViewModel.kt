@@ -154,7 +154,7 @@ internal class AddWidgetViewModel(
     }
 
     private fun pickCity(city: City) {
-        savedState[KEY_CITY] = city.name
+        if (city !in state.value.weather.places) return
         _state.update { it.copy(weather = WeatherUiState(city.name, city = city)) }
         loadForecast(city)
     }

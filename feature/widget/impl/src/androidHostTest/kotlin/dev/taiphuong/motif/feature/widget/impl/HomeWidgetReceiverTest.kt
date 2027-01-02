@@ -301,7 +301,7 @@ class HomeWidgetReceiverTest {
     fun `a weather widget also sets an alarm at the next hour of its forecast`() = runTest {
         val noon = forecastLoadedAt(now)
         val halfPast = noon.copy(hours = noon.hours.map { it.copy(start = it.start - 30.minutes) })
-        val lastHour = forecastLoadedAt(now - 7.days + 1.minutes)
+        val lastHour = forecastLoadedAt(now - 7.days + 1.hours)
         val tooOld = forecastLoadedAt(now - 8.days)
         val midnight = JavaInstant.parse("2027-05-15T00:00:00Z").toEpochMilli()
 

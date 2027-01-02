@@ -18,6 +18,7 @@ import dev.taiphuong.motif.domain.widget.model.skyOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -35,11 +36,22 @@ class WeatherNowTest {
     @Test
     fun `each hour of seven days shows its own value and then none`() {
         val firstHour = 10
-        val shown = (0..7 * 24).map { weatherIn(copenhagen, loadedAt + it.hours, forecast).temperature }
-        val after = weatherIn(copenhagen, loadedAt + (7 * 24 + 1).hours, forecast)
+        val shown = (0 until 7 * 24).map { weatherIn(copenhagen, loadedAt + it.hours, forecast).temperature }
+        val after = weatherIn(copenhagen, loadedAt + 7.days, forecast)
 
-        assertEquals((0..7 * 24).map { "${firstHour + it}°" }, shown)
+        assertEquals((0 until 7 * 24).map { "${firstHour + it}°" }, shown)
         assertEquals(noForecast, after)
+    }
+
+    @Test
+    fun `the last value ends with its hour and never later than seven days after loading`() {
+        val lastEnd = Instant.parse("2027-05-21T08:00:00Z")
+        val loadedAtFullHour = forecast.copy(loadedAt = lastEnd - 7.days)
+
+        listOf(forecast, loadedAtFullHour).forEach {
+            assertEquals("177°", weatherIn(copenhagen, lastEnd - 1.minutes, it).temperature)
+            assertEquals(noForecast, weatherIn(copenhagen, lastEnd, it))
+        }
     }
 
     @Test
@@ -83,7 +95,7 @@ class WeatherNowTest {
 
     @Test
     fun `the eighth day completes the high and low of the last hours but gives no next times`() {
-        val lastHour = weatherIn(copenhagen, Instant.parse("2027-05-21T08:30:00Z"), forecast)
+        val lastHour = weatherIn(copenhagen, Instant.parse("2027-05-21T07:30:00Z"), forecast)
 
         assertEquals("▲ 191°  ▼ 168°", lastHour.highAndLow)
         assertEquals(List(4) { WeatherHour("–", "", "–") }, lastHour.hours)
@@ -133,7 +145,7 @@ class WeatherNowTest {
     @Test
     fun `the weather changes when its hour ends and without an hour at the next full hour`() {
         val inKolkata = forecastFrom(Instant.parse("2027-05-13T18:30:00Z"), loadedAt)
-        val lastShownHour = Instant.parse("2027-05-21T08:00:00Z")
+        val lastShownHour = Instant.parse("2027-05-21T07:00:00Z")
         val afterSevenDays = Instant.parse("2027-05-22T09:12:00Z")
 
         assertEquals(Instant.parse("2027-05-14T13:00:00Z"), nextChangeOfWeather(hourInCopenhagen, forecast))

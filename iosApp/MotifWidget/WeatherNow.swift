@@ -68,7 +68,7 @@ struct WeatherWriter {
             )
         }
         let tooOldFrom = (forecast?.loadedAt ?? 0) + secondsUntilTooOld
-        shownHours = hours.filter { $0.forecast.start < tooOldFrom }
+        shownHours = hours.filter { $0.forecast.start + secondsPerHour <= tooOldFrom }
     }
 
     var changes: [Int] {

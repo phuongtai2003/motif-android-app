@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 
 class KeepForecastsFreshTest {
-    private val now = Instant.parse("2027-05-14T12:10:00Z")
+    private var now = Instant.parse("2027-05-14T12:10:00Z")
     private val newForecast = forecastLoadedAt(now)
     private val lagoonWeather = sampleWidgets.first { it.blocks?.widget == WidgetKind.WEATHER }
     private val repository = FakeHomeWidgetRepository()
@@ -81,7 +81,7 @@ class KeepForecastsFreshTest {
     }
 
     @Test
-    fun `the first failure ends the run and keeps the old forecast`() = runTest {
+    fun `the first failure ends the loading until the next hour and keeps the old forecast`() = runTest {
         val first = addWeather(copenhagen, listOf(PlaceId(1)))
         val second = addWeather(kolkata, listOf(PlaceId(2)))
         val old = forecastLoadedAt(now - 4.hours)
@@ -89,11 +89,29 @@ class KeepForecastsFreshTest {
         weatherService.onForecast = { null }
 
         keepForecastsFresh()
+        now = Instant.parse("2027-05-14T12:59:00Z")
+        keepForecastsFresh()
 
         assertEquals(listOf(copenhagen), weatherService.askedCities)
         assertEquals(old, repository.forecastOf(first))
         assertNull(repository.forecastOf(second))
         assertEquals(emptyList(), homeScreen.updated)
+
+        now = Instant.parse("2027-05-14T13:00:00Z")
+        keepForecastsFresh()
+        assertEquals(listOf(copenhagen, copenhagen), weatherService.askedCities)
+    }
+
+    @Test
+    fun `a failure does not stop the loading after the clock was set back`() = runTest {
+        addWeather(copenhagen, listOf(PlaceId(1)))
+        weatherService.onForecast = { null }
+        keepForecastsFresh()
+
+        now -= 3.hours
+        keepForecastsFresh()
+
+        assertEquals(2, weatherService.askedCities.size)
     }
 
     @Test
@@ -107,6 +125,7 @@ class KeepForecastsFreshTest {
         listOf(launch { keepForecastsFresh() }, launch { keepForecastsFresh() }).joinAll()
         assertEquals(1, weatherService.askedCities.size)
 
+        now += 1.hours
         keepForecastsFresh()
         assertEquals(2, weatherService.askedCities.size)
     }

@@ -853,6 +853,9 @@ class FileHomeWidgetRepositoryTest {
             FORECAST_OF_ONE_HOUR.replace("51", "5.1"),
             FORECAST_OF_ONE_HOUR.replace("\"loadedAt\":1810281600", "\"loadedAt\":1e300"),
             FORECAST_OF_ONE_HOUR.replace("\"start\":1810281600", "\"start\":-1"),
+            FORECAST_OF_ONE_HOUR.replace("\"version\":1", "\"version\":2"),
+            FORECAST_OF_ONE_HOUR.replace("\"version\":1,", ""),
+            """{"version":1,"loadedAt":1810281600,"hours":[]}""",
         ).forEach { damaged ->
             rawFileSystem.write(file) { writeUtf8(damaged) }
 
