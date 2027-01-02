@@ -14,6 +14,7 @@ import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.defaultTokens
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
@@ -28,6 +29,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -145,7 +147,7 @@ class AddWidgetViewModelTest {
         viewModel.onIntent(AddWidgetIntent.SetDay(LocalDate(2027, 6, 20)))
         viewModel.onIntent(AddWidgetIntent.Add)
 
-        val added = homeScreen.asked.single().first.recipe
+        val added = assertIs<HomeWidget>(homeScreen.asked.single().first).recipe
         assertEquals(defaultTokens["radius"], added.tokens["radius"])
         assertEquals(added, viewModel.state.value.previewRecipe)
     }
@@ -190,8 +192,9 @@ class AddWidgetViewModelTest {
         advanceUntilIdle()
 
         assertEquals(1, homeScreen.asked.size)
-        assertEquals(WidgetSetup.Countdown(picked), homeScreen.asked.single().first.setup)
-        val savedCaption = homeScreen.asked.single().first.recipe.blocks?.rows
+        val asked = assertIs<HomeWidget>(homeScreen.asked.single().first)
+        assertEquals(WidgetSetup.Countdown(picked), asked.setup)
+        val savedCaption = asked.recipe.blocks?.rows
             ?.flatMap { it.blocks }?.find { it.kind == BlockKind.CAPTION }?.value(0)
         assertEquals("until Kyoto", savedCaption)
         assertEquals(listOf<AddWidgetEffect>(AddWidgetEffect.Dismiss), effects)

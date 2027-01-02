@@ -2,14 +2,13 @@ package dev.taiphuong.motif.feature.widget.impl
 
 import android.graphics.Bitmap
 import dev.taiphuong.motif.core.render.widget.DayNames
-import dev.taiphuong.motif.core.render.widget.HomeWidgetPage
 import dev.taiphuong.motif.core.render.widget.LiveTexts
 import dev.taiphuong.motif.domain.widget.WidgetPainter
-import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
-import dev.taiphuong.motif.domain.widget.rule.daysLeftOn
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
+import dev.taiphuong.motif.feature.widget.impl.homescreen.WidgetCopyPage
 import dev.taiphuong.motif.feature.widget.impl.homescreen.phoneDayNames
 import dev.taiphuong.motif.feature.widget.impl.homescreen.phoneLanguage
 import dev.taiphuong.motif.feature.widget.impl.homescreen.phoneLocale
@@ -30,14 +29,14 @@ internal class OffScreenPainter(
     private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
     private val pngDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : WidgetPainter {
-    override suspend fun paint(widget: HomeWidget, area: WidgetArea, day: LocalDate): WidgetPage? =
+    override suspend fun paint(widget: WidgetCopy, area: WidgetArea, day: LocalDate): WidgetPage? =
         withTimeoutOrNull(LONGEST_PICTURE) { pageOrNull(widget, area, day, LiveTexts()) }
 
-    override suspend fun paintPreview(widget: HomeWidget, area: WidgetArea, day: LocalDate): WidgetPage? =
+    override suspend fun paintPreview(widget: WidgetCopy, area: WidgetArea, day: LocalDate): WidgetPage? =
         pageOrNull(widget, area, day, liveTexts = null)
 
     private suspend fun pageOrNull(
-        widget: HomeWidget,
+        widget: WidgetCopy,
         area: WidgetArea,
         day: LocalDate,
         liveTexts: LiveTexts?,
@@ -59,22 +58,13 @@ internal class OffScreenPainter(
     }
 
     private suspend fun draw(
-        widget: HomeWidget,
+        widget: WidgetCopy,
         area: WidgetArea,
         day: LocalDate,
         liveTexts: LiveTexts?,
         names: DayNames,
     ): Bitmap = withContext(mainDispatcher) {
-        display.draw {
-            HomeWidgetPage(
-                recipe = widget.recipe,
-                area = area,
-                day = day,
-                liveTexts = liveTexts,
-                daysLeft = widget.daysLeftOn(day),
-                names = names,
-            )
-        }
+        display.draw { WidgetCopyPage(widget, area, day, liveTexts, names) }
     }
 
     private fun Bitmap.toPng(): ByteArray {

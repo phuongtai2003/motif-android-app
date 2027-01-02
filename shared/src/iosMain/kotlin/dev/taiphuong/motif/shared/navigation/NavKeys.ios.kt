@@ -23,6 +23,7 @@ import dev.taiphuong.motif.feature.settings.api.AppearanceNavKey
 import dev.taiphuong.motif.feature.settings.api.ChooseModelNavKey
 import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
 import dev.taiphuong.motif.feature.widget.api.AddWidgetNavKey
+import dev.taiphuong.motif.feature.widget.api.DesignOfTheDayNavKey
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import kotlinx.serialization.modules.subclass
@@ -32,6 +33,7 @@ internal val savedNavKeys = SavedStateConfiguration {
         polymorphic(NavKey::class) {
             subclass(AddToCollectionNavKey::class)
             subclass(AddWidgetNavKey::class)
+            subclass(DesignOfTheDayNavKey::class)
             subclass(AiModelsNavKey::class)
             subclass(AppearanceNavKey::class)
             subclass(BenchmarkNavKey::class)

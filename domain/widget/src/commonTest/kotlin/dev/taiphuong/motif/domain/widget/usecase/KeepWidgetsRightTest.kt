@@ -11,10 +11,10 @@ import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.design.widget.readWidget
 import dev.taiphuong.motif.domain.widget.HomeScreen
-import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
@@ -578,6 +578,6 @@ class KeepWidgetsRightTest {
         assertNull(repository.keptPlaces)
     }
 
-    private fun pageOf(widget: HomeWidget, area: WidgetArea, day: LocalDate, language: String) =
+    private fun pageOf(widget: WidgetCopy, area: WidgetArea, day: LocalDate, language: String) =
         WidgetPage(area, widget.pageKeyOn(day, language), emptyList(), byteArrayOf(1))
 }

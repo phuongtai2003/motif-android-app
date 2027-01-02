@@ -5,12 +5,23 @@ import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.design.widget.blocksAt
+import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
+import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.rule.daysLeftOn
+import dev.taiphuong.motif.domain.widget.rule.designOn
 import dev.taiphuong.motif.feature.widget.impl.R
 import kotlinx.datetime.LocalDate
 
-internal fun Context.descriptionOf(widget: HomeWidget, day: LocalDate): String? = when (widget.kind) {
+internal fun Context.descriptionOf(widget: WidgetCopy, day: LocalDate): String? = when (widget) {
+    is HomeWidget -> descriptionOfKind(widget, day)
+
+    is DesignOfTheDay ->
+        widget.designOn(day)?.let { getString(R.string.widget_talkback_design_of_the_day, it.recipe.title) }
+            ?: getString(R.string.widget_talkback_no_design)
+}
+
+private fun Context.descriptionOfKind(widget: HomeWidget, day: LocalDate): String? = when (widget.kind) {
     WidgetKind.CLOCK, WidgetKind.DATE, WidgetKind.WEATHER -> null
 
     WidgetKind.COUNTDOWN -> {

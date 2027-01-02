@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.data.widget.mapper
 
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.domain.design.blocks.ARRANGED_TEMPLATE
 import dev.taiphuong.motif.domain.design.blocks.Block
 import dev.taiphuong.motif.domain.design.blocks.BlockArrangement
@@ -12,6 +13,8 @@ import dev.taiphuong.motif.domain.design.model.TokenSpec
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.sharedTokens
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.widget.model.DayDesign
+import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.LiveText
@@ -19,6 +22,7 @@ import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.TextPicture
 import dev.taiphuong.motif.domain.widget.model.TextPlate
+import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.WidgetDay
 import dev.taiphuong.motif.domain.widget.model.WidgetDays
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
@@ -37,6 +41,7 @@ import kotlinx.serialization.json.longOrNull
 
 private const val FORMAT_VERSION = 1
 private const val MAX_ASKED = 3
+private const val DESIGN_OF_THE_DAY = "DESIGN_OF_THE_DAY"
 
 internal data class HomeIndex(
     val nextId: Long = 1L,
@@ -45,7 +50,7 @@ internal data class HomeIndex(
     val places: Map<PlaceId, HomeWidgetId> = emptyMap(),
 ) {
     fun withReady(id: HomeWidgetId): HomeIndex = copy(
-        nextId = id.value + 1L,
+        nextId = maxOf(nextId, id.value + 1L),
         ready = id,
         asked = (asked.filterNot { it == id } + id).takeLast(MAX_ASKED),
     )
@@ -92,36 +97,77 @@ internal fun parseHomeIndex(json: String): HomeIndex? = parseSafely {
     HomeIndex(nextId = nextId, ready = ready, asked = asked, places = places)
 }
 
-internal fun HomeWidget.toJson(): String = JsonObject(
+internal fun WidgetCopy.toJson(): String = when (this) {
+    is HomeWidget -> toWidgetJson()
+    is DesignOfTheDay -> toWidgetJson()
+}.toString()
+
+private fun HomeWidget.toWidgetJson() = JsonObject(
     buildMap {
         put("version", JsonPrimitive(FORMAT_VERSION))
-        put("template", JsonPrimitive(recipe.template))
-        put("title", JsonPrimitive(recipe.title))
-        put("slots", JsonObject(recipe.slots.mapValues { (_, v) -> JsonPrimitive(v) }))
-        put("tokens", JsonObject(recipe.tokens.mapValues { (_, v) -> v.toJson() }))
-        put("tags", JsonArray(recipe.tags.map(::JsonPrimitive)))
-        recipe.blocks?.let { put("blocks", it.toJson()) }
+        putAll(recipe.toJson())
         (setup as? WidgetSetup.Countdown)?.let { put("day", JsonPrimitive(it.day.toString())) }
     },
-).toString()
+)
 
-internal fun parseHomeWidget(id: HomeWidgetId, json: String): HomeWidget? = parseSafely {
+private fun DesignOfTheDay.toWidgetJson() = JsonObject(
+    mapOf(
+        "version" to JsonPrimitive(FORMAT_VERSION),
+        "firstDay" to JsonPrimitive(firstDay.toString()),
+        "designs" to JsonArray(designs.map { it.toJson() }),
+    ),
+)
+
+private fun DayDesign.toJson() = JsonObject(
+    mapOf(
+        "id" to JsonPrimitive(id.value),
+        "recipe" to recipe.toJson(),
+    ),
+)
+
+private fun Recipe.toJson() = JsonObject(
+    buildMap {
+        put("template", JsonPrimitive(template))
+        put("title", JsonPrimitive(title))
+        put("slots", JsonObject(slots.mapValues { (_, v) -> JsonPrimitive(v) }))
+        put("tokens", JsonObject(tokens.mapValues { (_, v) -> v.toJson() }))
+        put("tags", JsonArray(tags.map(::JsonPrimitive)))
+        blocks?.let { put("blocks", it.toJson()) }
+    },
+)
+
+internal fun parseWidgetCopy(id: HomeWidgetId, json: String): WidgetCopy? = parseSafely {
     val root = Json.parseToJsonElement(json).asObject()
-    val template = root["template"]?.asText() ?: ARRANGED_TEMPLATE
-    val title = root.text("title")
-    val slots = root["slots"]?.asObject()?.mapValues { (_, v) -> v.asText() }.orEmpty()
-    val tokens = root["tokens"]?.asObject()?.entries?.mapNotNull { (name, value) ->
-        tokenValue(name, value)?.let { name to it }
-    }?.toMap().orEmpty()
-    val tags = root["tags"]?.asList()?.map { it.asText() }.orEmpty()
-    val blocks = parseBlocks(root.obj("blocks"))
-    val setup = root["day"]?.asText()?.let { WidgetSetup.Countdown(LocalDate.parse(it)) } ?: WidgetSetup.None
-    HomeWidget(
-        id = id,
-        recipe = Recipe(template, title, slots, tokens, tags, blocks),
-        setup = setup,
-    )
+    if ("designs" in root) parseDesignOfTheDay(id, root) else parseHomeWidget(id, root)
 }
+
+private fun parseHomeWidget(id: HomeWidgetId, root: JsonObject) = HomeWidget(
+    id = id,
+    recipe = parseRecipe(root),
+    setup = root["day"]?.asText()?.let { WidgetSetup.Countdown(LocalDate.parse(it)) } ?: WidgetSetup.None,
+)
+
+private fun parseDesignOfTheDay(id: HomeWidgetId, root: JsonObject) = DesignOfTheDay(
+    id = id,
+    designs = root.list("designs").map { parseDayDesign(it.asObject()) },
+    firstDay = LocalDate.parse(root.text("firstDay")),
+)
+
+private fun parseDayDesign(root: JsonObject) = DayDesign(
+    id = DesignId(root.member("id").asLong()),
+    recipe = parseRecipe(root.obj("recipe")),
+)
+
+private fun parseRecipe(root: JsonObject) = Recipe(
+    template = root["template"]?.asText() ?: ARRANGED_TEMPLATE,
+    title = root.text("title"),
+    slots = root["slots"]?.asObject()?.mapValues { (_, v) -> v.asText() }.orEmpty(),
+    tokens = root["tokens"]?.asObject()?.entries?.mapNotNull { (name, value) ->
+        tokenValue(name, value)?.let { name to it }
+    }?.toMap().orEmpty(),
+    tags = root["tags"]?.asList()?.map { it.asText() }.orEmpty(),
+    blocks = root["blocks"]?.asObject()?.let(::parseBlocks),
+)
 
 internal data class StoredPiece(
     val name: LiveTextName,
@@ -152,11 +198,11 @@ internal fun parsePage(json: String): ParsedPage? = parseSafely {
     ParsedPage(texts, pieces)
 }
 
-internal fun daysToJson(widget: HomeWidget, days: WidgetDays): String = JsonObject(
+internal fun daysToJson(widget: WidgetCopy, days: WidgetDays): String = JsonObject(
     mapOf(
         "version" to JsonPrimitive(FORMAT_VERSION),
-        "title" to JsonPrimitive(widget.recipe.title),
-        "kind" to JsonPrimitive(widget.kind.name),
+        "title" to JsonPrimitive(widget.title),
+        "kind" to JsonPrimitive(widget.kindName()),
         "background" to JsonPrimitive(days.background),
         "textColor" to JsonPrimitive(days.textColor),
         "areas" to JsonArray(
@@ -165,6 +211,11 @@ internal fun daysToJson(widget: HomeWidget, days: WidgetDays): String = JsonObje
         "days" to JsonArray(days.days.map { it.toJson() }),
     ),
 ).toString()
+
+private fun WidgetCopy.kindName(): String = when (this) {
+    is HomeWidget -> kind.name
+    is DesignOfTheDay -> DESIGN_OF_THE_DAY
+}
 
 private fun BlockArrangement.toJson(): JsonObject = JsonObject(
     buildMap {

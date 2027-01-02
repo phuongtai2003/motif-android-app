@@ -10,7 +10,12 @@ import dev.taiphuong.motif.core.ui.previewDesigns
 internal fun LibraryPreview() {
     MotifTheme(darkTheme = false) {
         LibraryContent(
-            state = LibraryUiState(cells = previewDesigns, tags = listOf("calm", "warm"), isLoading = false),
+            state = LibraryUiState(
+                cells = previewDesigns,
+                tags = listOf("calm", "warm"),
+                isLoading = false,
+                showsDesignOfTheDay = true,
+            ),
             selectedDesign = null,
             onIntent = {},
         )

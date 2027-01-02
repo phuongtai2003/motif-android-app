@@ -2,6 +2,7 @@ package dev.taiphuong.motif.shared.start
 
 import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.model.ColorTheme
+import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.core.testing.fake.FakeAppearanceRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
@@ -16,7 +17,10 @@ import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeScreen
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeWidgetRepository
 import dev.taiphuong.motif.core.testing.fake.widget.FakeWidgetPainter
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.core.testing.fixture.smallModel
+import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.DesignStorage
 import dev.taiphuong.motif.domain.design.repository.DesignStorageState
 import dev.taiphuong.motif.domain.generation.engine.EngineSettings
@@ -33,8 +37,15 @@ import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import dev.taiphuong.motif.domain.taste.usecase.StartNewDay
 import dev.taiphuong.motif.domain.widget.HomeScreen
+import dev.taiphuong.motif.domain.widget.model.DayDesign
+import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
+import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.PlaceId
+import dev.taiphuong.motif.domain.widget.model.WidgetCopy
+import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
+import dev.taiphuong.motif.domain.widget.usecase.FollowSavedDesigns
 import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
+import dev.taiphuong.motif.domain.widget.usecase.ObserveDesignsOfTheDay
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -46,9 +57,13 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -76,6 +91,8 @@ class MainViewModelTest {
 
     private var today = LocalDate(2026, 12, 30)
 
+    private val viewModels = mutableListOf<MainViewModel>()
+
     private fun TestScope.readySession() =
         ModelSession(engine, FakeModelRepository(readyModels = listOf(smallModel)), backgroundScope)
 
@@ -89,6 +106,7 @@ class MainViewModelTest {
         keepWidgetsRight: Lazy<KeepWidgetsRight> = lazy {
             KeepWidgetsRight(FakeHomeScreen(), FakeHomeWidgetRepository(), FakeWidgetPainter()) { today }
         },
+        followSavedDesigns: Lazy<FollowSavedDesigns> = lazy { followSavedDesigns(designs) },
         waitsForStart: Boolean = true,
     ) = MainViewModel(
         appearanceRepository,
@@ -100,7 +118,20 @@ class MainViewModelTest {
         designRepository,
         lazy { startNewDay(tasteSettings) },
         keepWidgetsRight,
-    ).also { viewModel -> if (waitsForStart) viewModel.state.first { it.startScreen != null } }
+        followSavedDesigns,
+    ).also { viewModel ->
+        viewModels += viewModel
+        if (waitsForStart) viewModel.state.first { it.startScreen != null }
+    }
+
+    private fun followSavedDesigns(
+        designs: DesignRepository,
+        widgets: HomeWidgetRepository = FakeHomeWidgetRepository(),
+    ) = FollowSavedDesigns(
+        ObserveDesignsOfTheDay(designs, FakeTemplateRepository(listOf(musicCard03))),
+        widgets,
+        KeepWidgetsRight(FakeHomeScreen(), widgets, FakeWidgetPainter()) { today },
+    ) { today }
 
     private fun startNewDay(tasteSettings: TasteSettingsRepository): StartNewDay {
         val planFeedPage = PlanFeedPage(
@@ -121,7 +152,10 @@ class MainViewModelTest {
     fun replaceMainDispatcher() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
     @AfterTest
-    fun resetMainDispatcher() = Dispatchers.resetMain()
+    fun endViewModelsAndResetMainDispatcher() = runTest {
+        viewModels.forEach { it.viewModelScope.coroutineContext.job.cancelAndJoin() }
+        Dispatchers.resetMain()
+    }
 
     @Test
     fun `a new mode keeps the theme of each mode`() = runTest {
@@ -649,13 +683,172 @@ class MainViewModelTest {
         assertEquals(place, updated.await())
     }
 
+    @Test
+    fun `saved designs are followed once after Try again opens the database`() = runTest {
+        val watched = WatchedDesigns(designs)
+        val storage = unreadableStorage()
+        val viewModel = viewModel(designStorage = storage, followSavedDesigns = lazy { followSavedDesigns(watched) })
+        assertEquals(0, watched.timesObserved.value)
+
+        storage.state = DesignStorageState.Ready
+        viewModel.onIntent(MainIntent.TryAgain)
+
+        viewModel.assertFollowsOnce(watched)
+    }
+
+    @Test
+    fun `saved designs are followed once after a fresh start`() = runTest {
+        val watched = WatchedDesigns(designs)
+        val viewModel = viewModel(
+            designStorage = unreadableStorage(),
+            followSavedDesigns = lazy { followSavedDesigns(watched) },
+        )
+
+        viewModel.onIntent(MainIntent.StartFresh)
+
+        viewModel.assertFollowsOnce(watched)
+    }
+
+    @Test
+    fun `saved designs are followed once from onboarding on`() = runTest {
+        val watched = WatchedDesigns(designs)
+        val tasteSettings = FakeTasteSettingsRepository(OnboardingStep.WELCOME)
+        val viewModel = viewModel(
+            tasteSettings = tasteSettings,
+            followSavedDesigns = lazy { followSavedDesigns(watched) },
+        )
+
+        tasteSettings.setStep(OnboardingStep.DONE)
+
+        viewModel.assertFollowsOnce(watched)
+    }
+
+    @Test
+    fun `a design that is saved after the app was left still reaches the design of the day`() = runTest {
+        val changed = CompletableDeferred<DesignOfTheDay>()
+        val storedWidgets = FakeHomeWidgetRepository()
+        val widgets = object : HomeWidgetRepository by storedWidgets {
+            override suspend fun changeDesigns(widget: DesignOfTheDay) =
+                storedWidgets.changeDesigns(widget).also { changed.complete(widget) }
+        }
+        widgets.makeDesignOfTheDayReady(emptyList(), today)
+        designs.setDesigns(listOf(sampleDesign(1, "Tidal Glass")))
+        val viewModel = viewModel(followSavedDesigns = lazy { followSavedDesigns(designs, widgets) })
+        viewModel.onIntent(MainIntent.EnterApp)
+
+        viewModel.onIntent(MainIntent.LeaveApp)
+        designs.save(DesignId(1))
+
+        assertEquals(listOf(DesignId(1)), changed.await().designs.map { it.id })
+    }
+
+    @Test
+    fun `a removal that could not be written is made before the widgets are drawn when Motif is opened`() = runTest {
+        val failed = CompletableDeferred<Unit>()
+        val changed = CompletableDeferred<DesignOfTheDay>()
+        val storedWidgets = FakeHomeWidgetRepository()
+        storedWidgets.makeDesignOfTheDayReady(dayDesigns(1), today)
+        val keepRight = lazy { KeepWidgetsRight(FakeHomeScreen(), storedWidgets, FakeWidgetPainter()) { today } }
+        val widgets = object : HomeWidgetRepository by storedWidgets {
+            override suspend fun changeDesigns(widget: DesignOfTheDay): Boolean {
+                if (failed.complete(Unit)) return false
+                assertFalse(keepRight.isInitialized())
+                return storedWidgets.changeDesigns(widget).also { changed.complete(widget) }
+            }
+        }
+        val follow = lazy { followSavedDesigns(designs, widgets) }
+        val viewModel = viewModel(keepWidgetsRight = keepRight, followSavedDesigns = follow)
+        failed.await()
+
+        viewModel.onIntent(MainIntent.EnterApp)
+
+        assertEquals(emptyList(), changed.await().designs)
+    }
+
+    @Test
+    fun `saved designs are not read when Motif is opened with an unreadable database`() = runTest {
+        val watched = WatchedDesigns(designs)
+        val widgets = FakeHomeWidgetRepository()
+        widgets.makeDesignOfTheDayReady(dayDesigns(1), today)
+        val keepRight = lazy { KeepWidgetsRight(FakeHomeScreen(), widgets, FakeWidgetPainter()) { today } }
+        val viewModel = viewModel(
+            designStorage = unreadableStorage(),
+            keepWidgetsRight = keepRight,
+            followSavedDesigns = lazy { followSavedDesigns(watched, widgets) },
+        )
+
+        viewModel.onIntent(MainIntent.EnterApp)
+
+        assertTrue(keepRight.isInitialized())
+        assertEquals(0, watched.timesObserved.value)
+    }
+
+    @Test
+    fun `Start fresh empties the design of the day before the database is deleted`() = runTest {
+        val widgets = FakeHomeWidgetRepository()
+        widgets.makeDesignOfTheDayReady(dayDesigns(1), today)
+        val copiesAtDeletion = CompletableDeferred<List<WidgetCopy>>()
+        val storage = object : DesignStorage by unreadableStorage() {
+            override suspend fun startFresh(): DesignStorageState {
+                copiesAtDeletion.complete(widgets.widgets())
+                return DesignStorageState.Ready
+            }
+        }
+        val viewModel =
+            viewModel(designStorage = storage, followSavedDesigns = lazy { followSavedDesigns(designs, widgets) })
+
+        viewModel.onIntent(MainIntent.StartFresh)
+
+        assertEquals(DesignOfTheDay(HomeWidgetId(1), emptyList(), today), copiesAtDeletion.await().single())
+    }
+
+    @Test
+    fun `Start fresh updates the home screen also when the database stays unreadable`() = runTest {
+        val place = PlaceId(1)
+        val updated = CompletableDeferred<PlaceId>()
+        val homeScreen = object : HomeScreen by FakeHomeScreen(currentPlaces = mapOf(place to emptySet())) {
+            override suspend fun update(place: PlaceId) {
+                updated.complete(place)
+            }
+        }
+        val storage = object : DesignStorage by unreadableStorage() {
+            override suspend fun startFresh() = DesignStorageState.Unreadable
+        }
+        val viewModel = viewModel(
+            designStorage = storage,
+            keepWidgetsRight = lazy {
+                KeepWidgetsRight(homeScreen, FakeHomeWidgetRepository(), FakeWidgetPainter()) { today }
+            },
+        )
+
+        viewModel.onIntent(MainIntent.StartFresh)
+
+        assertEquals(place, updated.await())
+    }
+
+    private fun dayDesigns(vararg numbers: Long): List<DayDesign> =
+        numbers.map { DayDesign(DesignId(it), sampleDesign(it, "Design $it").recipe) }
+
     private suspend fun MainViewModel.awaitStartScreen(startScreen: StartScreen) =
         state.first { it.startScreen == startScreen }
+
+    private suspend fun MainViewModel.assertFollowsOnce(watched: WatchedDesigns) {
+        watched.timesObserved.first { it > 0 }
+        listOf(MainIntent.EnterApp, MainIntent.LeaveApp, MainIntent.EnterApp).forEach(::onIntent)
+        assertEquals(1, watched.timesObserved.value)
+    }
 
     private suspend fun ModelSession.replyToFeed() =
         reply(EngineSettings(), "a page", seed = 1, requestedBy = RequestedBy.FEED)
 
     private fun unreadableStorage() = FakeDesignStorage(DesignStorageState.Unreadable)
+
+    private class WatchedDesigns(private val designs: DesignRepository) : DesignRepository by designs {
+        val timesObserved = MutableStateFlow(0)
+
+        override fun observeSavedDesigns(): Flow<List<Design>> =
+            designs.observeSavedDesigns().onStart { timesObserved.update { it + 1 } }
+    }
 
     private class SilentModelRepository(repository: ModelRepository = FakeModelRepository()) :
         ModelRepository by repository {

@@ -9,7 +9,9 @@ import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.taste.model.DesignRating
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
+import dev.taiphuong.motif.domain.widget.HomeScreen
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
+import dev.taiphuong.motif.feature.widget.api.DesignOfTheDayNavKey
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,8 +25,9 @@ internal class LibraryViewModel(
     private val designRepository: DesignRepository,
     templateRepository: TemplateRepository,
     private val rateDesign: RateDesign,
+    homeScreen: HomeScreen,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(LibraryUiState())
+    private val _state = MutableStateFlow(LibraryUiState(showsDesignOfTheDay = homeScreen.kinds.isNotEmpty()))
     val state: StateFlow<LibraryUiState> = _state.asStateFlow()
     private val _effects = Channel<LibraryEffect>(Channel.BUFFERED)
     val effects: Flow<LibraryEffect> = _effects.receiveAsFlow()
@@ -47,6 +50,7 @@ internal class LibraryViewModel(
             is LibraryIntent.AddToCollection -> send(LibraryEffect.Navigate(AddToCollectionNavKey(intent.id)))
             is LibraryIntent.SelectTag -> _state.update { it.showing(savedCells, intent.tag) }
             is LibraryIntent.ShowView -> send(LibraryEffect.ShowView(intent.key))
+            LibraryIntent.OpenDesignOfTheDay -> send(LibraryEffect.Navigate(DesignOfTheDayNavKey))
         }
     }
 

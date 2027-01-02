@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.feature.widget.impl.homescreen
 
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeWidgetRepository
+import dev.taiphuong.motif.core.testing.fake.widget.FakeWidgetPainter
 import dev.taiphuong.motif.core.testing.fixture.sampleWidgets
 import dev.taiphuong.motif.core.testing.fixture.slowMonth
 import dev.taiphuong.motif.core.testing.fixture.strawberryClock
@@ -9,18 +10,21 @@ import dev.taiphuong.motif.domain.design.blocks.defaultTokens
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.design.widget.readWidget
-import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetCopy
+import dev.taiphuong.motif.domain.widget.model.WidgetDay
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
 import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
+import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
 import dev.taiphuong.motif.feature.widget.api.PhoneWidgets
+import dev.taiphuong.motif.feature.widget.impl.savedDesigns
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -188,6 +192,49 @@ class IosHomeScreenTest {
     }
 
     @Test
+    fun `days of the design of the day name another design each day for 400 days`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val today = LocalDate(2027, 5, 14)
+        val homeScreen = IosHomeScreen(repository, FakePhoneWidgets(), today = { today })
+        val widget = assertNotNull(repository.makeDesignOfTheDayReady(savedDesigns, today))
+        storeAllAreas(repository, widget, today, "en-US")
+
+        homeScreen.askToAdd(widget, WidgetPage(WidgetArea(338, 160), PageKey("design 7"), emptyList(), byteArrayOf(1)))
+        homeScreen.update(PlaceId(widget.id.value.toInt()))
+
+        val saved = assertNotNull(repository.savedDays[widget.id])
+        assertEquals(0xFF1B1431.toInt(), saved.background)
+        assertEquals(0xFFF4EEFF.toInt(), saved.textColor)
+        assertEquals(402, saved.days.size)
+        assertEquals(WidgetDay(today, PageKey("design 7"), emptyMap(), "Design of the day, Night Train"), saved.days[2])
+        assertEquals(
+            WidgetDay(LocalDate(2027, 5, 15), PageKey("design 6"), emptyMap(), "Design of the day, Biscuit Alert"),
+            saved.days[3],
+        )
+        assertEquals(saved.days[2].page, saved.days[9].page)
+        assertEquals(7, saved.days.map { it.page }.toSet().size)
+    }
+
+    @Test
+    fun `the design of the day without a design has the colors of an empty widget`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val today = LocalDate(2027, 5, 14)
+        val homeScreen = IosHomeScreen(repository, FakePhoneWidgets(), today = { today })
+        val widget = assertNotNull(repository.makeDesignOfTheDayReady(emptyList(), today))
+        val place = PlaceId(widget.id.value.toInt())
+        repository.put(widget.id, place)
+        storeAllAreas(repository, widget, today, "en-US")
+
+        homeScreen.update(place)
+
+        val saved = assertNotNull(repository.savedDays[widget.id])
+        assertEquals(0xFFFFFFFF.toInt(), saved.background)
+        assertEquals(0xFF000000.toInt(), saved.textColor)
+        assertEquals(setOf(PageKey("none")), saved.days.map { it.page }.toSet())
+        assertEquals(setOf("Save a design first"), saved.days.map { it.sentence }.toSet())
+    }
+
+    @Test
     fun `date words follow Vietnamese phone language`() = runTest {
         val repository = FakeHomeWidgetRepository()
         val today = LocalDate(2027, 1, 2)
@@ -303,6 +350,37 @@ class IosHomeScreenTest {
     }
 
     @Test
+    fun `places keeps the design of the day when it is older than the newest ten and not picked`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        repository.makeDesignOfTheDayReady(savedDesigns, LocalDate(2027, 5, 14))
+        repeat(11) { repository.makeReady(strawberryClock, WidgetSetup.None) }
+        val homeScreen = IosHomeScreen(repository, FakePhoneWidgets(), today = { LocalDate(2027, 5, 14) })
+
+        assertEquals((listOf(1) + (3..12)).map(::PlaceId).toSet(), homeScreen.places().keys)
+    }
+
+    @Test
+    fun `after a removal the days come back without the removed design and iOS reads them`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val today = LocalDate(2027, 5, 14)
+        val widget = assertNotNull(repository.makeDesignOfTheDayReady(savedDesigns, today))
+        repository.put(widget.id, PlaceId(widget.id.value.toInt()))
+        val phoneWidgets = FakePhoneWidgets(picked = listOf(widget.id.value))
+        val homeScreen = IosHomeScreen(repository, phoneWidgets, today = { today }, currentLanguage = { "en-US" })
+        val keepWidgetsRight = KeepWidgetsRight(homeScreen, repository, FakeWidgetPainter()) { today }
+        keepWidgetsRight()
+        phoneWidgets.reloads = 0
+
+        repository.changeDesigns(widget.copy(designs = savedDesigns.drop(1)))
+        assertNull(repository.savedDays[widget.id])
+        keepWidgetsRight()
+
+        val pages = assertNotNull(repository.savedDays[widget.id]).days.map { it.page }.toSet()
+        assertEquals((1..6).map { PageKey("design $it") }.toSet(), pages)
+        assertTrue(phoneWidgets.reloads > 0)
+    }
+
+    @Test
     fun `cleanUp asks iOS before repository cleanup keeps newest ten plus picked and skips deletion on null`() =
         runTest {
             val baseRepository = FakeHomeWidgetRepository()
@@ -371,7 +449,7 @@ class IosHomeScreenTest {
 
     private suspend fun storeAllAreas(
         repository: FakeHomeWidgetRepository,
-        widget: HomeWidget,
+        widget: WidgetCopy,
         day: LocalDate,
         language: String,
     ) {

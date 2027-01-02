@@ -36,3 +36,11 @@ final class dev.taiphuong.motif.feature.widget.api/AddWidgetNavKey : androidx.na
         final fun serializer(): kotlinx.serialization/KSerializer<dev.taiphuong.motif.feature.widget.api/AddWidgetNavKey> // dev.taiphuong.motif.feature.widget.api/AddWidgetNavKey.Companion.serializer|serializer(){}[0]
     }
 }
+
+final object dev.taiphuong.motif.feature.widget.api/DesignOfTheDayNavKey : androidx.navigation3.runtime/NavKey, kotlinx.serialization.internal/SerializerFactory { // dev.taiphuong.motif.feature.widget.api/DesignOfTheDayNavKey|null[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.taiphuong.motif.feature.widget.api/DesignOfTheDayNavKey.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.taiphuong.motif.feature.widget.api/DesignOfTheDayNavKey.hashCode|hashCode(){}[0]
+    final fun serializer(): kotlinx.serialization/KSerializer<dev.taiphuong.motif.feature.widget.api/DesignOfTheDayNavKey> // dev.taiphuong.motif.feature.widget.api/DesignOfTheDayNavKey.serializer|serializer(){}[0]
+    final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // dev.taiphuong.motif.feature.widget.api/DesignOfTheDayNavKey.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    final fun toString(): kotlin/String // dev.taiphuong.motif.feature.widget.api/DesignOfTheDayNavKey.toString|toString(){}[0]
+}

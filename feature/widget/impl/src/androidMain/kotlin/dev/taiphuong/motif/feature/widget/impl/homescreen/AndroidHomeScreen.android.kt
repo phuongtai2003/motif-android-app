@@ -11,11 +11,11 @@ import android.widget.RemoteViews
 import androidx.core.os.BundleCompat
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.widget.HomeScreen
-import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.today
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
@@ -65,7 +65,7 @@ internal class AndroidHomeScreen(
         manager.getAppWidgetIds(receiver).associate { PlaceId(it) to areasOf(PlaceId(it)) }
     }
 
-    override suspend fun askToAdd(widget: HomeWidget, preview: WidgetPage): Boolean = withContext(dispatcher) {
+    override suspend fun askToAdd(widget: WidgetCopy, preview: WidgetPage): Boolean = withContext(dispatcher) {
         if (!manager.isRequestPinAppWidgetSupported) return@withContext false
         val placesBefore = placeIds()
         val extras = Bundle().apply {
@@ -127,7 +127,7 @@ internal class AndroidHomeScreen(
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
     )
 
-    private suspend fun pagesOf(widget: HomeWidget, place: PlaceId, day: LocalDate): List<DecodedPage> {
+    private suspend fun pagesOf(widget: WidgetCopy, place: PlaceId, day: LocalDate): List<DecodedPage> {
         val key = widget.pageKeyOn(day, language)
         val drawnAreas = repository.areasOf(widget.id, key)
         val reportedAreas = areasOf(place).ifEmpty { drawnAreas }

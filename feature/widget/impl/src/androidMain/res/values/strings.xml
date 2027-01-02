@@ -7,4 +7,6 @@
     <string name="widget_talkback_month">Month, %1$s %2$s, %3$s</string>
     <string name="widget_talkback_progress">Progress, %1$s%% of %2$s</string>
     <string name="widget_talkback_quote">Quote, %1$s</string>
+    <string name="widget_talkback_design_of_the_day">Design of the day, %1$s</string>
+    <string name="widget_talkback_no_design">Save a design first</string>
 </resources>

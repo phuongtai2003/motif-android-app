@@ -40,6 +40,7 @@ import dev.taiphuong.motif.feature.settings.impl.navigation.appearanceEntry
 import dev.taiphuong.motif.feature.settings.impl.navigation.chooseModelEntry
 import dev.taiphuong.motif.feature.settings.impl.navigation.settingsEntry
 import dev.taiphuong.motif.feature.widget.impl.navigation.addWidgetEntry
+import dev.taiphuong.motif.feature.widget.impl.navigation.designOfTheDayEntry
 import dev.taiphuong.motif.shared.start.DatabaseErrorContent
 import dev.taiphuong.motif.shared.start.MainIntent
 import dev.taiphuong.motif.shared.start.StartScreen
@@ -105,6 +106,7 @@ private fun Screens(startKey: NavKey, showDeveloperTools: Boolean) {
             aiModelsEntry(navigator)
             chooseModelEntry(navigator)
             addWidgetEntry(navigator)
+            designOfTheDayEntry(navigator)
         }
     }
 }

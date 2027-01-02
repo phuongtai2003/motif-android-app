@@ -101,7 +101,7 @@ sealed interface WidgetSetup {
 
 // :feature:widget:api (new)
 @Serializable data class AddWidgetNavKey(val designId: DesignId) : NavKey
-// The design of the day comes with part 6, which adds its own kind and key
+@Serializable data object DesignOfTheDayNavKey : NavKey   // part 6, no kind of its own
 ```
 
 Files and weather are in `:data:widget`, the drawing in `:core:render`, the widget code of both platforms in `:feature:widget:impl`. On iOS a second target in `iosApp/` holds one small Swift file that shows pictures and texts.
