@@ -193,9 +193,9 @@ Approved: the first option of each. Pictures: `evidence/part-5/plan/`.
 
 Pull request 1:
 
-- [ ] Review
-- [ ] Testing
-- [ ] Security testing
+- [x] Review
+- [x] Testing
+- [x] Security testing
 
 Pull request 2:
 
