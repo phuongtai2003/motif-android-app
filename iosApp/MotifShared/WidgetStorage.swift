@@ -21,6 +21,7 @@ struct WidgetSheet: Decodable {
     let textColor: Int
     let areas: [[Int]]
     let days: [WidgetDayEntry]
+    let weather: WeatherPlace?
 }
 
 struct WidgetDayEntry: Decodable {
@@ -41,6 +42,7 @@ struct WidgetLiveText: Decodable {
     let baseline: CGFloat
     let width: CGFloat
     let isCentered: Bool
+    let number: Int?
 
     var isUsable: Bool {
         width >= 0

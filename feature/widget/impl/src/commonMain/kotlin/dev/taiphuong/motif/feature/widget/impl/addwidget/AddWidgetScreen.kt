@@ -39,7 +39,9 @@ import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.core.navigation.CollectEffects
 import dev.taiphuong.motif.core.render.widget.HomeWidgetPage
 import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.widget.EXAMPLE_DAYS_LEFT
 import dev.taiphuong.motif.domain.design.widget.weekday
+import dev.taiphuong.motif.domain.widget.model.WeatherTexts
 import dev.taiphuong.motif.feature.widget.impl.Res
 import dev.taiphuong.motif.feature.widget.impl.component.ByHandSteps
 import dev.taiphuong.motif.feature.widget.impl.component.WideWidgetCard
@@ -91,8 +93,10 @@ internal fun AddWidgetContent(
             when (state.step) {
                 AddWidgetStep.COUNTDOWN -> CountdownForm(state, previewRecipe, onIntent)
 
+                AddWidgetStep.CITY -> WeatherForm(state, previewRecipe, snackbarHostState, onIntent)
+
                 AddWidgetStep.BY_HAND -> ByHandSteps(byHandTexts(previewRecipe.title)) {
-                    WidgetPreviewCard(previewRecipe, state.today, state.previewDaysLeft)
+                    WidgetPreviewCard(previewRecipe, state.today, state.previewDaysLeft, state.weather.texts)
                 }
             }
         }
@@ -109,11 +113,7 @@ internal fun AddWidgetContent(
 
 @Composable
 private fun CountdownForm(state: AddWidgetUiState, previewRecipe: Recipe, onIntent: (AddWidgetIntent) -> Unit) {
-    Text(
-        text = stringResource(Res.string.widget_add_to_home_screen),
-        style = MaterialTheme.typography.titleLarge,
-        modifier = Modifier.semantics { heading() },
-    )
+    SheetTitle()
     WidgetPreviewCard(previewRecipe, state.today, state.previewDaysLeft)
     OutlinedTextField(
         value = state.text,
@@ -123,18 +123,41 @@ private fun CountdownForm(state: AddWidgetUiState, previewRecipe: Recipe, onInte
         singleLine = true,
     )
     DayRow(day = state.day, onClick = { onIntent(AddWidgetIntent.OpenCalendar) })
-    Button(
-        onClick = { onIntent(AddWidgetIntent.Add) },
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        enabled = state.canAdd,
-    ) {
-        Text(stringResource(Res.string.widget_add))
-    }
+    AddButton(isEnabled = state.canAdd, onClick = { onIntent(AddWidgetIntent.Add) })
 }
 
 @Composable
-private fun WidgetPreviewCard(recipe: Recipe, today: LocalDate, daysLeft: Int) = WideWidgetCard { area, modifier ->
-    HomeWidgetPage(recipe, area, day = today, liveTexts = null, modifier = modifier, daysLeft = daysLeft)
+internal fun SheetTitle() = Text(
+    text = stringResource(Res.string.widget_add_to_home_screen),
+    style = MaterialTheme.typography.titleLarge,
+    modifier = Modifier.semantics { heading() },
+)
+
+@Composable
+internal fun AddButton(isEnabled: Boolean, onClick: () -> Unit) = Button(
+    onClick = onClick,
+    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+    enabled = isEnabled,
+) {
+    Text(stringResource(Res.string.widget_add))
+}
+
+@Composable
+internal fun WidgetPreviewCard(
+    recipe: Recipe,
+    today: LocalDate,
+    daysLeft: Int = EXAMPLE_DAYS_LEFT,
+    weather: WeatherTexts? = null,
+) = WideWidgetCard { area, modifier ->
+    HomeWidgetPage(
+        recipe = recipe,
+        area = area,
+        day = today,
+        liveTexts = null,
+        modifier = modifier,
+        daysLeft = daysLeft,
+        weather = weather,
+    )
 }
 
 @Composable

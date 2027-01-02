@@ -427,16 +427,12 @@ class ReelViewModelTest {
 
     @Test
     fun `there is no Add to home screen for a card or for a widget kind that the phone does not show`() {
-        val weather = Design(DesignId(10), sampleWidgets.first { it.blocks?.widget == WidgetKind.WEATHER })
         val clock = Design(DesignId(11), strawberryClock)
         val month = Design(DesignId(12), sampleWidgets.first { it.blocks?.widget == WidgetKind.MONTH })
-        designs.setDesigns(listOf(fiveDesigns.first(), weather, clock, month))
+        designs.setDesigns(listOf(fiveDesigns.first(), clock, month))
 
         val cardState = reel(opened = 1).state.value
         assertFalse(checkNotNull(cardState.shownDesign).showsAddToHomeScreen(cardState.widgetKinds))
-
-        val weatherState = reel(opened = 10).state.value
-        assertFalse(checkNotNull(weatherState.shownDesign).showsAddToHomeScreen(weatherState.widgetKinds))
 
         val clockState = reel(opened = 11).state.value
         assertTrue(checkNotNull(clockState.shownDesign).showsAddToHomeScreen(clockState.widgetKinds))
@@ -454,7 +450,7 @@ class ReelViewModelTest {
     }
 
     @Test
-    fun `Add to home screen shows for every widget kind except weather`() {
+    fun `Add to home screen shows for every widget kind`() {
         val dateRecipe = Recipe(
             template = ARRANGED_TEMPLATE,
             title = "Olive Day",
@@ -472,12 +468,11 @@ class ReelViewModelTest {
             kind to Design(DesignId(20L + index), recipe)
         }
         designs.setDesigns(byKind.map { it.second })
-        homeScreen.kinds = WidgetKind.entries.toSet() - WidgetKind.WEATHER
 
         byKind.forEach { (kind, design) ->
             val state = reel(opened = design.id.value).state.value
             val shown = checkNotNull(state.shownDesign).showsAddToHomeScreen(state.widgetKinds)
-            assertEquals(kind != WidgetKind.WEATHER, shown, "Unexpected button visibility for $kind")
+            assertTrue(shown, "No button for $kind")
         }
     }
 
@@ -520,10 +515,11 @@ class ReelViewModelTest {
     }
 
     @Test
-    fun `by hand and countdown open the AddWidget sheet and failure shows a message`() = runTest {
+    fun `by hand and countdown and weather open the AddWidget sheet and failure shows a message`() = runTest {
         val clock = Design(DesignId(11), strawberryClock)
         val countdown = Design(DesignId(12), sampleWidgets.first { it.blocks?.widget == WidgetKind.COUNTDOWN })
-        designs.setDesigns(listOf(clock, countdown))
+        val weather = Design(DesignId(13), sampleWidgets.first { it.blocks?.widget == WidgetKind.WEATHER })
+        designs.setDesigns(listOf(clock, countdown, weather))
 
         homeScreen.acceptsPin = false
         val clockViewModel = reel(opened = 11)
@@ -536,6 +532,13 @@ class ReelViewModelTest {
         val countdownEffects = effectsOf(countdownViewModel)
         countdownViewModel.onIntent(ReelIntent.AddToHomeScreen)
         assertEquals(listOf<ReelEffect>(ReelEffect.Navigate(AddWidgetNavKey(countdown.id))), countdownEffects)
+
+        val askedBefore = homeScreen.asked.size
+        val weatherViewModel = reel(opened = 13)
+        val weatherEffects = effectsOf(weatherViewModel)
+        weatherViewModel.onIntent(ReelIntent.AddToHomeScreen)
+        assertEquals(listOf<ReelEffect>(ReelEffect.Navigate(AddWidgetNavKey(weather.id))), weatherEffects)
+        assertEquals(askedBefore, homeScreen.asked.size)
 
         widgetRepository.canStore = false
         val failedViewModel = reel(opened = 11)

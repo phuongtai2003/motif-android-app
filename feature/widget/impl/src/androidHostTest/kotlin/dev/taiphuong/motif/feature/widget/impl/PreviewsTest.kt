@@ -3,6 +3,7 @@ package dev.taiphuong.motif.feature.widget.impl
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import dev.taiphuong.motif.feature.widget.impl.addwidget.AddWeatherWidgetPreview
 import dev.taiphuong.motif.feature.widget.impl.addwidget.AddWidgetPreview
 import dev.taiphuong.motif.feature.widget.impl.designoftheday.DesignOfTheDayPreview
 import org.junit.Rule
@@ -23,6 +24,14 @@ class PreviewsTest {
 
         composeRule.onNodeWithText("Add to home screen").assertIsDisplayed()
         composeRule.onNodeWithText("Sunday, 20 June 2027").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the preview of AddWidget for weather shows the chosen city without Koin`() {
+        composeRule.setContent { AddWeatherWidgetPreview() }
+
+        composeRule.onNodeWithText("City").assertIsDisplayed()
+        composeRule.onNodeWithText("Weather data by Open-Meteo.com").assertIsDisplayed()
     }
 
     @Test

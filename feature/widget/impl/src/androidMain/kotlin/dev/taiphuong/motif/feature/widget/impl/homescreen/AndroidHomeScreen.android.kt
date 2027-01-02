@@ -11,23 +11,32 @@ import android.widget.RemoteViews
 import androidx.core.os.BundleCompat
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.widget.HomeScreen
+import dev.taiphuong.motif.domain.widget.model.City
+import dev.taiphuong.motif.domain.widget.model.Forecast
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.PlaceId
+import dev.taiphuong.motif.domain.widget.model.WeatherTexts
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.today
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
 import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
+import dev.taiphuong.motif.domain.widget.rule.nextChangeOfWeather
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
+import dev.taiphuong.motif.domain.widget.rule.weatherAt
+import dev.taiphuong.motif.domain.widget.rule.weatherCity
 import dev.taiphuong.motif.feature.widget.impl.ACTION_ADDED
 import dev.taiphuong.motif.feature.widget.impl.EXTRA_HOME_WIDGET
 import dev.taiphuong.motif.feature.widget.impl.HomeWidgetReceiver
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+import kotlin.time.toJavaInstant
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,6 +58,7 @@ internal class AndroidHomeScreen(
     private val nextDayAlarm: NextDayAlarm,
     private val isInFront: StateFlow<Boolean> = MutableStateFlow(true),
     private val today: () -> LocalDate = ::today,
+    private val now: () -> Instant = Clock.System::now,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : HomeScreen {
     private val receiver = ComponentName(context, HomeWidgetReceiver::class.java)
@@ -57,9 +67,14 @@ internal class AndroidHomeScreen(
     private val oneUpdateAtATime = Mutex()
 
     override val kinds: Set<WidgetKind> =
-        if (managerOrNull != null) WidgetKind.entries.toSet() - WidgetKind.WEATHER else emptySet()
+        if (managerOrNull != null) WidgetKind.entries.toSet() else emptySet()
 
     override val language: String get() = phoneLanguage()
+
+    override val widgetsLoadForecasts: Boolean = false
+
+    override fun weatherNow(city: City, forecast: Forecast?): WeatherTexts =
+        weatherAt(now(), forecast, city, phoneUsesFahrenheit(), context.phoneUsesTwelveHours())
 
     override suspend fun places(): Map<PlaceId, Set<WidgetArea>> = withContext(dispatcher) {
         manager.getAppWidgetIds(receiver).associate { PlaceId(it) to areasOf(PlaceId(it)) }
@@ -86,7 +101,7 @@ internal class AndroidHomeScreen(
             val contents = when (val found = repository.widgetAt(place)) {
                 is WidgetAtPlace.Found -> {
                     val day = today()
-                    views.bestFirst(found.widget, pagesOf(found.widget, place, day), day)
+                    views.bestFirst(found.widget, pagesOf(found.widget, place, day), day, weatherOf(found.widget))
                 }
 
                 WidgetAtPlace.None -> sequenceOf(views.empty())
@@ -98,6 +113,13 @@ internal class AndroidHomeScreen(
     }
 
     override suspend fun showUpdates() = Unit
+
+    private suspend fun weatherOf(widget: WidgetCopy): WeatherTexts? {
+        val city = widget.weatherCity ?: return null
+        val forecast = repository.forecastOf(widget.id)
+        nextDayAlarm.scheduleHour(nextChangeOfWeather(now(), forecast).toJavaInstant())
+        return weatherNow(city, forecast)
+    }
 
     private suspend fun didQuestionStay(): Boolean {
         val leftFront = withTimeoutOrNull(QUESTION_OPEN_TIMEOUT) { isInFront.first { !it } } != null

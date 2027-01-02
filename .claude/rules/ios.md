@@ -31,7 +31,9 @@ All need Xcode.
 - **Database:** only `KeychainPassphrase` names the Keychain, and only `EncryptedDriver` names SQLCipher. No other SQLite is linked.
 - **C headers:** only `litertlm.def` and `sqlcipher.def`, with the headers they name today.
 - **New version of the engine or SQLCipher:** set the version in `libs.versions.toml` and two new SHA-256 sums in `IosLibraries.kt`: of the archive, and of all files. The second is printed inside the `.xcframework` (SQLCipher with only its two iOS slices) by `find * -type f ! -name .DS_Store | xargs shasum -a 256 | LC_ALL=C sort | shasum -a 256`. A new engine also needs new `cacheSizeInBytes` in `models.json`. Then run the engine benchmark.
-- **Xcode project:** `iosApp` and `MotifWidget` (`dev.taiphuong.motif.widget`) share one App Group (`group.dev.taiphuong.motif`). No team, signing, network exceptions or URL types, and no logging or network in Swift (`IosProjectRulesTest`).
+- **Xcode project:** `iosApp` and `MotifWidget` (`dev.taiphuong.motif.widget`) share one App Group (`group.dev.taiphuong.motif`). No team, signing, network exceptions or URL types, and no logging in Swift (`IosProjectRulesTest`).
+- **Network in Swift:** only `WeatherForecast.swift`, because the weather widget loads its forecast while Motif is closed (`NetworkRulesTest`).
+- **Same weather twice:** who changes `WeatherNow.kt` also changes `WeatherNow.swift`.
 - **Swift files:** read files with `FileManager.contents(atPath:)`, because `NetworkRulesTest` forbids `Data(contentsOf:)`.
 
 ## Pictures

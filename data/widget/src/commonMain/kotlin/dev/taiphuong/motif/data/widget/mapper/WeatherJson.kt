@@ -3,6 +3,7 @@ package dev.taiphuong.motif.data.widget.mapper
 import dev.taiphuong.motif.domain.widget.model.City
 import dev.taiphuong.motif.domain.widget.model.Forecast
 import dev.taiphuong.motif.domain.widget.model.ForecastHour
+import dev.taiphuong.motif.domain.widget.model.Sky
 import kotlin.time.Instant
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -23,6 +24,25 @@ internal fun City.toJson(): JsonObject = JsonObject(
         "latitude" to JsonPrimitive(latitude),
         "longitude" to JsonPrimitive(longitude),
         "timeZone" to JsonPrimitive(timeZone),
+    ),
+)
+
+internal fun City.toJsonWithSkies(): JsonObject = JsonObject(
+    mapOf(
+        "name" to JsonPrimitive(name),
+        "latitude" to JsonPrimitive(latitude),
+        "longitude" to JsonPrimitive(longitude),
+        "timeZone" to JsonPrimitive(timeZone),
+        "skies" to JsonArray(Sky.entries.map { it.toJson() }),
+    ),
+)
+
+private fun Sky.toJson() = JsonObject(
+    mapOf(
+        "codes" to JsonArray(codes.map(::JsonPrimitive)),
+        "day" to JsonPrimitive(day),
+        "night" to JsonPrimitive(night),
+        "words" to JsonPrimitive(words),
     ),
 )
 

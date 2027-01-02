@@ -8,11 +8,14 @@ import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.design.widget.blocksAt
 import dev.taiphuong.motif.domain.widget.HomeScreen
+import dev.taiphuong.motif.domain.widget.model.City
 import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
+import dev.taiphuong.motif.domain.widget.model.Forecast
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.PlaceId
+import dev.taiphuong.motif.domain.widget.model.WeatherTexts
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.WidgetDay
@@ -25,9 +28,13 @@ import dev.taiphuong.motif.domain.widget.rule.daysLeftOn
 import dev.taiphuong.motif.domain.widget.rule.designOn
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
 import dev.taiphuong.motif.domain.widget.rule.recipeOn
+import dev.taiphuong.motif.domain.widget.rule.weatherAt
+import dev.taiphuong.motif.domain.widget.rule.weatherCity
 import dev.taiphuong.motif.feature.widget.api.PhoneWidgets
 import kotlin.coroutines.resume
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.DateTimeUnit
@@ -50,10 +57,16 @@ internal class IosHomeScreen(
     private val phoneWidgets: PhoneWidgets,
     private val today: () -> LocalDate = ::today,
     private val currentLanguage: () -> String = ::phoneLanguage,
+    private val now: () -> Instant = Clock.System::now,
 ) : HomeScreen {
-    override val kinds: Set<WidgetKind> = WidgetKind.entries.toSet() - WidgetKind.WEATHER
+    override val kinds: Set<WidgetKind> = WidgetKind.entries.toSet()
 
     override val language: String get() = currentLanguage()
+
+    override val widgetsLoadForecasts: Boolean = true
+
+    override fun weatherNow(city: City, forecast: Forecast?): WeatherTexts =
+        weatherAt(now(), forecast, city, phoneUsesFahrenheit(), phoneUsesTwelveHours())
 
     override suspend fun places(): Map<PlaceId, Set<WidgetArea>> =
         keptCopies().associate { PlaceId(it.id.value.toInt()) to phoneAreas.toSet() }
@@ -75,6 +88,7 @@ internal class IosHomeScreen(
             background = recipe?.toDesignTokens()?.bg?.toArgb() ?: WHITE,
             textColor = recipe?.textColorOnBackground()?.toArgb() ?: BLACK,
             days = widget.daysAhead(day, activeLanguage),
+            weather = widget.weatherCity,
         )
         repository.saveDays(widget.id, days)
     }

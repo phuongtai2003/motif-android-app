@@ -1,7 +1,10 @@
 package dev.taiphuong.motif.feature.widget.impl.homescreen
 
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeWidgetRepository
+import dev.taiphuong.motif.core.testing.fake.widget.FakeWeatherService
 import dev.taiphuong.motif.core.testing.fake.widget.FakeWidgetPainter
+import dev.taiphuong.motif.core.testing.fixture.copenhagen
+import dev.taiphuong.motif.core.testing.fixture.forecastLoadedAt
 import dev.taiphuong.motif.core.testing.fixture.sampleWidgets
 import dev.taiphuong.motif.core.testing.fixture.slowMonth
 import dev.taiphuong.motif.core.testing.fixture.strawberryClock
@@ -22,6 +25,8 @@ import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
 import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
+import dev.taiphuong.motif.domain.widget.rule.weatherAt
+import dev.taiphuong.motif.domain.widget.usecase.KeepForecastsFresh
 import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
 import dev.taiphuong.motif.feature.widget.api.PhoneWidgets
 import dev.taiphuong.motif.feature.widget.impl.savedDesigns
@@ -31,12 +36,14 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import platform.Foundation.NSLocale
 
 class IosHomeScreenTest {
     private val expectedAreas = setOf(WidgetArea(160, 160), WidgetArea(338, 160), WidgetArea(338, 354))
@@ -48,6 +55,7 @@ class IosHomeScreenTest {
         tags = listOf("earthy"),
         blocks = checkNotNull(readWidget("art: 🌿", WidgetKind.DATE)),
     )
+    private val sampleDay = LocalDate(2027, 5, 14)
     private val countdownRecipe = sampleWidgets.first { it.blocks?.widget == WidgetKind.COUNTDOWN }
     private val progressRecipe = sampleWidgets.first { it.blocks?.widget == WidgetKind.PROGRESS }
     private val quoteRecipe = Recipe(
@@ -65,19 +73,57 @@ class IosHomeScreenTest {
     )
 
     @Test
-    fun `shows all widget kinds except weather and asks by hand`() = runTest {
+    fun `shows all widget kinds and asks by hand`() = runTest {
         val repository = FakeHomeWidgetRepository()
         val phoneWidgets = FakePhoneWidgets()
         val homeScreen = IosHomeScreen(repository, phoneWidgets, today = { LocalDate(2027, 5, 14) })
         val widget = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
         val preview = WidgetPage(WidgetArea(338, 160), PageKey("always"), emptyList(), byteArrayOf(1))
 
-        assertEquals(WidgetKind.entries.toSet() - WidgetKind.WEATHER, homeScreen.kinds)
+        assertEquals(WidgetKind.entries.toSet(), homeScreen.kinds)
         assertFalse(homeScreen.askToAdd(widget, preview))
         assertEquals(WidgetAtPlace.Found(widget), repository.widgetAt(PlaceId(widget.id.value.toInt())))
 
         homeScreen.showUpdates()
         assertEquals(1, phoneWidgets.reloads)
+    }
+
+    @Test
+    fun `the days of a weather widget name its city and other kinds name none`() = runTest {
+        val repository = FakeHomeWidgetRepository()
+        val homeScreen = IosHomeScreen(repository, FakePhoneWidgets(), today = { sampleDay })
+        val lagoonWeather = sampleWidgets.first { it.blocks?.widget == WidgetKind.WEATHER }
+        val weather = assertNotNull(repository.makeReady(lagoonWeather, WidgetSetup.Weather(copenhagen)))
+        val clock = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        listOf(weather, clock).forEach {
+            repository.put(it.id, PlaceId(it.id.value.toInt()))
+            storeAllAreas(repository, it, sampleDay, homeScreen.language)
+            homeScreen.update(PlaceId(it.id.value.toInt()))
+        }
+
+        assertEquals(copenhagen, assertNotNull(repository.savedDays[weather.id]).weather)
+        assertNull(assertNotNull(repository.savedDays[clock.id]).weather)
+    }
+
+    @Test
+    fun `Motif leaves the forecasts to the widgets and shows the weather of now as the phone writes it`() {
+        val now = Instant.parse("2027-05-14T12:10:00Z")
+        val homeScreen = IosHomeScreen(FakeHomeWidgetRepository(), FakePhoneWidgets(), now = { now })
+        val forecast = forecastLoadedAt(now)
+
+        assertTrue(homeScreen.widgetsLoadForecasts)
+        assertEquals(
+            weatherAt(now, forecast, copenhagen, phoneUsesFahrenheit(), phoneUsesTwelveHours()),
+            homeScreen.weatherNow(copenhagen, forecast),
+        )
+    }
+
+    @Test
+    fun `the unit and the clock follow the country of the phone`() {
+        val countries = listOf("en_US", "en_GB", "de_DE", "fr_CA").map(::NSLocale)
+
+        assertEquals(listOf(true, false, false, false), countries.map(::phoneUsesFahrenheit))
+        assertEquals(listOf(true, false, false, false), countries.map(::phoneUsesTwelveHours))
     }
 
     @Test
@@ -367,7 +413,9 @@ class IosHomeScreenTest {
         repository.put(widget.id, PlaceId(widget.id.value.toInt()))
         val phoneWidgets = FakePhoneWidgets(picked = listOf(widget.id.value))
         val homeScreen = IosHomeScreen(repository, phoneWidgets, today = { today }, currentLanguage = { "en-US" })
-        val keepWidgetsRight = KeepWidgetsRight(homeScreen, repository, FakeWidgetPainter()) { today }
+        val keepForecastsFresh = KeepForecastsFresh(homeScreen, repository, FakeWeatherService())
+        val keepWidgetsRight =
+            KeepWidgetsRight(homeScreen, repository, FakeWidgetPainter(), keepForecastsFresh) { today }
         keepWidgetsRight()
         phoneWidgets.reloads = 0
 

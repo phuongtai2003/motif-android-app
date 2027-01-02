@@ -7,6 +7,7 @@ import dev.taiphuong.motif.domain.widget.model.Forecast
 import dev.taiphuong.motif.domain.widget.model.ForecastHour
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.WeatherTexts
+import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.model.skyOf
 import kotlin.math.roundToInt
@@ -50,9 +51,14 @@ fun weatherAt(
     )
 }
 
+fun nextChangeOfWeather(now: Instant, forecast: Forecast?): Instant =
+    (forecast?.hourAt(now)?.start ?: now.startOfHour()) + 1.hours
+
+val WidgetCopy.weatherCity: City? get() = ((this as? HomeWidget)?.setup as? WidgetSetup.Weather)?.city
+
 fun HomeWidget.weatherWithoutForecast(): WeatherTexts? {
     if (kind != WidgetKind.WEATHER) return null
-    return weatherWithoutForecast(cityName = (setup as? WidgetSetup.Weather)?.city?.name ?: title)
+    return weatherWithoutForecast(cityName = weatherCity?.name ?: title)
 }
 
 fun weatherWithoutForecast(cityName: String): WeatherTexts = WeatherTexts(
@@ -63,6 +69,9 @@ fun weatherWithoutForecast(cityName: String): WeatherTexts = WeatherTexts(
     hours = List(NEXT_TIMES) { timeWithoutForecast },
     sentence = "Weather in $cityName, no forecast",
 )
+
+private fun Instant.startOfHour(): Instant =
+    Instant.fromEpochSeconds(epochSeconds - epochSeconds.mod(1.hours.inWholeSeconds))
 
 private val Forecast.shownHours: List<ForecastHour> get() = hours.filter { it.start < loadedAt + timeUntilTooOld }
 

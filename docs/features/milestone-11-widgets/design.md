@@ -30,7 +30,7 @@ Library, Saved ── Design of the day ─────────────�
 | Clock, countdown | Text, small picture, value | Value on the left, picture on the right | Large picture, text, value |
 | Date | Weekday, month, day, small picture | Day on a colored panel, weekday and month beside it | Large day |
 | Month | The calendar | Weekday and day beside the calendar | Text and calendar |
-| Weather | City, sky, temperature, high and low | The same, larger | With the next four times of day |
+| Weather | City, sky, temperature, high and low, "14:00 · Open-Meteo.com" | The same, larger | With the next four times of day |
 | Progress | Ring | Percent and bar | Ring and bar |
 | Quote | Line, small picture | Line beside the picture | Large picture and line |
 | Design of the day | The design | The design and its name | The design |

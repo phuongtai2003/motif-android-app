@@ -57,7 +57,7 @@ interface WeatherService {
     suspend fun forecastFor(city: City): Forecast?                              // null: no connection or no usable answer
 }
 fun weatherAt(now: Instant, forecast: Forecast?, city: City, isFahrenheit: Boolean, usesTwelveHours: Boolean): WeatherTexts
-class KeepForecastsFresh(homeScreen, repository, weatherService, clock) { suspend operator fun invoke() }
+class KeepForecastsFresh(homeScreen, repository, weatherService, now) { suspend operator fun invoke() }
 
 // :domain:widget, changed
 data class Weather(val city: City) : WidgetSetup                                // of HomeWidget, never of DesignOfTheDay
@@ -71,6 +71,7 @@ interface HomeScreen {
     fun weatherNow(city: City, forecast: Forecast?): WeatherTexts               // with the phone's unit and clock
 }
 class WidgetDays(/* as today */ val weather: City? = null)
+interface WidgetPainter { suspend fun paintPreview(/* as today */ weather: WeatherTexts? = null): WidgetPage }
 
 // :data:widget, new
 internal interface WeatherConnection { suspend fun read(address: String): String? }
@@ -79,7 +80,7 @@ internal class OpenMeteoWeatherService(connection, now, searchAddress, forecastA
 
 ```swift
 struct WeatherPlace: Decodable     // the city of days.json, and a table: code to sky, by day, by night and in words
-enum Forecasts { static func current(for: ReadyWidget, place: WeatherPlace, now: Date) async -> Forecast? }
+actor Forecasts { func current(for: ReadyWidget, place: WeatherPlace, now: Date) async -> Forecast? }
 ```
 
 ## What goes online
@@ -116,7 +117,7 @@ enum Forecasts { static func current(for: ReadyWidget, place: WeatherPlace, now:
 
 **Android:** an alarm at the next start of an hour of the forecast, up to 10 minutes late. Each run first shows the stored hour, then loads. The first failure ends the loading until the next hour. Where the phone deletes alarms, Android's own hourly update comes up to 1 hour 45 minutes late.
 
-**iPhone:** the widget gives iOS one entry for each hour of the forecast and "–" after them. iOS asks again after 3 hours, after a failure in one, and when Motif opens.
+**iPhone:** the widget gives iOS one entry for each hour of the forecast and "–" after them. iOS asks again after 3 hours, after a failure in one, and when Motif opens. A failure counts for all sizes of a copy, for a minute.
 
 **Stored** in the folder of the widget copy, and deleted with it: city and position in `widget.json`, the last forecast in `forecast.json`, on iPhone in the App Group, with the city also in `days.json`. Nothing in the backup, a log or the database. A saved state holds only the typed text.
 
@@ -137,18 +138,18 @@ Hidden: `kinds` still leaves weather out.
 
 - [x] 1. `:domain:widget`: `model/Weather.kt`, `repository/WeatherService.kt`, `rule/WeatherNow.kt` (new), `model/HomeWidget.kt`*, `model/LiveText.kt`, `rule/DaysLeft.kt`, `repository/HomeWidgetRepository.kt`*. In `core/testing` `FakeHomeWidgetRepository.kt`* (AC-10)
 - [x] 2. `:data:widget`: `weather/` with `OpenMeteoWeatherService.kt`, `WeatherConnection.kt`, `HttpWeatherConnection.android.kt`, `UrlSessionWeatherConnection.ios.kt` (new), `mapper/` `JsonParts.kt`, `WeatherJson.kt`, `OpenMeteoJson.kt` (new), `WidgetJson.kt`*, `repository/FileHomeWidgetRepository.kt`*, both `di/WidgetDataModule`. Without the backup flag the folder counts as missing (AC-10, AC-11)
-- [x] 3. `:core:render`: `widget/` `WeatherWidget.kt` with the city's name (the folder is full), `WidgetView.kt`, `WidgetParts.kt`, `HomeWidgetPage.kt`, `pieces/TextPieces.kt` (sky in the emoji font, or the mono font shows a black sign on iPhone), `blocks/` `BlockText.kt`, `touching/NavigationBlock.kt`, `reading/` `PictureBlock.kt` and `CaptionBlock.kt`. Sizes come from the widest value, "000°", never from today's (AC-10)
+- [x] 3. `:core:render`: `widget/` `WeatherWidget.kt` with the city's name (the folder is full), `WidgetView.kt`, `WidgetParts.kt`, `HomeWidgetPage.kt`, `pieces/TextPieces.kt` (sky in the emoji font), `blocks/` `BlockText.kt`, `touching/NavigationBlock.kt`, `reading/` `PictureBlock.kt` and `CaptionBlock.kt`. Sizes come from the widest value, "000°", never from today's (AC-10)
 - [x] 4. `:feature:widget:impl`: `homescreen/` `WidgetCopyPage.kt`*, `WidgetViews.android.kt`*, `WrittenText.android.kt`, `IosWidgetPainter.ios.kt`*, and three layouts `widget_text_*_normal.xml` (new). The four next times share their small pictures: 73 MB, not 132 (AC-10)
 - [x] 5. `NetworkRulesTest`: two more files may connect. New: no file names the phone's location. The Swift rule finds `NSURLConnection`, CFNetwork, streams and sockets. "Network" in `conventions.md`, the line of `:data:widget` in `project-overview.md` (AC-11)
 
 ### Pull request 2: `milestone-11/5b-weather-sheet`, on top of 1
 
-- [ ] 6. `:domain:widget`: `usecase/KeepForecastsFresh.kt` (new, one run at a time), `KeepWidgetsRight.kt`*, `AddWidget.kt`*, `model/AddWidgetResult.kt`, `model/WidgetDays.kt`, `HomeScreen.kt`*, `di/WidgetDomainModule.kt`*. `FakeHomeScreen.kt`*, `FakeWeatherService.kt` (new). `:data:widget`: the city in `days.json`, `WidgetJson.kt`* (AC-10, AC-11)
-- [ ] 7. Android: `homescreen/PhoneWeather.android.kt` (new), `AndroidHomeScreen`*, `WidgetViews`*, `WidgetDescription`*, `NextDayAlarm`, and `HomeWidgetReceiver` (AC-10, AC-11)
-- [ ] 8. iPhone, Kotlin: `IosHomeScreen`*, `PhoneLanguage.ios.kt` with unit and clock, because only this file may use Foundation (AC-10)
-- [ ] 9. iPhone, Swift: `MotifShared/WeatherPlace.swift`, `MotifWidget/WeatherForecast.swift` (new), `WidgetStorage.swift`, `Design.swift`* (the city tells two weather widgets apart), `WidgetEntries.swift`, `MotifWidget.swift`*. Stop while reading at 64 KB: the trial code checked it too late. Entries begin at the forecast's own hours, because those of Kolkata start at half past. `NetworkRulesTest` allows `WeatherForecast.swift`, and only it, and `ios.md` says so (AC-10, AC-11)
-- [ ] 10. The sheet: `addwidget/WeatherForm.kt` (new), its contract, ViewModel, screen* and preview, `di/WidgetFeatureModule.kt`*, `strings.xml`*. `:feature:detail:impl`: `ReelContract.kt`, `ReelViewModel.kt`. `DesignOfTheDayViewModel.kt`* names each result. `NetworkRulesTest` allows one file to open one address (AC-11)
-- [ ] 11. Docs that would be wrong: "Network" in `conventions.md`, "Weather has no..." in `plan.md`, the weather row in `design.md` (decision 2), the sheet, "Widgets on Android" and the gap of decision 8 in `project-overview.md`, ticks
+- [x] 6. `:domain:widget`: `usecase/KeepForecastsFresh.kt` (new, one run at a time), `KeepWidgetsRight.kt`*, `AddWidget.kt`*, `model/AddWidgetResult.kt`, `model/WidgetDays.kt`, `HomeScreen.kt`*, `di/WidgetDomainModule.kt`*. `FakeHomeScreen.kt`*, `FakeWeatherService.kt` (new). `:data:widget`: the city in `days.json`, `WidgetJson.kt`* (AC-10, AC-11)
+- [x] 7. Android: `homescreen/PhoneWeather.android.kt` (new), `AndroidHomeScreen`*, `WidgetViews`*, `WidgetDescription`*, `NextDayAlarm`, and `HomeWidgetReceiver` (AC-10, AC-11)
+- [x] 8. iPhone, Kotlin: `IosHomeScreen`*, `PhoneLanguage.ios.kt` with unit and clock (AC-10)
+- [x] 9. iPhone, Swift: `MotifShared/WeatherPlace.swift`, `MotifWidget/` `WeatherForecast.swift`, `WeatherNow.swift` (new), `WidgetStorage.swift`, `Design.swift`* (the city tells two weather widgets apart), `WidgetEntries.swift`, `MotifWidget.swift`*. Entries begin at the forecast's own hours: those of Kolkata start at half past. `NetworkRulesTest` allows `WeatherForecast.swift`, and only it, and `ios.md` says so (AC-10, AC-11)
+- [x] 10. The sheet: `addwidget/` `WeatherForm.kt`, `WeatherCredit.kt` (new), its contract, ViewModel, screen* and preview, `di/WidgetFeatureModule.kt`*, `strings.xml`*. `:feature:detail:impl`: `ReelContract.kt`, `ReelViewModel.kt`. `DesignOfTheDayViewModel.kt`* names each result. `NetworkRulesTest` allows one file to open one address (AC-11)
+- [x] 11. Docs that would be wrong: "Network" in `conventions.md`, "Weather has no..." in `plan.md`, the weather row in `design.md` (decision 2), the sheet, "Widgets on Android" and the gap of decision 8 in `project-overview.md`, ticks
 
 ## Test cases
 
@@ -180,7 +181,7 @@ Approved: the first option of each. Pictures: `evidence/part-5/plan/`.
 7. **One last request after removing an iPhone widget** is accepted.
 8. **A gap in AC-10:** after Motif was swiped away, some Android phones run nothing until it is opened. The old hour then stays, also after 7 days. Month and countdown have the same gap.
 
-**New texts:** the line of decision 2, the sentence for TalkBack and "Weather in Copenhagen, no forecast", "Weather in Copenhagen" in "Edit Widget", and nine words from clear sky to thunderstorm.
+**New texts:** the line of decision 2, the sentence for TalkBack and "Weather in Copenhagen, no forecast", "Weather in Copenhagen" in "Edit Widget", "Loading", "No app on this phone can open the page.", and nine words from clear sky to thunderstorm.
 
 ## Risks
 

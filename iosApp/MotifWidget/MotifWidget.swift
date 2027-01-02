@@ -6,8 +6,10 @@ private let renderScale: CGFloat = 3
 private let defaultWhiteArgb = -1
 private let defaultBlackArgb = -16_777_216
 
+private let privacySensitiveKinds: Set = ["COUNTDOWN", "QUOTE", "WEATHER", "DESIGN_OF_THE_DAY"]
+
 func isPrivacySensitiveKind(_ kind: String?) -> Bool {
-    kind == "COUNTDOWN" || kind == "QUOTE" || kind == "DESIGN_OF_THE_DAY"
+    kind.map(privacySensitiveKinds.contains) ?? false
 }
 
 private struct PlacedPiece: Identifiable {
@@ -116,13 +118,31 @@ struct WidgetContentView: View {
         var result: [PlacedPiece] = []
         for live in page.texts {
             guard live.isUsable else { return nil }
-            let keys = entry.time ?? day.texts[live.name] ?? []
-            guard let row = piecesFor(live: live, keys: keys, from: page.pieces),
+            guard let row = pieces(for: live, day: day, from: page.pieces),
                   let placed = placeRow(row, in: live, base: base, startingId: result.count)
             else { return nil }
             result.append(contentsOf: placed)
         }
         return result
+    }
+
+    private func pieces(for live: WidgetLiveText, day: WidgetDayEntry, from all: [WidgetPiece]) -> [WidgetPiece]? {
+        if let weather = entry.weather {
+            return weather.text(for: live).flatMap { pieces(spelling: $0, in: all.filter { $0.name == live.name }) }
+        }
+        return piecesFor(live: live, keys: entry.time ?? day.texts[live.name] ?? [], from: all)
+    }
+
+    private func pieces(spelling text: String, in all: [WidgetPiece]) -> [WidgetPiece]? {
+        var row: [WidgetPiece] = []
+        var rest = Substring(text)
+        while !rest.isEmpty {
+            let fitting = all.filter { !$0.text.isEmpty && $0.isUsable && rest.hasPrefix($0.text) }
+            guard let piece = fitting.max(by: { $0.text.count < $1.text.count }) else { return nil }
+            row.append(piece)
+            rest = rest.dropFirst(piece.text.count)
+        }
+        return row
     }
 
     private func piecesFor(live: WidgetLiveText, keys: [String], from all: [WidgetPiece]) -> [WidgetPiece]? {
@@ -173,6 +193,7 @@ struct WidgetContentView: View {
     }
 
     private func accessibilityText(for day: WidgetDayEntry) -> String {
+        if let weather = entry.weather { return weather.sentence }
         guard let time = entry.time else { return day.sentence }
         return time.contains("-") ? "Open Motif once" : time.joined()
     }

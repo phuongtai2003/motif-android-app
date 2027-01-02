@@ -161,7 +161,7 @@ internal class ReelViewModel(
             when (addWidget(design.recipe)) {
                 AddWidgetResult.ASKED -> Unit
 
-                AddWidgetResult.BY_HAND, AddWidgetResult.NEEDS_DAY ->
+                AddWidgetResult.BY_HAND, AddWidgetResult.NEEDS_DAY, AddWidgetResult.NEEDS_CITY ->
                     send(ReelEffect.Navigate(AddWidgetNavKey(design.id)))
 
                 AddWidgetResult.FAILED -> send(ReelEffect.ShowAddWidgetFailure)

@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.domain.widget.rule
 
 import dev.taiphuong.motif.core.testing.fixture.copenhagen
+import dev.taiphuong.motif.core.testing.fixture.kolkata
 import dev.taiphuong.motif.core.testing.fixture.sampleWidgets
 import dev.taiphuong.motif.core.testing.fixture.strawberryClock
 import dev.taiphuong.motif.domain.design.widget.WeatherHour
@@ -26,9 +27,9 @@ private const val HOURS_IN_EIGHT_DAYS = 8 * 24
 private const val DRIZZLE = 51
 
 class WeatherNowTest {
-    private val kolkata = City("Kolkata", "West Bengal", "India", 22.56, 88.36, "Asia/Kolkata")
     private val midnightInCopenhagen = Instant.parse("2027-05-13T22:00:00Z")
     private val loadedAt = Instant.parse("2027-05-14T08:20:00Z")
+    private val hourInCopenhagen = Instant.parse("2027-05-14T12:10:00Z")
     private val forecast = forecastFrom(midnightInCopenhagen, loadedAt)
 
     @Test
@@ -127,6 +128,19 @@ class WeatherNowTest {
         assertEquals("13:00 · Open-Meteo.com" to "13°", before.source to before.temperature)
         assertEquals("14:00 · Open-Meteo.com" to "14°", after.source to after.temperature)
         assertEquals(listOf("15:00", "18:00", "21:00", "00:00"), after.hours.map { it.hour })
+    }
+
+    @Test
+    fun `the weather changes when its hour ends and without an hour at the next full hour`() {
+        val inKolkata = forecastFrom(Instant.parse("2027-05-13T18:30:00Z"), loadedAt)
+        val lastShownHour = Instant.parse("2027-05-21T08:00:00Z")
+        val afterSevenDays = Instant.parse("2027-05-22T09:12:00Z")
+
+        assertEquals(Instant.parse("2027-05-14T13:00:00Z"), nextChangeOfWeather(hourInCopenhagen, forecast))
+        assertEquals(Instant.parse("2027-05-14T12:30:00Z"), nextChangeOfWeather(hourInCopenhagen, inKolkata))
+        assertEquals(lastShownHour + 1.hours, nextChangeOfWeather(lastShownHour, forecast))
+        assertEquals(Instant.parse("2027-05-22T10:00:00Z"), nextChangeOfWeather(afterSevenDays, forecast))
+        assertEquals(Instant.parse("2027-05-14T13:00:00Z"), nextChangeOfWeather(hourInCopenhagen, null))
     }
 
     @Test

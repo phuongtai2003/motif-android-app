@@ -7,21 +7,28 @@ import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeScreen
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeWidgetRepository
+import dev.taiphuong.motif.core.testing.fake.widget.FakeWeatherService
 import dev.taiphuong.motif.core.testing.fake.widget.FakeWidgetPainter
+import dev.taiphuong.motif.core.testing.fixture.copenhagen
+import dev.taiphuong.motif.core.testing.fixture.forecastLoadedAt
+import dev.taiphuong.motif.core.testing.fixture.kolkata
 import dev.taiphuong.motif.core.testing.fixture.sampleWidgets
 import dev.taiphuong.motif.core.testing.fixture.strawberryClock
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.defaultTokens
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
+import dev.taiphuong.motif.domain.widget.repository.CitySearch
 import dev.taiphuong.motif.domain.widget.rule.MAX_DAYS_LEFT
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
 import dev.taiphuong.motif.domain.widget.usecase.AddWidget
+import dev.taiphuong.motif.domain.widget.usecase.KeepForecastsFresh
 import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
 import dev.taiphuong.motif.feature.widget.api.AddWidgetNavKey
 import kotlin.test.AfterTest
@@ -36,14 +43,17 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -54,10 +64,15 @@ class AddWidgetViewModelTest {
     private val countdownRecipe = sampleWidgets.first { it.blocks?.widget == WidgetKind.COUNTDOWN }
     private val countdownDesign = Design(DesignId(1), countdownRecipe)
     private val clockDesign = Design(DesignId(2), strawberryClock)
-    private val designs = FakeDesignRepository(listOf(countdownDesign, clockDesign))
+    private val weatherDesign =
+        Design(DesignId(5), sampleWidgets.first { it.blocks?.widget == WidgetKind.WEATHER })
+    private val designs = FakeDesignRepository(listOf(countdownDesign, clockDesign, weatherDesign))
     private val widgetRepository = FakeHomeWidgetRepository()
     private val homeScreen = FakeHomeScreen()
     private var painter = FakeWidgetPainter()
+    private val weatherService = FakeWeatherService()
+    private val freshForecast = forecastLoadedAt(homeScreen.now)
+    private val keepForecastsFresh = KeepForecastsFresh(homeScreen, widgetRepository, weatherService)
 
     @BeforeTest
     fun setMainDispatcher() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -88,9 +103,7 @@ class AddWidgetViewModelTest {
 
         viewModel.onIntent(AddWidgetIntent.SetText("days to Kyoto"))
         assertTrue(viewModel.state.value.canAdd)
-        val previewCaption = viewModel.state.value.previewRecipe?.blocks?.rows
-            ?.flatMap { it.blocks }?.find { it.kind == BlockKind.CAPTION }?.value(0)
-        assertEquals("days to Kyoto", previewCaption)
+        assertEquals("days to Kyoto", viewModel.state.value.previewRecipe?.caption())
     }
 
     @Test
@@ -194,9 +207,7 @@ class AddWidgetViewModelTest {
         assertEquals(1, homeScreen.asked.size)
         val asked = assertIs<HomeWidget>(homeScreen.asked.single().first)
         assertEquals(WidgetSetup.Countdown(picked), asked.setup)
-        val savedCaption = asked.recipe.blocks?.rows
-            ?.flatMap { it.blocks }?.find { it.kind == BlockKind.CAPTION }?.value(0)
-        assertEquals("until Kyoto", savedCaption)
+        assertEquals("until Kyoto", asked.recipe.caption())
         assertEquals(listOf<AddWidgetEffect>(AddWidgetEffect.Dismiss), effects)
     }
 
@@ -313,6 +324,220 @@ class AddWidgetViewModelTest {
         assertEquals(1, homeScreen.updatesShown)
     }
 
+    @Test
+    fun `weather opens with an empty city and sends nothing`() = runTest {
+        val viewModel = viewModel(weatherDesign.id)
+        advanceUntilIdle()
+
+        assertEquals(AddWidgetStep.CITY, viewModel.state.value.step)
+        assertEquals(WeatherUiState(), viewModel.state.value.weather)
+        assertFalse(viewModel.state.value.canAdd)
+        assertEquals(emptyList(), weatherService.searches)
+    }
+
+    @Test
+    fun `typing sends one search after the pause in the language of the phone`() = runTest {
+        weatherService.onSearch = { CitySearch.Found(listOf(copenhagen)) }
+        val viewModel = viewModel(weatherDesign.id)
+
+        listOf("Co", "Cop", " Copenh ").forEach {
+            viewModel.onIntent(AddWidgetIntent.SetCityText(it))
+            advanceTimeBy(500)
+        }
+        assertEquals(emptyList(), weatherService.searches)
+        advanceUntilIdle()
+
+        assertEquals(listOf("Copenh" to homeScreen.language), weatherService.searches)
+        assertEquals(WeatherUiState(text = " Copenh ", places = listOf(copenhagen)), viewModel.state.value.weather)
+        assertEquals(emptyList(), weatherService.askedCities)
+    }
+
+    @Test
+    fun `fewer than two letters send nothing`() = runTest {
+        val viewModel = viewModel(weatherDesign.id)
+
+        listOf("C", " C ", "C1", "🌧️", "12", "", "Co", "C").forEach {
+            viewModel.onIntent(AddWidgetIntent.SetCityText(it))
+            advanceTimeBy(if (it == "Co") 500 else 1_000)
+        }
+
+        assertEquals(emptyList(), weatherService.searches)
+        assertEquals(WeatherUiState(text = "C"), viewModel.state.value.weather)
+    }
+
+    @Test
+    fun `a city text has one line of sixty characters at most`() = runTest {
+        val viewModel = viewModel(weatherDesign.id)
+
+        viewModel.onIntent(AddWidgetIntent.SetCityText("Ho Chi\n" + "x".repeat(1_000)))
+        advanceUntilIdle()
+
+        val expected = "Ho Chi " + "x".repeat(53)
+        assertEquals(expected, viewModel.state.value.weather.text)
+        assertEquals(listOf(expected), weatherService.searches.map { it.first })
+    }
+
+    @Test
+    fun `a late answer never replaces the places of a newer text`() = runTest {
+        weatherService.onSearch = { name ->
+            withContext(NonCancellable) { delay(if (name == "Copenhagen") 5_000 else 100) }
+            CitySearch.Found(listOf(if (name == "Copenhagen") copenhagen else kolkata))
+        }
+        val viewModel = viewModel(weatherDesign.id)
+
+        viewModel.onIntent(AddWidgetIntent.SetCityText("Copenhagen"))
+        advanceTimeBy(1_000)
+        assertTrue(viewModel.state.value.weather.isLoading)
+        viewModel.onIntent(AddWidgetIntent.SetCityText("Kolkata"))
+        assertEquals(WeatherUiState(text = "Kolkata"), viewModel.state.value.weather)
+        advanceUntilIdle()
+
+        assertEquals(WeatherUiState(text = "Kolkata", places = listOf(kolkata)), viewModel.state.value.weather)
+    }
+
+    @Test
+    fun `a name that no city has is a problem of its own`() = runTest {
+        val viewModel = viewModel(weatherDesign.id)
+
+        viewModel.onIntent(AddWidgetIntent.SetCityText("Copnhagn"))
+        advanceUntilIdle()
+
+        assertEquals(WeatherUiState("Copnhagn", problem = CityProblem.NONE_FOUND), viewModel.state.value.weather)
+    }
+
+    @Test
+    fun `without a connection Try again searches the same text at once`() = runTest {
+        weatherService.onSearch = { CitySearch.NoConnection }
+        val viewModel = viewModel(weatherDesign.id)
+        viewModel.onIntent(AddWidgetIntent.SetCityText("Copenhagen"))
+        advanceUntilIdle()
+        val withProblem = viewModel.state.value.weather
+        weatherService.onSearch = { CitySearch.Found(listOf(copenhagen)) }
+
+        viewModel.onIntent(AddWidgetIntent.TryAgain)
+
+        assertEquals(WeatherUiState("Copenhagen", problem = CityProblem.NO_CONNECTION), withProblem)
+        assertEquals(listOf("Copenhagen", "Copenhagen"), weatherService.searches.map { it.first })
+        assertEquals(WeatherUiState("Copenhagen", places = listOf(copenhagen)), viewModel.state.value.weather)
+    }
+
+    @Test
+    fun `a picked place puts its name and its weather of now into the preview`() = runTest {
+        weatherService.onSearch = { CitySearch.Found(listOf(copenhagen)) }
+        weatherService.onForecast = { freshForecast }
+        val viewModel = viewModel(weatherDesign.id)
+        viewModel.onIntent(AddWidgetIntent.SetCityText("Cop"))
+        advanceUntilIdle()
+
+        viewModel.onIntent(AddWidgetIntent.PickCity(copenhagen))
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        val texts = homeScreen.weatherNow(copenhagen, freshForecast)
+        val picked =
+            WeatherUiState("Copenhagen", city = copenhagen, forecast = freshForecast, texts = texts)
+        assertEquals(picked, state.weather)
+        assertEquals("Copenhagen", state.previewRecipe?.caption())
+        assertTrue(state.canAdd)
+        assertEquals(listOf(copenhagen), weatherService.askedCities)
+        assertEquals(1, weatherService.searches.size)
+    }
+
+    @Test
+    fun `typing after a picked place removes it and its late forecast never comes back`() = runTest {
+        weatherService.onForecast = {
+            withContext(NonCancellable) { delay(5_000) }
+            freshForecast
+        }
+        val viewModel = viewModel(weatherDesign.id)
+        viewModel.onIntent(AddWidgetIntent.PickCity(copenhagen))
+        assertTrue(viewModel.state.value.weather.isLoading)
+        assertFalse(viewModel.state.value.canAdd)
+
+        viewModel.onIntent(AddWidgetIntent.SetCityText("C"))
+        advanceUntilIdle()
+
+        assertEquals(WeatherUiState("C"), viewModel.state.value.weather)
+        assertFalse(viewModel.state.value.canAdd)
+    }
+
+    @Test
+    fun `a place without a forecast cannot be added and Try again loads its forecast`() = runTest {
+        val viewModel = viewModel(weatherDesign.id)
+        viewModel.onIntent(AddWidgetIntent.PickCity(copenhagen))
+        val failed = viewModel.state.value
+        weatherService.onForecast = { freshForecast }
+
+        viewModel.onIntent(AddWidgetIntent.TryAgain)
+
+        assertEquals(
+            WeatherUiState("Copenhagen", problem = CityProblem.NO_CONNECTION, city = copenhagen),
+            failed.weather,
+        )
+        assertFalse(failed.canAdd)
+        assertTrue(viewModel.state.value.canAdd)
+        assertNull(viewModel.state.value.weather.problem)
+        assertEquals(listOf(copenhagen, copenhagen), weatherService.askedCities)
+        assertEquals(emptyList(), weatherService.searches)
+    }
+
+    @Test
+    fun `only Add stores the city and its forecast and then asks the phone`() = runTest {
+        weatherService.onForecast = { freshForecast }
+        val viewModel = viewModel(weatherDesign.id)
+        val effects = effectsOf(viewModel)
+        viewModel.onIntent(AddWidgetIntent.PickCity(copenhagen))
+        assertEquals(emptyList(), widgetRepository.widgets())
+
+        viewModel.onIntent(AddWidgetIntent.Add)
+
+        val asked = assertIs<HomeWidget>(homeScreen.asked.single().first)
+        assertEquals(WidgetSetup.Weather(copenhagen), asked.setup)
+        assertEquals("Copenhagen", asked.recipe.caption())
+        assertEquals(freshForecast, widgetRepository.forecastOf(asked.id))
+        assertEquals(listOf<AddWidgetEffect>(AddWidgetEffect.Dismiss), effects)
+        assertEquals(1, weatherService.askedCities.size)
+    }
+
+    @Test
+    fun `the steps by hand show the chosen city although its text was typed again while adding`() = runTest {
+        val finishWaiting = CompletableDeferred<Unit>()
+        homeScreen.acceptsPin = false
+        homeScreen.onAsk = { _, _ -> finishWaiting.await() }
+        weatherService.onForecast = { freshForecast }
+        val viewModel = viewModel(weatherDesign.id)
+        viewModel.onIntent(AddWidgetIntent.PickCity(copenhagen))
+
+        viewModel.onIntent(AddWidgetIntent.Add)
+        viewModel.onIntent(AddWidgetIntent.SetCityText("Kolkata"))
+        finishWaiting.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(AddWidgetStep.BY_HAND, viewModel.state.value.step)
+        assertEquals("Copenhagen", viewModel.state.value.previewRecipe?.caption())
+        assertNotNull(viewModel.state.value.weather.texts)
+        assertEquals(emptyList(), weatherService.searches)
+    }
+
+    @Test
+    fun `after the system ended Motif only the typed text is left and searched again`() = runTest {
+        weatherService.onSearch = { CitySearch.Found(listOf(copenhagen)) }
+        weatherService.onForecast = { freshForecast }
+        val savedState = SavedStateHandle()
+        val first = viewModel(weatherDesign.id, savedState)
+        first.onIntent(AddWidgetIntent.PickCity(copenhagen))
+        assertEquals(listOf<Any?>("Copenhagen"), savedState.keys().map { savedState.get<Any>(it) })
+
+        val restored = viewModel(weatherDesign.id, savedState)
+        advanceUntilIdle()
+
+        assertEquals(WeatherUiState("Copenhagen", places = listOf(copenhagen)), restored.state.value.weather)
+        assertEquals(listOf("Copenhagen"), weatherService.searches.map { it.first })
+    }
+
+    private fun Recipe.caption(): String? =
+        blocks?.rows?.flatMap { it.blocks }?.find { it.kind == BlockKind.CAPTION }?.value(0)
+
     private fun viewModel(
         id: DesignId,
         savedState: SavedStateHandle = SavedStateHandle(),
@@ -321,7 +546,9 @@ class AddWidgetViewModelTest {
         designRepository = designs,
         templateRepository = FakeTemplateRepository(),
         addWidget = AddWidget(widgetRepository, painter, homeScreen) { today },
-        keepWidgetsRight = KeepWidgetsRight(homeScreen, widgetRepository, painter) { today },
+        keepWidgetsRight = KeepWidgetsRight(homeScreen, widgetRepository, painter, keepForecastsFresh) { today },
+        weatherService = weatherService,
+        homeScreen = homeScreen,
         savedState = savedState,
         key = AddWidgetNavKey(id),
         today = { today },

@@ -21,6 +21,7 @@ import dev.taiphuong.motif.core.render.widget.HomeWidgetPage
 import dev.taiphuong.motif.core.render.widget.LiveTexts
 import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
+import dev.taiphuong.motif.domain.widget.model.WeatherTexts
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.rule.daysLeftOn
@@ -38,6 +39,7 @@ internal fun WidgetCopyPage(
     day: LocalDate,
     liveTexts: LiveTexts?,
     names: DayNames,
+    weather: WeatherTexts? = null,
 ) {
     when (widget) {
         is HomeWidget ->
@@ -48,7 +50,7 @@ internal fun WidgetCopyPage(
                 liveTexts = liveTexts,
                 daysLeft = widget.daysLeftOn(day),
                 names = names,
-                weather = widget.weatherWithoutForecast(),
+                weather = weather ?: widget.weatherWithoutForecast(),
             )
 
         is DesignOfTheDay -> {

@@ -39,6 +39,33 @@ class AddWidgetSheetScreenshotTest {
     @Test
     fun calendarLargeFont() = capture("calendarLargeFont", openCalendar, fontScale = 2f)
 
+    @Test
+    fun weatherEmptyLight() = capture("weatherEmptyLight", emptyCity)
+
+    @Test
+    fun weatherPlacesLight() = capture("weatherPlacesLight", fiveSpringfields)
+
+    @Test
+    fun weatherChosenLight() = capture("weatherChosenLight", chosenCity)
+
+    @Test
+    fun weatherChosenDark() = capture("weatherChosenDark", chosenCity, darkTheme = true)
+
+    @Test
+    fun weatherNoConnectionLight() = capture("weatherNoConnectionLight", noConnection)
+
+    @Test
+    fun weatherNoneFoundLight() = capture("weatherNoneFoundLight", noCityFound)
+
+    @Test
+    fun weatherPlacesLargeFont() = capture("weatherPlacesLargeFont", fiveSpringfields, fontScale = 2f)
+
+    @Test
+    fun weatherChosenLargeFont() = capture("weatherChosenLargeFont", chosenCity, fontScale = 2f)
+
+    @Test
+    fun weatherByHandLight() = capture("weatherByHandLight", weatherByHand)
+
     private fun capture(name: String, state: AddWidgetUiState, darkTheme: Boolean = false, fontScale: Float = 1f) =
         iosPicture("${this::class.qualifiedName}.$name", widthDp = 412, heightDp = 915, density = 2f, fontScale) {
             if (state.isCalendarOpen) Box(Modifier.fillMaxSize())

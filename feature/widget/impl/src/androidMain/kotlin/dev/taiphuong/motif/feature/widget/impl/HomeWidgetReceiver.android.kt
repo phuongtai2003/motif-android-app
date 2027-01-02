@@ -21,6 +21,7 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
 internal const val ACTION_NEXT_DAY = "dev.taiphuong.motif.feature.widget.NEXT_DAY"
+internal const val ACTION_NEXT_HOUR = "dev.taiphuong.motif.feature.widget.NEXT_HOUR"
 internal const val ACTION_ADDED = "dev.taiphuong.motif.feature.widget.ADDED"
 internal const val EXTRA_HOME_WIDGET = "dev.taiphuong.motif.feature.widget.HOME_WIDGET"
 private const val NO_HOME_WIDGET = 0L
@@ -39,6 +40,8 @@ internal class HomeWidgetReceiver(private val dispatcher: CoroutineDispatcher = 
         when (intent.action) {
             ACTION_ADDED -> showAdded(context, intent)
 
+            ACTION_NEXT_HOUR -> runInBackground { keepWidgetsRight.showThisHour() }
+
             ACTION_NEXT_DAY,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_TIME_CHANGED,
@@ -48,7 +51,7 @@ internal class HomeWidgetReceiver(private val dispatcher: CoroutineDispatcher = 
     }
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
-        runInBackground { keepWidgetsRight.showToday() }
+        runInBackground { keepWidgetsRight.showThisHour() }
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -61,7 +64,11 @@ internal class HomeWidgetReceiver(private val dispatcher: CoroutineDispatcher = 
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
-        runInBackground { repository.keepOnly { homeScreen.places().keys } }
+        nextDayAlarm.cancelHours()
+        runInBackground {
+            repository.keepOnly { homeScreen.places().keys }
+            keepWidgetsRight.showToday()
+        }
     }
 
     override fun onDisabled(context: Context) {

@@ -232,6 +232,23 @@ class IosWidgetPainterTest {
     }
 
     @Test
+    fun `the preview of a weather widget shows the weather of now`() = runTest {
+        val painter = IosWidgetPainter(
+            scale = SCALE,
+            currentLanguage = { "en-US" },
+            drawing = Dispatchers.Unconfined,
+            encoding = Dispatchers.Unconfined,
+        )
+        val recipe = recipe(WidgetKind.WEATHER, "label: Copenhagen")
+        val widget = HomeWidget(HomeWidgetId(8), recipe, WidgetSetup.Weather(copenhagen))
+        val area = WidgetArea(338, 160)
+
+        val preview = assertNotNull(painter.paintPreview(widget, area, sampleDay, hottestWeather))
+
+        assertEquals(emptySet(), inkOf(decodeBitmap(preview.picture), draw(recipe, area, hottestWeather)))
+    }
+
+    @Test
     fun `weather has each sky once and the four next times share their pieces`() = runTest {
         val painter = IosWidgetPainter(
             scale = SCALE,

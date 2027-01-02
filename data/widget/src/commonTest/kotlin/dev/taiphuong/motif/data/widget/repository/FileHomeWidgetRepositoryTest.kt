@@ -2,6 +2,7 @@ package dev.taiphuong.motif.data.widget.repository
 
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeScreen
+import dev.taiphuong.motif.core.testing.fake.widget.FakeWeatherService
 import dev.taiphuong.motif.core.testing.fake.widget.FakeWidgetPainter
 import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
@@ -22,6 +23,7 @@ import dev.taiphuong.motif.domain.widget.model.LiveText
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.PlaceId
+import dev.taiphuong.motif.domain.widget.model.Sky
 import dev.taiphuong.motif.domain.widget.model.TextPicture
 import dev.taiphuong.motif.domain.widget.model.TextPlate
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
@@ -32,6 +34,7 @@ import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
+import dev.taiphuong.motif.domain.widget.usecase.KeepForecastsFresh
 import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
 import kotlin.random.Random
 import kotlin.test.AfterTest
@@ -52,6 +55,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -480,7 +484,8 @@ class FileHomeWidgetRepositoryTest {
         val widget = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
         val day = LocalDate(2027, 5, 14)
         val home = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
-        val refresh = KeepWidgetsRight(home, repository, FakeWidgetPainter()) { day }
+        val keepForecastsFresh = KeepForecastsFresh(home, repository, FakeWeatherService())
+        val refresh = KeepWidgetsRight(home, repository, FakeWidgetPainter(), keepForecastsFresh) { day }
         refresh()
         val key = widget.pageKeyOn(day, home.language)
         assertNotNull(repository.page(widget.id, area, key))
@@ -736,6 +741,29 @@ class FileHomeWidgetRepositoryTest {
 
         assertEquals(listOf<WidgetCopy>(widget), repository.widgets())
         assertEquals(WidgetAtPlace.Found(widget), repository.widgetAt(PlaceId(7)))
+    }
+
+    @Test
+    fun `the days of a weather widget name its city and the sky of each weather code`() = runTest {
+        val widget = assertNotNull(repository.makeReady(lagoonWeather, WidgetSetup.Weather(hoiAn)))
+
+        assertTrue(repository.saveDays(widget.id, WidgetDays(emptyList(), -1, -16777216, emptyList(), weather = hoiAn)))
+
+        val weather = assertNotNull(
+            jsonIn(folder / "${widget.id.value}" / "days.json").jsonObject["weather"],
+        ).jsonObject
+        val skies = assertNotNull(weather["skies"]).jsonArray
+        assertEquals(
+            Json.parseToJsonElement(
+                """{"name": "Hội An", "latitude": 15.88, "longitude": 108.33, "timeZone": "Asia/Ho_Chi_Minh"}""",
+            ),
+            JsonObject(weather - "skies"),
+        )
+        assertEquals(Sky.entries.size, skies.size)
+        assertEquals(
+            Json.parseToJsonElement("""{"codes": [45, 48], "day": "🌫️", "night": "🌫️", "words": "fog"}"""),
+            skies[Sky.FOG.ordinal],
+        )
     }
 
     @Test

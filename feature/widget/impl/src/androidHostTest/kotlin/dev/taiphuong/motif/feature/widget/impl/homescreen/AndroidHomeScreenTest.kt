@@ -7,13 +7,17 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.os.Bundle
 import android.os.LocaleList
+import android.provider.Settings
 import android.view.View
 import android.widget.ImageView
 import android.widget.RemoteViews
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeWidgetRepository
+import dev.taiphuong.motif.core.testing.fake.widget.FakeWeatherService
 import dev.taiphuong.motif.core.testing.fake.widget.FakeWidgetPainter
+import dev.taiphuong.motif.core.testing.fixture.copenhagen
+import dev.taiphuong.motif.core.testing.fixture.forecastLoadedAt
 import dev.taiphuong.motif.core.testing.fixture.sampleWidgets
 import dev.taiphuong.motif.core.testing.fixture.slowMonth
 import dev.taiphuong.motif.core.testing.fixture.strawberryClock
@@ -26,6 +30,8 @@ import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
+import dev.taiphuong.motif.domain.widget.rule.weatherAt
+import dev.taiphuong.motif.domain.widget.usecase.KeepForecastsFresh
 import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
 import dev.taiphuong.motif.feature.widget.impl.R
 import dev.taiphuong.motif.feature.widget.impl.placeWidget
@@ -42,6 +48,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Runnable
@@ -80,6 +87,7 @@ class AndroidHomeScreenTest {
     private val small = WidgetArea(195, 225)
     private val place = PlaceId(1)
     private val otherPlace = PlaceId(2)
+    private val now = Instant.parse("2027-05-14T12:10:00Z")
 
     @AfterTest
     fun restoreLocales() {
@@ -138,6 +146,24 @@ class AndroidHomeScreenTest {
         AppWidgetManager.getInstance(context).updateAppWidgetOptions(place.value, limits)
 
         assertEquals(mapOf(place to setOf(wide, turned)), homeScreen().places())
+    }
+
+    @Test
+    fun `all widget kinds can be added and Motif loads the forecasts`() = runTest {
+        assertEquals(WidgetKind.entries.toSet(), homeScreen().kinds)
+        assertFalse(homeScreen().widgetsLoadForecasts)
+    }
+
+    @Test
+    fun `the weather of now has the unit and the clock of the phone`() = runTest {
+        val forecast = forecastLoadedAt(now)
+        val inMetric = weatherAt(now, forecast, copenhagen, isFahrenheit = false, usesTwelveHours = false)
+        val inAmerican = weatherAt(now, forecast, copenhagen, isFahrenheit = true, usesTwelveHours = true)
+
+        setPhone(Locale.GERMANY, clock = "24")
+        assertEquals(inMetric, homeScreen().weatherNow(copenhagen, forecast))
+        setPhone(Locale.US, clock = "12")
+        assertEquals(inAmerican, homeScreen().weatherNow(copenhagen, forecast))
     }
 
     @Test
@@ -247,7 +273,9 @@ class AndroidHomeScreenTest {
         })
 
         repository.changeDesigns(widget.copy(designs = savedDesigns.drop(1)))
-        KeepWidgetsRight(homeScreen(), repository, painter) { today }.showToday()
+        val homeScreen = homeScreen()
+        val keepForecastsFresh = KeepForecastsFresh(homeScreen, repository, FakeWeatherService())
+        KeepWidgetsRight(homeScreen, repository, painter, keepForecastsFresh) { today }.showToday()
 
         assertEquals(listOf<Int?>(10), widthsWhileDrawing)
         assertEquals(20, widthOfPictureAt(place))
@@ -455,8 +483,14 @@ class AndroidHomeScreenTest {
         nextDayAlarm = NextDayAlarm(context),
         isInFront = isInFront,
         today = { today },
+        now = { now },
         dispatcher = dispatcher,
     )
+
+    private fun setPhone(locale: Locale, clock: String) {
+        LocaleList.setDefault(LocaleList(locale))
+        Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, clock)
+    }
 
     private suspend fun widgetAt(place: PlaceId): HomeWidget {
         val clock = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))

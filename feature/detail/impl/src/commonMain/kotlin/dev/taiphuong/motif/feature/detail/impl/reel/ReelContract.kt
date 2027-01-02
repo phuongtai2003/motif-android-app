@@ -20,7 +20,7 @@ internal data class ReelUiState(
     val shown: Int = 0,
     val designs: Map<DesignId, ReelDesign?> = emptyMap(),
     val feedWithLastPage: DesignList.Feed? = null,
-    val widgetKinds: Set<WidgetKind> = WidgetKind.entries.toSet() - WidgetKind.WEATHER,
+    val widgetKinds: Set<WidgetKind> = WidgetKind.entries.toSet(),
 ) {
     val lastPage: Int? get() = ids.size.takeIf { feedWithLastPage != null && ids.isNotEmpty() }
     val pageCount: Int get() = if (lastPage == null) ids.size else ids.size + 1
