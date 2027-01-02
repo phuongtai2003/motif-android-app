@@ -71,8 +71,10 @@ private fun Forecast.hourAt(now: Instant): ForecastHour? =
 
 private val ForecastHour.sky: String get() = skyOf(code)?.let { if (isDay) it.day else it.night }.orEmpty()
 
-private fun zoneOf(city: City): TimeZone =
-    TimeZoneContext.System.getOrNull(city.timeZone) ?: TimeZoneContext.System.currentTimeZone()
+private fun zoneOf(city: City): TimeZone {
+    val zones = TimeZoneContext.System
+    return if (city.timeZone in zones.availableZoneIds()) zones.get(city.timeZone) else zones.currentTimeZone()
+}
 
 private class WeatherFormat(
     private val zone: TimeZone,

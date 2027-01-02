@@ -243,6 +243,7 @@ class OpenMeteoWeatherServiceTest {
             placeWith(name = "null"),
             placeWith(name = "42"),
             placeWith(name = "\" \\n \""),
+            placeWith(name = "\"\\u200b\\ufeff \\u202e\""),
             placeWith(latitude = "null"),
             placeWith(latitude = "\"55.1\""),
             placeWith(latitude = "90.01"),
@@ -270,6 +271,30 @@ class OpenMeteoWeatherServiceTest {
         assertEquals(City("New York City", "", "", 1.0, 2.0, ""), first)
         assertEquals(100, second.name.length)
         assertEquals(100, second.country.length)
+    }
+
+    @Test
+    fun `names lose the signs that turn the direction of text and the invisible spaces`() = runTest {
+        val turningSigns = listOf("061c", "200e", "200f", "202a", "202b", "202c", "202d", "202e") +
+            listOf("2066", "2067", "2068", "2069")
+        val droppedSigns = (turningSigns + "200b" + "feff").joinToString("") { "\\u$it" }
+
+        assertEquals("Hội An", shownNameOf("${droppedSigns}Hội$droppedSigns An$droppedSigns"))
+    }
+
+    @Test
+    fun `names keep the joiners that some languages need`() = runTest {
+        val persianAndSinhala = "\u06a9\u0631\u0645\u0627\u0646\u200c\u0634\u0627\u0647 \u0dc1\u0dca\u200d\u0dbb\u0dd3"
+
+        assertEquals(persianAndSinhala, shownNameOf(persianAndSinhala))
+    }
+
+    @Test
+    fun `a name cut at 100 characters never ends with half a sign`() = runTest {
+        val rareSign = "\uD842\uDFB7"
+
+        assertEquals("a".repeat(99), shownNameOf("a".repeat(99) + rareSign))
+        assertEquals("a".repeat(98) + rareSign, shownNameOf("a".repeat(98) + rareSign))
     }
 
     @Test
@@ -352,6 +377,9 @@ class OpenMeteoWeatherServiceTest {
 
     private suspend fun citiesIn(answer: String): List<City> =
         assertIs<CitySearch.Found>(serviceWith(answer).findCities("Copenhagen", "en")).cities
+
+    private suspend fun shownNameOf(name: String): String =
+        citiesIn("""{"results":[${placeWith(name = "\"$name\"")}]}""").single().name
 
     private fun placeWith(
         name: String = "\"Somewhere\"",

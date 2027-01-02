@@ -11,6 +11,7 @@ private const val MAX_NAME_LENGTH = 100
 private const val MAX_HOURS = 200
 private const val TOWN_OR_CITY = "PPL"
 private val partsOfCitiesAndGonePlaces = setOf("PPLX", "PPLCH", "PPLH", "PPLQ", "PPLW")
+private val turningAndInvisibleSigns = Regex("""[\u061C\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]""")
 private val gapsAndControlCharacters = Regex("""[\s\p{Z}\p{Cc}]+""")
 
 internal fun parseFoundCities(answer: String): List<City>? = parseSafely {
@@ -60,4 +61,7 @@ internal fun parseLoadedHours(answer: String): List<ForecastHour>? = parseSafely
 
 internal fun Double.toTwoDecimals(): Double = (this * 100).roundToInt() / 100.0
 
-private fun String.asShortLine(): String = replace(gapsAndControlCharacters, " ").trim().take(MAX_NAME_LENGTH)
+private fun String.asShortLine(): String =
+    replace(turningAndInvisibleSigns, "").replace(gapsAndControlCharacters, " ").trim().takeWholeSigns(MAX_NAME_LENGTH)
+
+private fun String.takeWholeSigns(length: Int): String = take(length).dropLastWhile { it.isHighSurrogate() }

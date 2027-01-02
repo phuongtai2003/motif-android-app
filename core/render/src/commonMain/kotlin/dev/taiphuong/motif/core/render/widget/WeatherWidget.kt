@@ -18,6 +18,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -132,21 +133,24 @@ private fun CityName(
     BoxWithConstraints {
         val room = constraints.maxWidth
         val roomInChip = room - with(LocalDensity.current) { (ChipPadding * 2).roundToPx() }
-        val chipStyle = rememberFittingName(name, BlockTextStyle.SmallBold, roomInChip)
-        val capitalsStyle = rememberFittingName(name.uppercase(), CapitalsStyle, room)
-        val plainStyle = rememberFittingName(name, BlockTextStyle.Small, room, mostLines)
+        val styleOfLook = when (look) {
+            BlockLook.CAPTION_CHIP -> rememberFittingName(name, BlockTextStyle.SmallBold, roomInChip)
+            BlockLook.CAPTION_CAPITALS -> rememberFittingName(name.uppercase(), CapitalsStyle, room)
+            else -> null
+        }
         when {
-            look == BlockLook.CAPTION_CHIP && chipStyle != null -> CaptionChip(name, design.colors, chipStyle)
-
-            look == BlockLook.CAPTION_CAPITALS && capitalsStyle != null ->
-                BlockText(name.uppercase(), capitalsStyle, design.colors.quiet)
-
-            else -> {
-                val style = plainStyle ?: nameStyle(BlockTextStyle.Small, SMALLEST_NAME_SIZE)
-                BlockText(name, style, design.colors.quiet, mostLines = mostLines + 1)
-            }
+            styleOfLook == null -> PlainCityName(name, design.colors.quiet, room, mostLines)
+            look == BlockLook.CAPTION_CHIP -> CaptionChip(name, design.colors, styleOfLook)
+            else -> BlockText(name.uppercase(), styleOfLook, design.colors.quiet)
         }
     }
+}
+
+@Composable
+private fun PlainCityName(name: String, color: Color, room: Int, mostLines: Int) {
+    val style = rememberFittingName(name, BlockTextStyle.Small, room, mostLines)
+        ?: nameStyle(BlockTextStyle.Small, SMALLEST_NAME_SIZE)
+    BlockText(name, style, color, mostLines = mostLines + 1)
 }
 
 @Composable

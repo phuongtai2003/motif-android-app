@@ -14,6 +14,16 @@ private const val ANDROID_WEATHER =
     "data/widget/src/androidMain/$WIDGET_PACKAGE/weather/HttpWeatherConnection.android.kt"
 private const val IOS_WEATHER =
     "data/widget/src/iosMain/$WIDGET_PACKAGE/weather/UrlSessionWeatherConnection.ios.kt"
+private val filesWithTheWeatherConnection = setOf(
+    "data/widget/src/commonMain/$WIDGET_PACKAGE/weather/WeatherConnection.kt",
+    "data/widget/src/commonMain/$WIDGET_PACKAGE/weather/OpenMeteoWeatherService.kt",
+    ANDROID_WEATHER,
+    "data/widget/src/androidMain/$WIDGET_PACKAGE/di/WidgetDataModule.android.kt",
+    IOS_WEATHER,
+    "data/widget/src/iosMain/$WIDGET_PACKAGE/di/WidgetDataModule.ios.kt",
+)
+private const val PLAYERS_AND_STREAMS =
+    """\bMediaPlayer\b|\bAV(Player|Asset|URLAsset)\w*|\bCF(HTTP|ReadStream|WriteStream|Stream|Socket)\w*"""
 private const val IOS_LIBRARIES = "build-logic/convention/src/main/kotlin/IosLibraries.kt"
 
 class NetworkRulesTest {
@@ -23,12 +33,18 @@ class NetworkRulesTest {
 
     private val urlSession = Regex("""\bNSURLSession""")
 
+    private val weatherConnection = Regex("WeatherConnection")
+
     private val fullNamesOfOtherDownloaders = fullNames(
         "com.google.ai.edge.litertlm.ModelSync",
         "com.google.ai.edge.litertlm.RangeFetcher",
         "android.app.DownloadManager",
         "android.webkit",
+        "SocketChannel",
+        "SSLCertificateSocketFactory",
         "NSURLConnection",
+        "NSInputStream",
+        "NSStream",
         "platform.Network",
         "platform.CFNetwork",
         "WKWebView",
@@ -37,20 +53,21 @@ class NetworkRulesTest {
         "platform.posix.getaddrinfo",
     )
 
-    private val otherDownloaders = Regex("${fullNamesOfOtherDownloaders.pattern}|[cC]ontentsOfURL")
+    private val otherDownloaders = Regex("${fullNamesOfOtherDownloaders.pattern}|[cC]ontentsOfURL|$PLAYERS_AND_STREAMS")
 
     private val wildcardImports =
         Regex("""\bimport\s+(com\.google\.ai\.edge\.litertlm|android\.app|platform\.posix)\.\*""")
 
     private val swiftDownloaders = Regex(
         """URLSession|NSURLConnection|\bimport\s+(\w+\s+)?(Network|CFNetwork)\b|\bWebKit\b|\bAsyncImage\b""" +
-            """|\bCF(HTTP|ReadStream|WriteStream|Stream|Socket)\w*|\b(Input|Output)?Stream\b|\bsocket\s*\(""" +
-            """|\b[A-Z]\w*(\.init)?\s*\(\s*contentsOf:|\.(lines|resourceBytes)\b""",
+            """|$PLAYERS_AND_STREAMS|\b(Input|Output)?Stream\b|\bsocket\s*\(""" +
+            """|(\b[A-Z]\w*|\.init)\s*\(\s*contentsOf:|\.(lines|resourceBytes)\b""",
     )
 
     private val phoneLocation = Regex(
-        """ACCESS_\w*LOCATION|\bandroid\.location\b|\bgms\.location\b|\bLocationManager\b|\bFusedLocation""" +
-            """|\bCoreLocation\b|\bCLLocation|NSLocation\w*UsageDescription""",
+        """ACCESS_\w*LOCATION|\bLOCATION_SERVICE\b|\bandroid\.location\b|\bgms\.location\b|\bFusedLocation""" +
+            """|\bLocation(Manager|Button)\b|\bCoreLocation|\bCLLocation|\bshowsUserLocation\b""" +
+            """|NSLocation\w*UsageDescription|NSWidgetWantsLocation""",
     )
 
     private val programsAndDownloadsOfTheBuild =
@@ -84,6 +101,16 @@ class NetworkRulesTest {
             filesThatName(urlSession, productionCode).toSet(),
             "The app opens a connection only to download a model and for the weather. Leave that to " +
                 "UrlSessionModelTransfer in :data:generation and UrlSessionWeatherConnection in :data:widget.",
+        )
+    }
+
+    @Test
+    fun `only the weather service reads through the weather connection`() {
+        assertEquals(
+            filesWithTheWeatherConnection,
+            filesThatName(weatherConnection, productionCode).toSet(),
+            "A WeatherConnection reads any address. Only OpenMeteoWeatherService uses it, with the addresses of " +
+                "Open-Meteo. Ask WeatherService for the weather instead.",
         )
     }
 
@@ -205,10 +232,11 @@ class NetworkRulesTest {
     @Test
     fun `no file names the phone's location`() {
         val manifests = productionFiles.filter { it.name == "AndroidManifest.xml" }
+        val filesOfXcode = swiftFiles + xcodeProjects + xcodeSettings
 
         assertEquals(
             emptyList(),
-            filesThatName(phoneLocation, productionCode + readAll(manifests) + readAll(swiftFiles + xcodeProjects)),
+            filesThatName(phoneLocation, productionCode + readAll(manifests) + readAll(filesOfXcode)),
             "The weather is of a city that the user types. Motif never asks where the phone is.",
         )
     }
@@ -226,6 +254,11 @@ class NetworkRulesTest {
             "import CoreLocation",
             "let manager = CLLocationManager()",
             "INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = \"For the weather\";",
+            "context.getSystemService(Context.LOCATION_SERVICE)",
+            "import CoreLocationUI",
+            "LocationButton(.currentLocation) { showWeather() }",
+            "<key>NSWidgetWantsLocation</key>",
+            "map.showsUserLocation = true",
         )
         val others = listOf(
             "import androidx.compose.foundation.relocation.BringIntoViewRequester",
@@ -261,6 +294,30 @@ class NetworkRulesTest {
     }
 
     @Test
+    fun `another file that names the weather connection is found`() {
+        val files = mapOf(
+            "data/widget/src/commonMain/$WIDGET_PACKAGE/Planted.kt" to
+                "class Planted(private val to: WeatherConnection)",
+            "data/widget/src/androidMain/$WIDGET_PACKAGE/Planted.android.kt" to "HttpWeatherConnection().read(address)",
+            "data/widget/src/commonMain/$WIDGET_PACKAGE/Other.kt" to "class Other(private val service: WeatherService)",
+        )
+
+        assertEquals(files.keys.take(2), filesThatName(weatherConnection, files))
+    }
+
+    @Test
+    fun `every other way of Android to connect is found, and a file of the device is not`() {
+        val connections = listOf(
+            "android.media.MediaPlayer().setDataSource(address)",
+            "android.net.SSLCertificateSocketFactory.getDefault(0).createSocket(host, 443)",
+            "java.nio.channels.SocketChannel.open()",
+        )
+        val others = listOf("import java.io.InputStream", "import java.nio.channels.FileChannel")
+
+        assertEquals(connections, (connections + others).filter { otherDownloaders.containsMatchIn(it) })
+    }
+
+    @Test
     fun `every other way of iOS to connect is found, and a file of the device is not`() {
         val connections = listOf(
             "NSURLConnection.sendAsynchronousRequest(request)",
@@ -272,8 +329,17 @@ class NetworkRulesTest {
             "import platform.CFNetwork.CFHTTPMessageCreateRequest",
             "import platform.WebKit.WKWebView",
             "import platform.posix.socket",
+            "NSInputStream.inputStreamWithURL(address)",
+            "NSStream.getStreamsToHostWithName(host, 443, reading, writing)",
+            "platform.CoreFoundation.CFStreamCreatePairWithSocketToHost(null, host, port, reading, writing)",
+            "AVPlayer(uRL = address)",
+            "AVURLAsset.URLAssetWithURL(address, null)",
         )
-        val others = listOf("NSData.dataWithContentsOfFile(path)", "import platform.posix.uname")
+        val others = listOf(
+            "NSData.dataWithContentsOfFile(path)",
+            "import platform.posix.uname",
+            "import platform.CoreFoundation.CFStringRef",
+        )
 
         assertEquals(connections, (connections + others).filter { otherDownloaders.containsMatchIn(it) })
     }
@@ -299,6 +365,11 @@ class NetworkRulesTest {
             "InputStream(url: address)",
             "CFSocketCreate(nil, family, type, protocol, flags, callback, nil)",
             "let connection = socket(AF_INET, SOCK_STREAM, 0)",
+            "let data: Data = try .init(contentsOf: address)",
+            "AVPlayer(url: address)",
+            "AVAsset(url: address)",
+            "AVPlayerItem(url: address)",
+            "import MediaPlayer",
         )
         val others = listOf("import SwiftUI", "names.append(contentsOf: otherNames)", "Text(proof).lineLimit(2)")
 

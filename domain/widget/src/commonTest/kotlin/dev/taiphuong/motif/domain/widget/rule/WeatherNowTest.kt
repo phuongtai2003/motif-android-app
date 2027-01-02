@@ -141,6 +141,15 @@ class WeatherNowTest {
     }
 
     @Test
+    fun `a zone that names a folder of the zone files becomes the one of the phone`() {
+        val unknown = weatherIn(copenhagen.copy(timeZone = "Nowhere/City"), loadedAt, forecast)
+
+        listOf("America", "Europe", "America/Argentina", "", ".", "..").forEach {
+            assertEquals(unknown, weatherIn(copenhagen.copy(timeZone = it), loadedAt, forecast), it)
+        }
+    }
+
+    @Test
     fun `Fahrenheit and twelve hours follow the phone`() {
         fun at(time: String) = weatherAt(
             now = Instant.parse(time),
