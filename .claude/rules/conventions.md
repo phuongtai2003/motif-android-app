@@ -70,7 +70,7 @@ Reference feature: Feed. Copy its shape.
 - **Locks and edits in Detail:** only in `DetailViewModel`, never in saved state.
 - **Back inside a screen:** `NavigationBackHandler`, enabled only from `Lifecycle.State.STARTED`.
 - **Texts:** in `composeResources/values/strings.xml` of the module. No `%d`: use `%1$s` with `withPhoneDigits()`.
-- **Theme:** colors and text styles from `MaterialTheme`. Templates read only `DesignTokens`. Blur is only for templates.
+- **Theme:** colors and text styles from `MaterialTheme`. Templates read only `DesignTokens`. Blur is only for templates, the navigation bar and round buttons over a design.
 - **Looks of blocks:** who changes a look in `:core:render` also changes its export code in `code/compose/` and `code/swiftui/`.
 - **Shared components:** look into `:core:designsystem` and `:core:ui` before building one. Lists of designs use `DesignGrid` or `PagedDesignGrid`.
 - **Icons:** `MotifIcons`, in `composeResources/drawable/` with the color `#FFFFFFFF`.
