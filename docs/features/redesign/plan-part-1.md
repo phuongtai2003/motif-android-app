@@ -6,7 +6,7 @@ A test app scrolls 20 designs in different forms and counts how long each frame 
 
 ## Result
 
-**The full look is fast enough: `dropShadow`, a bar with blur, and designs kept as a picture.** Without the pictures it is not, so part 3 needs them too, not only part 9.
+**Over whole runs the full look is fast enough: `dropShadow`, a bar with blur, and designs kept as a picture.** While new designs come in for the first time it is over the limit, see below. Without the pictures it is not, so part 3 needs them too, not only part 9.
 
 The slowest tenth of the frames in ms, and how it compares to today. At most 10% slower passes. At least 99.8% of the frames of every form were within 32 ms.
 
@@ -30,12 +30,22 @@ The slowest tenth of the frames in ms, and how it compares to today. At most 10%
 
 Why: the plan tried light and blur only with designs drawn live, and there both failed. But pictures save more than the light costs, so the rules would have thrown away light that a phone can draw. The limits stayed the same. The ten added runs had their own runs of today, 11.00 ms in light and 11.61 ms in dark.
 
+**The weak point: designs that come in for the first time.** Each of them is drawn live once, before it is a picture. In a real Feed every new design is like that, and every picture that was let go. So the first way down, about 110 frames in each run, was also counted alone:
+
+| First way down alone | Light, ms | To today | Dark, ms | To today |
+|---|---|---|---|---|
+| Hairline, solid bar, pictures | 10.29 | −15.2% | 9.88 | −15.7% |
+| `dropShadow`, solid bar, pictures | 11.22 | −5.1% | 11.15 | −12.2% |
+| **`dropShadow`, blur, pictures** | **13.36** | **+13.0%** | **14.78** | **+16.4%** |
+
+There blur misses the limit of 10%. At least 99.1% of these frames were within 32 ms, and no more of them came after their deadline than today: 6 of 329, today 10 of 433. The designs at the top were drawn before the counting began, so they are in no number.
+
 - The flat gradient was slower than `dropShadow`, so it is no cheaper form.
 - Today's own runs lay at most 6% apart in each block, so by the rule below the phone was steady enough.
 - 48 runs in under 12 minutes. The battery went from 33.6 to 36.4 °C, and the heat level stayed 0.
 - "Motif Test" is removed. Motif and its widgets were the same before and after.
 
-**For part 3:** measure the real Feed once more with the same limits. The test kept all 20 pictures until the app ended, so a limit for a long Feed is not measured. The first drawing of each picture is in the numbers. `GlassRulesTest` allows blur only in `:core:render` and changes together with the bar.
+**For part 3:** measure the real Feed once more with the same limits. The test kept all 20 pictures until the app ended, so a limit for a long Feed is not measured. Count designs that come in for the first time alone, with the same limits. If blur fails there, the bar becomes solid. `GlassRulesTest` allows blur only in `:core:render` and changes together with the bar.
 
 ## What gets onto the phone
 

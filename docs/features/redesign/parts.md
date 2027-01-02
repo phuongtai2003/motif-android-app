@@ -52,11 +52,11 @@ Nothing with pictures of the app runs beside part 2. So it waits until #446 is m
 - The bar: blur and solid.
 - 20 designs with the new presets: drawn live, and kept as a picture. The renderer for this exists as a trial: the changes, the presets and the test that draws the sheets are in `evidence/plan/trial/`, only on the Mac.
 
-The limits and the cheaper forms are in `design-system.md`, section 4. Nobody can measure this for the iPhone, so it gets the same form as Android, and that is a known gap.
+The limits and the chosen forms are in `design-system.md`, section 4. Nobody can measure this for the iPhone, so it gets the same form as Android, and that is a known gap.
 
 **2. Colors, type and shapes.** The nine values of each theme, type, shapes, calm motion, press and haptics, and the shared parts: buttons, chips, switches, progress, cookie, dialogs and empty states. It can't be split, because half of it would mix two looks on every screen.
 
-**3. Lists and bar.** Cell, light, its color rule, header of Feed, type bar, loading and errors in Feed, glass bar and rail, ring around the picked design. Every cell keeps its drawn design as a picture from this part on, because light and blur are too slow without it. When it is drawn again and what it costs is in `design-system.md`, section 4. At the end the real Feed is measured once more on a real Android phone, with the limits of part 1, against the build before.
+**3. Lists and bar.** Cell, light, its color rule, header of Feed, type bar, loading and errors in Feed, glass bar and rail, ring around the picked design. Every cell keeps its drawn design as a picture from this part on, because light and blur are too slow without it. When it is drawn again and what it costs is in `design-system.md`, section 4. At the end the real Feed is measured once more on a real Android phone, with the limits of part 1, against the build before. Designs that come in for the first time are counted alone too. There blur was 13 to 16% slower than today in part 1, so if it fails again, the bar becomes solid.
 
 **4. Opening.** The shared movement in Navigation 3, also back, also caught, also in two panes, and the focus of the screen reader. **Try first** on an emulator and a simulator, for one day at most. If it can't be caught or stutters, a fade with a scale from 96% stays, and the developer hears it before the part goes on.
 

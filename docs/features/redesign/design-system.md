@@ -99,7 +99,7 @@ Part 1 measured the slowest case: Feed with up to 8 designs in view, on a real A
 - It is drawn again when the design changes, when the cell gets another size, and on a new day for a widget that shows the date. The app's theme changes nothing inside a design.
 - It stays in memory only, never in a file.
 
-**Good enough:** at least 90% of the frames within 32 ms, as `frame_times.py` checks today, and the slowest tenth at most 10% slower than today's build in the same session. Part 3 measures the real Feed once more with these limits.
+**Good enough:** at least 90% of the frames within 32 ms, as `frame_times.py` checks today, and the slowest tenth at most 10% slower than today's build in the same session. Over whole runs the chosen forms pass. While designs come in for the first time, blur was 13 to 16% slower. So part 3 measures the real Feed once more, and the bar becomes solid if blur fails there.
 
 ## 5. Components
 
