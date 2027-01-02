@@ -200,6 +200,6 @@ Pull request 1:
 
 Pull request 2:
 
-- [ ] Review
-- [ ] Testing
-- [ ] Security testing
+- [x] Review
+- [x] Testing
+- [x] Security testing

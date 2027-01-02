@@ -10,7 +10,7 @@ Criteria and shared decisions are in `plan.md`, the screens in `design.md`. Afte
 | 2 | A typed request makes a widget | AC-1, AC-2 | Part 1 | Medium | Done |
 | 3 | Widgets on the Android home screen | AC-4 | Part 1 | Big | Done, except the check on a real Android phone |
 | 4 | Widgets on the iPhone home screen | AC-5 to AC-9 | Part 3 | Big | Done, except the check on a real iPhone |
-| 5 | Live weather | AC-10, AC-11 | Parts 3 and 4 | Medium | To do |
+| 5 | Live weather | AC-10, AC-11 | Parts 3 and 4 | Medium | Done, except the check on a real Android phone |
 | 6 | Design of the day | AC-12 | Parts 3 and 4 | Small | Done, except the check on a real iPhone |
 
 ```
