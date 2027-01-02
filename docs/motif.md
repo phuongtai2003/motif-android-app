@@ -2,7 +2,7 @@
 
 A personal app for Android and iOS. It generates interactive UI components for design inspiration and shows the prompt that would get each one from an AI tool. It runs offline with a model on the phone.
 
-This is the brief. Build one milestone at a time, in order. Rules: `.claude/rules/`. Modules, tests and known gaps: `docs/project-overview.md`. Finished milestones: `docs/history.md`.
+This is the brief. Build one milestone at a time, in order. Only 11 and 12 overlap (section 11). Rules: `.claude/rules/`. Modules, tests and known gaps: `docs/project-overview.md`. Finished milestones: `docs/history.md`.
 
 ## Progress
 
@@ -18,8 +18,9 @@ This is the brief. Build one milestone at a time, in order. Rules: `.claude/rule
 - [x] 9: components and screens that Gemma arranges (F17), reel (F23)
 - [x] 10: F7, F8, F9, F10, F16
 - [ ] 11: F11, F12, F13, F14
-- [ ] 12: backup with Google sign-in (F18)
-- [ ] 13: F19, F20, F21, F22
+- [ ] 12: a new look for the app and for new designs, "Light Table"
+- [ ] 13: backup with Google sign-in (F18)
+- [ ] 14: F19, F20, F21, F22
 
 ## 1. Decisions
 
@@ -27,13 +28,13 @@ This is the brief. Build one milestone at a time, in order. Rules: `.claude/rule
 |---|---|
 | Platform | Android and iOS from one shared code, Kotlin with Compose Multiplatform. iOS ran on the simulator only |
 | Audience | Personal use, not in a store |
-| Backend | None. From Milestone 12, an optional backup at Supabase (F18) |
+| Backend | None. From Milestone 13, an optional backup at Supabase (F18) |
 | AI | A model on the phone through LiteRT-LM, picked from a list of five (7.3). "Gemma" here means the picked model. It fills in a template or arranges our blocks, and never writes code |
 | Rendering | Handwritten Compose templates, and blocks from Milestone 9 on |
 | Storage | Room encrypted with SQLCipher, and DataStore. OS backup is off |
 | Dependency injection | Koin, without annotations |
 | Navigation | Navigation 3 |
-| App look | Material 3 Expressive, light and dark, color themes (F15) |
+| App look | Calm, with a small cartoon touch, on Material 3. Light and dark, color themes (F15). From Milestone 12, "Light Table": `docs/features/redesign/design-system.md` |
 | Tests | See "Testing strategy" in `docs/project-overview.md`. No end-to-end tests |
 | Package | `dev.taiphuong.motif`, `minSdk` 31, iOS 18.0 |
 
@@ -96,7 +97,7 @@ Done when: one swipe moves by one design, a design always fits the page, and Bac
 - **F8. Remix (AI).** "Calmer" changes only tokens. Each remix is a new version with its parent.
 - **F9. Guess the prompt (AI).** Built. The user writes the prompt of a design from Feed, and Practice shows which of its details the words name and which they leave out. A list of about 500 English phrases reads the guess offline. Gemma only adds details, each with the user's own words as proof, and code scores them.
 - **F10. Vague vs specific.** A vague prompt beside the full one, with the details it leaves open.
-- **F15. Appearance.** Built. Mode, and one theme each for light and dark: Lime Soda, Bubblegum, Tangerine, Blueberry or Dynamic. The app never competes with a design's colors.
+- **F15. Appearance.** Built. Mode, and one theme each for light and dark: Lime Soda, Bubblegum, Tangerine, Blueberry or Dynamic. The app never competes with a design's colors. Milestone 12 moves it to the first page of Settings, and a theme then colors the page and small accents, no longer the buttons.
 - **F16. App icon.** The "Sticker M" in the colors of one of the four themes, picked in Appearance apart from the themes. Android needs one `activity-alias` for each, switched when the user leaves the app.
 
   | Icon | Sticker | Background | M |
@@ -335,12 +336,12 @@ A short call sorts it into `DesignWishes(component, theme, styles, tone)`, with 
 | `design_lessons` | designId, amount |
 | `guess_attempts` | id, designId, found, total, missedKinds, createdAt. Never the guess itself |
 
-Later: `backupId` and `backup_session` (12), `design_vectors` (13). Saved designs survive every change.
+Later: `backupId` and `backup_session` (13), `design_vectors` (14). Saved designs survive every change.
 
 - **Weights:** `max(0.1, 1 + (10 if picked) + learned + answered)`. A save adds 1, "Not for me" takes 0.25, "this or that" adds 0.5 to `answered`, so a new round replaces the last one. `ComboPicker` follows them 80% of the time.
 - **Clean-up:** from Milestone 6, unsaved designs go after 30 days, unless a saved design has them as its parent.
 - **Collection name:** 1 to 30 characters, unique without case, no invisible characters. `checkCollectionName` holds the rule.
-- **Network:** only for model downloads, from Milestone 11 for the weather of a widget, and from Milestone 12 for the backup.
+- **Network:** only for model downloads, from Milestone 11 for the weather of a widget, and from Milestone 13 for the backup.
 - **Encryption:** SQLCipher with 32 random bytes as a raw key. On Android a Keystore key seals them in a file, on iOS they are in the Keychain of this device. The key needs no unlocked phone, because the nightly job runs while it is locked.
 - **Unreadable database:** never delete it silently. "Try again" opens it once more, "Start fresh" asks first.
 
@@ -361,12 +362,15 @@ A switch in Settings turns it on, off at first. On Android WorkManager alone kno
 | 7 | `GenerateRecipe` in the app, Create with `ReadDesignRequest` | A typed request gives a saved design in airplane mode, and F4 is done |
 | 8 | Load more with Gemma, daily worker, notification | Load more adds one by one, scrolling stays smooth, new designs after a night on the charger |
 | 9 | About 30 blocks, ready-made arrangements for each type, random types and subjects in Feed, the reel | F17 and F23 are done, and 100 random shuffles of each ready-made arrangement pass validation |
-| 10, 11, 13 | Their features | Each feature is done |
-| 12 | Backup | F18 is done, a second account reads and changes nothing, and no token is in a log or outside the database |
+| 10, 11, 14 | Their features | Each feature is done |
+| 12 | A new look for the app, and light and depth for new designs | The 11 parts in `docs/features/redesign/parts.md` are done, and every older design looks as before |
+| 13 | Backup | F18 is done, a second account reads and changes nothing, and no token is in a log or outside the database |
 
-Each milestone also checks its iOS side: engine cache and GPU (7), `BGProcessingTask` (8), alternate icons (10), photo picker and WidgetKit (11), sign-in without Credential Manager (12), a second engine (13).
+Each milestone also checks its iOS side: engine cache and GPU (7), `BGProcessingTask` (8), alternate icons (10), photo picker and WidgetKit (11), blur and the opening movement (12), sign-in without Credential Manager (13), a second engine (14).
 
-### Milestone 12: rules for the backup
+**11 and 12 overlap.** F14 is finished first. F11, F12 and F13 add to screens that Milestone 12 draws again, so each waits until its screen is new. Only the measurement for F13 runs at any time. The order is in `docs/features/redesign/parts.md`.
+
+### Milestone 13: rules for the backup
 
 Researched on 27 December 2026, nothing tried yet.
 
