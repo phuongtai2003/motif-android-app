@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.feature.widget.impl.addwidget
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModelStore
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
@@ -265,6 +266,30 @@ class AddWidgetViewModelTest {
 
         assertEquals(1, painter.painted.size)
         assertEquals(1, homeScreen.updatesShown)
+    }
+
+    @Test
+    fun `closing the steps by hand does not stop the drawing of the days ahead`() = runTest {
+        val month = sampleWidgets.first { it.blocks?.widget == WidgetKind.MONTH }
+        val ready = assertNotNull(widgetRepository.makeReady(month, WidgetSetup.None))
+        val place = PlaceId(ready.id.value.toInt())
+        homeScreen.currentPlaces = mapOf(place to setOf(WidgetArea(338, 160)))
+        designs.setDesigns(listOf(Design(DesignId(4), month)))
+        painter = FakeWidgetPainter(
+            onPaint = { widget, area, day ->
+                delay(100)
+                WidgetPage(area, widget.pageKeyOn(day, "en-US"), emptyList(), byteArrayOf(1))
+            },
+        )
+        val sheet = ViewModelStore()
+        sheet.put("sheet", viewModel(DesignId(4)))
+        assertEquals(1, painter.painted.size)
+
+        sheet.clear()
+        advanceUntilIdle()
+
+        assertEquals(40, painter.painted.size)
+        assertEquals(2, homeScreen.updatesShown)
     }
 
     @Test

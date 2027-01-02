@@ -88,7 +88,7 @@ struct PickDesign: WidgetConfigurationIntent { @Parameter(title: "Design") var d
 **Making one ready**
 
 1. A tap makes the copy and draws it once in 4 x 2, as on Android. `askToAdd` answers "only by hand".
-2. The sheet "Ready for your home screen" opens. While it is open, `KeepWidgetsRight` draws today's pictures in three sizes, then the days ahead.
+2. The sheet "Ready for your home screen" opens. `KeepWidgetsRight` draws today's pictures in three sizes, then the days ahead, also when the sheet is closed. When Motif is left before the end, the rest follows at its next opening.
 3. Whoever leaves Motif too early gets the missing days at the next opening.
 
 **Reading again:** `KeepWidgetsRight` calls `showUpdates` once after today's pictures, and once more if it drew ahead.
@@ -203,7 +203,7 @@ Approved: the first option of each. Pictures: `evidence/part-4/plan/`.
 
 - **iOS decides when it asks again.** Entries a minute apart are more than Apple recommends, and an iPhone may be stricter than the simulator.
 - **After a move to a new iPhone** the shared folder is missing. Because `Design.id` holds both the number and the title, a picked widget says "Make a widget in Motif" unless a new copy gets both the same number and the same title.
-- **The title of a picked design** is in iOS's own settings of the widget, and may be in its backup. Nothing of it reaches Spotlight, Siri or Shortcuts.
+- **The title of a picked design** and the text of a picked countdown are in iOS's own settings and logs of the widget, and may be in its backup. Nothing of it reaches Spotlight, Siri or Shortcuts.
 - **Stretching:** up to 1.4% on iPhones with a tall screen, 4% on the iPhone SE, 5% on iPads.
 
 **Only a real iPhone can show:** the App Group with a signing team, a whole day of the clock with iOS's limits, StandBy and hidden widgets on a locked iPhone, widgets after a restart before the first unlock, memory and time.
