@@ -2,7 +2,6 @@ package dev.taiphuong.motif.feature.onboarding.impl.startover
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Button
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +16,7 @@ import androidx.lifecycle.compose.currentStateAsState
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import dev.taiphuong.motif.core.designsystem.button.MainButton
 import dev.taiphuong.motif.core.designsystem.component.showMessage
 import dev.taiphuong.motif.core.designsystem.withoutDoubleTaps
 import dev.taiphuong.motif.core.navigation.CollectEffects
@@ -97,7 +97,7 @@ internal fun StartOverContent(
 @Composable
 private fun ContinueButton(state: StartOverUiState, onIntent: (StartOverIntent) -> Unit, modifier: Modifier) {
     val text = if (state.step == OnboardingStep.FEEL) Res.string.onboarding_done else Res.string.onboarding_continue
-    Button(onClick = { onIntent(StartOverIntent.Continue) }, modifier = modifier, enabled = state.canContinue) {
+    MainButton(onClick = { onIntent(StartOverIntent.Continue) }, modifier = modifier, enabled = state.canContinue) {
         Text(stringResource(text))
     }
 }

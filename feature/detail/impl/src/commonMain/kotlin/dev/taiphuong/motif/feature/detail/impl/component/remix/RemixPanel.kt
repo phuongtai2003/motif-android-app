@@ -10,9 +10,6 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -40,6 +37,9 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
+import dev.taiphuong.motif.core.designsystem.button.MainButton
+import dev.taiphuong.motif.core.designsystem.button.RoundButton
+import dev.taiphuong.motif.core.designsystem.button.SoftButton
 import dev.taiphuong.motif.core.designsystem.component.MotifBusyProgressBar
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.core.model.DesignId
@@ -158,7 +158,7 @@ private fun Working(wish: String, bringPanelIntoView: BringIntoViewRequester, on
                 style = MaterialTheme.typography.titleMediumEmphasized,
                 modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
             )
-            FilledTonalButton(onClick = onCancel) { Text(stringResource(Res.string.detail_remix_cancel)) }
+            SoftButton(onClick = onCancel) { Text(stringResource(Res.string.detail_remix_cancel)) }
         }
         MotifBusyProgressBar(Modifier.padding(top = 8.dp).fillMaxWidth())
     }
@@ -171,7 +171,7 @@ private suspend fun BringIntoViewRequester.bringAboveShuffle(size: IntSize, room
 @Composable
 private fun NoModel(onOpenModels: () -> Unit) {
     Text(text = stringResource(Res.string.detail_remix_no_model), style = MaterialTheme.typography.bodyMedium)
-    Button(onClick = onOpenModels, modifier = Modifier.padding(top = 8.dp)) {
+    MainButton(onClick = onOpenModels, modifier = Modifier.padding(top = 8.dp)) {
         Text(stringResource(Res.string.detail_remix_open_models))
     }
 }
@@ -211,7 +211,7 @@ private fun WishField(text: String, problem: RemixProblem?, onTextChange: (Strin
             .onSizeChanged { fieldSize = it },
         placeholder = { Text(stringResource(Res.string.detail_remix_hint)) },
         trailingIcon = {
-            FilledTonalIconButton(onClick = onSend, enabled = text.isNotBlank()) {
+            RoundButton(onClick = onSend, enabled = text.isNotBlank()) {
                 Icon(
                     painter = painterResource(MotifIcons.Draw),
                     contentDescription = stringResource(Res.string.detail_remix),

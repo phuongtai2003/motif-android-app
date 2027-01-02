@@ -9,7 +9,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.core.designsystem.component.ChoiceChips
+import dev.taiphuong.motif.core.designsystem.button.ChoiceChips
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.feature.feed.impl.Res
 import dev.taiphuong.motif.feature.feed.impl.feed_type_all

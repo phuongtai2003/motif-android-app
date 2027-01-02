@@ -2,7 +2,6 @@ package dev.taiphuong.motif.feature.detail.impl.component.prompt
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
 import androidx.compose.material3.CheckableDropdownMenuItem
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
@@ -19,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import dev.taiphuong.motif.core.designsystem.MotifIcons
+import dev.taiphuong.motif.core.designsystem.button.MainButton
 import dev.taiphuong.motif.feature.detail.impl.Res
 import dev.taiphuong.motif.feature.detail.impl.detail_copy
 import dev.taiphuong.motif.feature.detail.impl.detail_include_screen_sizes
@@ -53,7 +53,7 @@ internal fun CopyButton(
 
 @Composable
 internal fun PlainCopyButton(text: String, clipLabel: String) {
-    Button(onClick = rememberCopy(text, clipLabel)) {
+    MainButton(onClick = rememberCopy(text, clipLabel)) {
         Text(text = stringResource(Res.string.detail_copy))
     }
 }

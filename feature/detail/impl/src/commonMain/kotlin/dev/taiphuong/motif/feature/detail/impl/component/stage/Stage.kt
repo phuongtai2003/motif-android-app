@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.core.designsystem.component.ChoiceButtons
+import dev.taiphuong.motif.core.designsystem.button.ChoiceButtons
 import dev.taiphuong.motif.core.render.DesignFrame
 import dev.taiphuong.motif.core.render.LocalHighlightedToken
 import dev.taiphuong.motif.core.render.widget.WidgetHomeScreen

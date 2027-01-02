@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
-import dev.taiphuong.motif.core.designsystem.component.SwatchButton
+import dev.taiphuong.motif.core.designsystem.button.SwatchButton
 import dev.taiphuong.motif.core.designsystem.theme.colorScheme
 import dev.taiphuong.motif.core.designsystem.theme.offeredThemes
 import dev.taiphuong.motif.core.model.ColorTheme

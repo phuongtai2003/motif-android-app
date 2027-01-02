@@ -2,8 +2,8 @@ package dev.taiphuong.motif.feature.settings.impl.aimodels.component
 
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import dev.taiphuong.motif.core.designsystem.button.QuietButton
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.domain.generation.repository.ModelItem
 import dev.taiphuong.motif.feature.settings.impl.Res
@@ -74,5 +74,5 @@ private fun QuestionDialog(
 
 @Composable
 private fun DialogButton(label: String, onClick: () -> Unit) {
-    TextButton(onClick = onClick) { Text(label) }
+    QuietButton(onClick = onClick) { Text(label) }
 }

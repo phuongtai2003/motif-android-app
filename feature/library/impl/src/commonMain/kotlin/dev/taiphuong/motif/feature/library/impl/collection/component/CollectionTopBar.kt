@@ -1,12 +1,8 @@
 package dev.taiphuong.motif.feature.library.impl.collection.component
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -21,8 +17,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
-import dev.taiphuong.motif.core.designsystem.component.BackButton
+import dev.taiphuong.motif.core.designsystem.button.BackButton
+import dev.taiphuong.motif.core.designsystem.button.QuietIconButton
 import dev.taiphuong.motif.core.designsystem.component.FittingTitle
+import dev.taiphuong.motif.core.designsystem.component.MenuLine
+import dev.taiphuong.motif.core.designsystem.component.MotifMenu
 import dev.taiphuong.motif.feature.library.impl.Res
 import dev.taiphuong.motif.feature.library.impl.library_delete
 import dev.taiphuong.motif.feature.library.impl.library_more_options
@@ -60,21 +59,15 @@ private fun MoreOptions(onRename: () -> Unit, onDelete: () -> Unit) {
         pick()
     }
     Box {
-        IconButton(onClick = { isMenuOpen = true }) {
+        QuietIconButton(onClick = { isMenuOpen = true }) {
             Icon(
                 painter = painterResource(MotifIcons.More),
                 contentDescription = stringResource(Res.string.library_more_options),
             )
         }
-        DropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.library_rename)) },
-                onClick = { closeAnd(onRename) },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.library_delete)) },
-                onClick = { closeAnd(onDelete) },
-            )
+        MotifMenu(isMenuOpen, onClose = { isMenuOpen = false }) {
+            MenuLine(stringResource(Res.string.library_rename), onClick = { closeAnd(onRename) })
+            MenuLine(stringResource(Res.string.library_delete), onClick = { closeAnd(onDelete) })
         }
     }
 }

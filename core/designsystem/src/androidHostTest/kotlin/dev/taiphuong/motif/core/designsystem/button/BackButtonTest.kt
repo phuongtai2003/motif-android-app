@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.core.designsystem.component
+package dev.taiphuong.motif.core.designsystem.button
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription

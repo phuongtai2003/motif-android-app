@@ -15,13 +15,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +28,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.button.MainButton
+import dev.taiphuong.motif.core.designsystem.button.QuietButton
 import dev.taiphuong.motif.core.designsystem.component.TitleBadge
 import dev.taiphuong.motif.core.designsystem.text.focusedHeading
 import dev.taiphuong.motif.core.render.LiveDesign
@@ -143,10 +143,10 @@ private fun WelcomeTexts() {
 @Composable
 private fun WelcomeButtons(isEnabled: Boolean, onStart: () -> Unit, onSkip: () -> Unit, modifier: Modifier) {
     Column(modifier = modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Button(onClick = onStart, modifier = Modifier.fillMaxWidth(), enabled = isEnabled) {
+        MainButton(onClick = onStart, modifier = Modifier.fillMaxWidth(), enabled = isEnabled) {
             Text(stringResource(Res.string.onboarding_start))
         }
-        TextButton(onClick = onSkip, enabled = isEnabled) {
+        QuietButton(onClick = onSkip, enabled = isEnabled) {
             Text(stringResource(Res.string.onboarding_skip))
         }
     }

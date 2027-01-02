@@ -13,11 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,7 +27,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.taiphuong.motif.core.designsystem.MotifIcons
+import dev.taiphuong.motif.core.designsystem.button.MainButton
+import dev.taiphuong.motif.core.designsystem.button.SoftButton
 import dev.taiphuong.motif.core.designsystem.component.IconSticker
+import dev.taiphuong.motif.core.designsystem.component.MessageHost
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.core.navigation.CollectEffects
 import dev.taiphuong.motif.feature.settings.impl.Res
@@ -87,7 +87,7 @@ internal fun ChooseModelContent(
     Scaffold(
         modifier = modifier,
         bottomBar = { LeaveBar(state.isAnswered) { onIntent(ChooseModelIntent.Leave) } },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { MessageHost(snackbarHostState) },
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { contentPadding ->
         ModelList(
@@ -157,11 +157,11 @@ private fun LeaveBar(isAnswered: Boolean, onLeave: () -> Unit) {
 @Composable
 private fun LeaveButton(isAnswered: Boolean, onLeave: () -> Unit) {
     if (isAnswered) {
-        Button(onClick = onLeave, modifier = Modifier.fillMaxWidth()) {
+        MainButton(onClick = onLeave, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(Res.string.settings_choose_model_open_motif))
         }
     } else {
-        FilledTonalButton(onClick = onLeave, modifier = Modifier.fillMaxWidth()) {
+        SoftButton(onClick = onLeave, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(Res.string.settings_choose_model_not_now))
         }
     }

@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.core.designsystem.component
+package dev.taiphuong.motif.core.designsystem.button
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement

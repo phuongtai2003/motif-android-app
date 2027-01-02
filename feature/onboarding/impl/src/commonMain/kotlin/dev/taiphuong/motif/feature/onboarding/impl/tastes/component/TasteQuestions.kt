@@ -4,9 +4,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import dev.taiphuong.motif.core.designsystem.button.QuietButton
 import dev.taiphuong.motif.feature.onboarding.impl.Res
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_cancel
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_fill_again_confirm
@@ -64,7 +64,7 @@ private fun QuestionDialog(
     AlertDialog(
         onDismissRequest = { onIntent(TastesIntent.Dismiss) },
         confirmButton = {
-            TextButton(
+            QuietButton(
                 onClick = { onIntent(TastesIntent.Confirm) },
                 colors = ButtonDefaults.textButtonColors(contentColor = confirmColor),
             ) {
@@ -72,7 +72,7 @@ private fun QuestionDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = { onIntent(TastesIntent.Dismiss) }) {
+            QuietButton(onClick = { onIntent(TastesIntent.Dismiss) }) {
                 Text(stringResource(Res.string.onboarding_cancel))
             }
         },

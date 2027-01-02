@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import dev.taiphuong.motif.core.designsystem.component.BackButton
+import dev.taiphuong.motif.core.designsystem.button.BackButton
 
 @Composable
 fun SettingsTopBar(title: String, onBack: () -> Unit) {
