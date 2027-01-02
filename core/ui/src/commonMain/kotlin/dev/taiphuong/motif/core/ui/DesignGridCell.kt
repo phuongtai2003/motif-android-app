@@ -30,8 +30,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.core.designsystem.MotifIcons
-import dev.taiphuong.motif.core.designsystem.component.StickerToggleButton
+import dev.taiphuong.motif.core.designsystem.button.SaveButton
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.render.DesignPreview
 import org.jetbrains.compose.resources.StringResource
@@ -121,18 +120,6 @@ private fun CellContent(cell: DesignCell, onSavedChange: (Boolean) -> Unit) {
         )
         SaveButton(isSaved = cell.isSaved, onSavedChange = onSavedChange)
     }
-}
-
-@Composable
-private fun SaveButton(isSaved: Boolean, onSavedChange: (Boolean) -> Unit) {
-    StickerToggleButton(
-        isOn = isSaved,
-        onChange = onSavedChange,
-        icon = MotifIcons.Bookmark,
-        iconWhenOn = MotifIcons.BookmarkFilled,
-        name = stringResource(Res.string.design_grid_save),
-        stateName = stringResource(if (isSaved) Res.string.design_grid_saved else Res.string.design_grid_not_saved),
-    )
 }
 
 private fun ComponentType.descriptionResource(): StringResource = when (this) {

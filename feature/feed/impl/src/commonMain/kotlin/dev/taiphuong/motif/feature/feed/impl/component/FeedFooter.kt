@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +19,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
+import dev.taiphuong.motif.core.designsystem.button.MainButton
 import dev.taiphuong.motif.core.designsystem.component.MotifLoadingIndicator
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.domain.taste.rule.DESIGNS_IN_A_PAGE
@@ -50,7 +50,7 @@ internal fun FeedFooter(mix: MixState, onQuickMix: () -> Unit, modifier: Modifie
 
 @Composable
 private fun MixButton(mix: MixState, onQuickMix: () -> Unit) {
-    Button(onClick = onQuickMix, enabled = mix != MixState.WORKING) {
+    MainButton(onClick = onQuickMix, enabled = mix != MixState.WORKING) {
         if (mix == MixState.FAILED) {
             Text(stringResource(Res.string.feed_mix_retry))
         } else {

@@ -1,9 +1,8 @@
 package dev.taiphuong.motif.core.ui
 
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import dev.taiphuong.motif.core.designsystem.component.MenuLine
+import dev.taiphuong.motif.core.designsystem.component.MotifMenu
 import org.jetbrains.compose.resources.stringResource
 
 internal data class CellAction(val label: String, val onPick: () -> Unit)
@@ -31,15 +30,12 @@ internal fun cellActions(
 
 @Composable
 internal fun DesignCellMenu(isOpen: Boolean, actions: List<CellAction>, onClose: () -> Unit) {
-    DropdownMenu(expanded = isOpen, onDismissRequest = onClose) {
+    MotifMenu(isOpen, onClose) {
         actions.forEach { action ->
-            DropdownMenuItem(
-                text = { Text(action.label) },
-                onClick = {
-                    onClose()
-                    action.onPick()
-                },
-            )
+            MenuLine(action.label, onClick = {
+                onClose()
+                action.onPick()
+            })
         }
     }
 }

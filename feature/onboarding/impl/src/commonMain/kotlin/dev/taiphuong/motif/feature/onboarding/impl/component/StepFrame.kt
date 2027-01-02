@@ -12,14 +12,14 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.core.designsystem.component.BackButton
+import dev.taiphuong.motif.core.designsystem.button.BackButton
+import dev.taiphuong.motif.core.designsystem.component.MessageHost
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.taste.model.OnboardingStep
 
@@ -41,7 +41,7 @@ internal fun StepFrame(
         bottomBar = {
             if (!window.isLow) ButtonBar { button(Modifier.fillMaxWidth()) }
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { MessageHost(snackbarHostState) },
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { barPadding ->
         SampleAndOptions(step, sample, window, Modifier.padding(barPadding), options)

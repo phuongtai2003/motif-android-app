@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,10 +18,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.taiphuong.motif.core.designsystem.component.ChoiceButtons
+import dev.taiphuong.motif.core.designsystem.button.ChoiceButtons
+import dev.taiphuong.motif.core.designsystem.component.MessageHost
 import dev.taiphuong.motif.core.designsystem.component.showMessage
 import dev.taiphuong.motif.core.designsystem.settings.SettingsTopBar
-import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.core.navigation.CollectEffects
 import dev.taiphuong.motif.domain.settings.Appearance
@@ -82,7 +81,7 @@ internal fun AppearanceContent(
         topBar = {
             SettingsTopBar(stringResource(Res.string.settings_appearance)) { onIntent(AppearanceIntent.GoBack) }
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { MessageHost(snackbarHostState) },
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { contentPadding ->
         if (state.appearance != null) {

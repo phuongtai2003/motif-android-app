@@ -11,12 +11,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +26,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.button.MainButton
+import dev.taiphuong.motif.core.designsystem.button.QuietButton
 import dev.taiphuong.motif.core.designsystem.component.Sticker
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.shared.Res
@@ -100,7 +100,7 @@ private fun DatabaseError(hasTryAgainFailed: Boolean, onTryAgain: () -> Unit, on
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        Button(onClick = onTryAgain) { Text(stringResource(Res.string.database_error_try_again)) }
+        MainButton(onClick = onTryAgain) { Text(stringResource(Res.string.database_error_try_again)) }
         OutlinedButton(
             onClick = onStartFreshClick,
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
@@ -115,10 +115,10 @@ private fun StartFreshQuestion(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            Button(onClick = onConfirm) { Text(stringResource(Res.string.database_error_start_fresh)) }
+            MainButton(onClick = onConfirm) { Text(stringResource(Res.string.database_error_start_fresh)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.database_error_cancel)) }
+            QuietButton(onClick = onDismiss) { Text(stringResource(Res.string.database_error_cancel)) }
         },
         title = { Text(stringResource(Res.string.database_error_question)) },
         text = { Text(stringResource(Res.string.database_error_warning)) },

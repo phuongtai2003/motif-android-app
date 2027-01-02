@@ -1,6 +1,5 @@
 package dev.taiphuong.motif.core.designsystem.component
 
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.test.assertIsDisplayed
@@ -27,7 +26,7 @@ class ShowMessageTest {
     @Before
     fun showHost() = composeRule.setContent {
         scope = rememberCoroutineScope()
-        SnackbarHost(snackbarHostState)
+        MessageHost(snackbarHostState)
     }
 
     @Test

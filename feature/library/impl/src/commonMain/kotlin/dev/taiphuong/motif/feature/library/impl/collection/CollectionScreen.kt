@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,7 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
+import dev.taiphuong.motif.core.designsystem.button.QuietButton
 import dev.taiphuong.motif.core.designsystem.component.ColorClouds
+import dev.taiphuong.motif.core.designsystem.component.MessageHost
 import dev.taiphuong.motif.core.designsystem.component.showMessage
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.navigation.CollectEffects
@@ -123,7 +123,7 @@ internal fun CollectionContent(
                     onDelete = { asksToDelete = true },
                 )
             },
-            snackbarHost = { SnackbarHost(snackbarHostState) },
+            snackbarHost = { MessageHost(snackbarHostState) },
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onBackground,
         ) { barPadding ->
@@ -185,10 +185,10 @@ private fun DeleteDialog(name: String, onConfirm: () -> Unit, onDismiss: () -> U
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(Res.string.library_delete)) }
+            QuietButton(onClick = onConfirm) { Text(stringResource(Res.string.library_delete)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.library_delete_cancel)) }
+            QuietButton(onClick = onDismiss) { Text(stringResource(Res.string.library_delete_cancel)) }
         },
         title = { Text(stringResource(Res.string.library_delete_title, name)) },
         text = { Text(stringResource(Res.string.library_delete_hint)) },

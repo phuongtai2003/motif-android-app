@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,7 +12,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import dev.taiphuong.motif.core.designsystem.MotifIcons
-import dev.taiphuong.motif.core.designsystem.component.ChoiceChips
+import dev.taiphuong.motif.core.designsystem.button.ChoiceChips
+import dev.taiphuong.motif.core.designsystem.button.RoundButton
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.navigation.CollectEffects
 import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
@@ -84,7 +84,7 @@ internal fun LibraryContent(
 
 @Composable
 private fun DesignOfTheDayButton(onClick: () -> Unit) {
-    FilledTonalIconButton(onClick = onClick, modifier = Modifier.padding(end = 12.dp)) {
+    RoundButton(onClick = onClick, modifier = Modifier.padding(end = 12.dp)) {
         Icon(
             painter = painterResource(MotifIcons.AddToHomeScreen),
             contentDescription = stringResource(Res.string.library_design_of_the_day),

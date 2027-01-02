@@ -11,10 +11,8 @@ import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -33,8 +31,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.taiphuong.motif.core.designsystem.MotifIcons
-import dev.taiphuong.motif.core.designsystem.component.BackButton
-import dev.taiphuong.motif.core.designsystem.component.ChoiceButtons
+import dev.taiphuong.motif.core.designsystem.button.BackButton
+import dev.taiphuong.motif.core.designsystem.button.ChoiceButtons
+import dev.taiphuong.motif.core.designsystem.button.MainButton
+import dev.taiphuong.motif.core.designsystem.button.SoftButton
 import dev.taiphuong.motif.core.designsystem.component.MotifLoadingIndicator
 import dev.taiphuong.motif.core.designsystem.withDecimals
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
@@ -203,14 +203,14 @@ private fun SettingsPanel(state: BenchmarkUiState, onIntent: (BenchmarkIntent) -
                 Text(stringResource(Res.string.benchmark_cancel))
             }
         } else {
-            Button(
+            MainButton(
                 onClick = { onIntent(BenchmarkIntent.Run) },
                 enabled = state.canRun,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(stringResource(Res.string.benchmark_run))
             }
-            FilledTonalButton(
+            SoftButton(
                 onClick = { onIntent(BenchmarkIntent.SortRequests) },
                 enabled = state.canRun,
                 modifier = Modifier.fillMaxWidth(),

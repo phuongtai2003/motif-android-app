@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,6 +26,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.taiphuong.motif.core.designsystem.component.ColorClouds
+import dev.taiphuong.motif.core.designsystem.component.MessageHost
 import dev.taiphuong.motif.core.designsystem.component.showMessage
 import dev.taiphuong.motif.core.designsystem.withoutDoubleTaps
 import dev.taiphuong.motif.core.model.DesignId
@@ -117,7 +117,7 @@ internal fun PracticeContent(
 private fun Message(snackbarHostState: SnackbarHostState, hasTwoColumns: Boolean) {
     Row {
         if (hasTwoColumns) Spacer(Modifier.weight(1f))
-        SnackbarHost(snackbarHostState, Modifier.weight(1f))
+        MessageHost(snackbarHostState, Modifier.weight(1f))
     }
 }
 

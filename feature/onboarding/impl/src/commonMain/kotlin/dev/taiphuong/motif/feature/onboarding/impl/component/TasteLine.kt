@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -24,7 +23,6 @@ import dev.taiphuong.motif.domain.taste.model.OnboardingStep
 import dev.taiphuong.motif.domain.taste.model.Picks
 import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.feature.onboarding.impl.Res
-import dev.taiphuong.motif.feature.onboarding.impl.kind
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_balanced
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_taste_airy
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_taste_calm

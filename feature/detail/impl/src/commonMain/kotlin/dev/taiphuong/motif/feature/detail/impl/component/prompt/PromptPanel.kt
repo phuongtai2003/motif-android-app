@@ -11,7 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.core.designsystem.component.ChoiceButtons
+import dev.taiphuong.motif.core.designsystem.button.ChoiceButtons
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.core.render.code.compose.composeCodeOf
 import dev.taiphuong.motif.core.render.code.swiftui.swiftUiCodeOf

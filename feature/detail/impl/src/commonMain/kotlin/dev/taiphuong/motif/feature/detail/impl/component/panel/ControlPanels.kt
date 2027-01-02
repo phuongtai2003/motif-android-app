@@ -21,7 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.core.designsystem.component.ChoiceButtons
+import dev.taiphuong.motif.core.designsystem.button.ChoiceButtons
 import dev.taiphuong.motif.core.designsystem.slider.EdgeSafeSlider
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.domain.design.model.TokenSpec

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -24,6 +23,7 @@ import androidx.compose.ui.semantics.maxTextLength
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.button.MainButton
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.feature.create.impl.CreateIntent
 import dev.taiphuong.motif.feature.create.impl.CreateUiState
@@ -96,7 +96,7 @@ private fun LengthAndButton(state: CreateUiState, isKeyboardOpen: Boolean, onInt
         if (!state.isRunning) TextLength(state.text.length)
         if (state.textBoxMakes(isKeyboardOpen)) {
             val makeLabel = if (state.doneRequest == null) Res.string.create_make else Res.string.create_make_again
-            Button(
+            MainButton(
                 onClick = {
                     focusManager.clearFocus()
                     onIntent(CreateIntent.Make)

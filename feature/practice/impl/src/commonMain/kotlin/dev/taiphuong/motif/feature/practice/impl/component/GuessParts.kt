@@ -8,12 +8,12 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.button.QuietButton
 import dev.taiphuong.motif.core.designsystem.component.TitleBadge
 import dev.taiphuong.motif.core.designsystem.isKeyboardOpen
 import dev.taiphuong.motif.domain.design.model.Design
@@ -64,7 +64,7 @@ private fun TitleRow(onIntent: (PracticeIntent) -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TitleBadge(stringResource(Res.string.practice_title))
-        TextButton(
+        QuietButton(
             onClick = { onIntent(PracticeIntent.ShowAnotherDesign) },
             modifier = Modifier.weight(1f, fill = false),
         ) {

@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,6 +16,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.button.MainButton
+import dev.taiphuong.motif.core.designsystem.button.SoftButton
 import dev.taiphuong.motif.core.designsystem.component.MotifBusyProgressBar
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
@@ -137,7 +137,7 @@ private fun StepPart(title: String, text: String?, onCancel: () -> Unit) {
                 Text(title, style = MaterialTheme.typography.titleMediumEmphasized)
                 if (text != null) SecondText(text)
             }
-            FilledTonalButton(onClick = onCancel) { Text(stringResource(Res.string.create_cancel)) }
+            SoftButton(onClick = onCancel) { Text(stringResource(Res.string.create_cancel)) }
         }
         MotifBusyProgressBar(Modifier.fillMaxWidth())
     }
@@ -162,9 +162,9 @@ private fun TextsPart(texts: PanelTexts, onIntent: (CreateIntent) -> Unit) {
 private fun ActionButton(action: PanelAction, onIntent: (CreateIntent) -> Unit) {
     val onClick = { onIntent(action.intent) }
     if (action.isTonal) {
-        FilledTonalButton(onClick) { Text(stringResource(action.label)) }
+        SoftButton(onClick) { Text(stringResource(action.label)) }
     } else {
-        Button(onClick) { Text(stringResource(action.label)) }
+        MainButton(onClick) { Text(stringResource(action.label)) }
     }
 }
 

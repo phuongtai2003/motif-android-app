@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
+import dev.taiphuong.motif.core.designsystem.button.MainButton
+import dev.taiphuong.motif.core.designsystem.button.SoftButton
 import dev.taiphuong.motif.core.designsystem.component.DisplayOnly
 import dev.taiphuong.motif.core.designsystem.component.MotifBusyProgressBar
 import dev.taiphuong.motif.core.designsystem.component.MotifProgressBar
@@ -147,7 +147,7 @@ private fun PageProgress(
         )
         bar()
         ButtonRow {
-            FilledTonalButton(onClick = onCancel, colors = cardButtonColors()) {
+            SoftButton(onClick = onCancel, colors = cardButtonColors()) {
                 Text(stringResource(Res.string.feed_load_more_cancel))
             }
             QuickMixButton(isMixing = mix == MixState.WORKING, onQuickMix)
@@ -184,7 +184,7 @@ private fun FooterColumn(content: @Composable () -> Unit) {
 
 @Composable
 private fun LoadMoreButton(isEnabled: Boolean, onClick: () -> Unit) {
-    Button(onClick = onClick, enabled = isEnabled) {
+    MainButton(onClick = onClick, enabled = isEnabled) {
         Icon(
             painter = painterResource(MotifIcons.Model),
             contentDescription = null,
@@ -197,7 +197,7 @@ private fun LoadMoreButton(isEnabled: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun QuickMixButton(isMixing: Boolean, onClick: () -> Unit) {
-    FilledTonalButton(onClick = onClick, enabled = !isMixing, colors = cardButtonColors()) {
+    SoftButton(onClick = onClick, enabled = !isMixing, colors = cardButtonColors()) {
         if (isMixing) WorkingIcon() else ShuffleIcon()
         Spacer(Modifier.size(ButtonDefaults.IconSpacing))
         Text(stringResource(Res.string.feed_mix))
