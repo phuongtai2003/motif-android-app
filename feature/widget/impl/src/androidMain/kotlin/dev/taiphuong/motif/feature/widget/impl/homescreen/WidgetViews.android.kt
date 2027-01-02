@@ -10,7 +10,9 @@ import androidx.compose.ui.graphics.toArgb
 import dev.taiphuong.motif.core.render.textColorOnBackground
 import dev.taiphuong.motif.core.render.toDesignTokens
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
+import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
+import dev.taiphuong.motif.domain.widget.rule.recipeOn
 import dev.taiphuong.motif.feature.widget.impl.R
 import kotlinx.datetime.LocalDate
 
@@ -46,34 +48,31 @@ private fun DecodedPage.scaledDown(): DecodedPage? {
 }
 
 internal class WidgetViews(private val context: Context) {
-    fun empty(): RemoteViews = message(
-        text = R.string.widget_make_in_motif,
-        background = context.getColor(R.color.widget_empty_background),
-        textColor = context.getColor(R.color.widget_empty_text),
-    )
+    fun empty(): RemoteViews = message(R.string.widget_make_in_motif)
 
-    fun preview(widget: HomeWidget, page: WidgetPage): RemoteViews? {
+    fun preview(widget: WidgetCopy, page: WidgetPage): RemoteViews? {
         val picture = page.decodedPicture() ?: return null
         return root(R.layout.widget_root, picture.getPixel(0, 0)).apply {
             setImageViewBitmap(R.id.picture, picture)
-            setContentDescription(android.R.id.background, widget.recipe.title)
+            setContentDescription(android.R.id.background, widget.title)
         }
     }
 
-    fun bestFirst(widget: HomeWidget, pages: List<DecodedPage>, day: LocalDate): Sequence<RemoteViews> {
+    fun bestFirst(widget: WidgetCopy, pages: List<DecodedPage>, day: LocalDate): Sequence<RemoteViews> {
         val screen = context.resources.displayMetrics
         val bestPages = pagesWithinLimit(pages, screen.widthPixels, screen.heightPixels).ifEmpty { null }
-        return generateSequence(bestPages) { it.smaller() }.map { pagesView(widget, it, day) } + openMotifOnce(widget)
+        return generateSequence(bestPages) { it.smaller() }.map { pagesView(widget, it, day) } +
+            openMotifOnce(widget, day)
     }
 
-    private fun pagesView(widget: HomeWidget, pages: List<DecodedPage>, day: LocalDate): RemoteViews =
+    private fun pagesView(widget: WidgetCopy, pages: List<DecodedPage>, day: LocalDate): RemoteViews =
         if (pages.size == 1) {
             pageView(widget, pages.single(), day)
         } else {
             RemoteViews(pages.associate { it.page.sizeInDp() to pageView(widget, it, day) })
         }
 
-    fun pageView(widget: HomeWidget, decoded: DecodedPage, day: LocalDate): RemoteViews {
+    fun pageView(widget: WidgetCopy, decoded: DecodedPage, day: LocalDate): RemoteViews {
         val area = decoded.page.area
         return root(R.layout.widget_root, decoded.picture.getPixel(0, 0)).apply {
             setContentDescription(android.R.id.background, context.descriptionOf(widget, day))
@@ -81,21 +80,29 @@ internal class WidgetViews(private val context: Context) {
             setViewLayoutHeight(R.id.page, area.height.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
             setImageViewBitmap(R.id.picture, decoded.picture)
             removeAllViews(R.id.texts)
-            decoded.page.texts.forEach { addView(R.id.texts, context.writtenText(it, widget, area, day)) }
+            if (widget is HomeWidget) {
+                decoded.page.texts.forEach { addView(R.id.texts, context.writtenText(it, widget, area, day)) }
+            }
         }
     }
 
-    private fun openMotifOnce(widget: HomeWidget): RemoteViews = message(
-        text = R.string.widget_open_motif_once,
-        background = widget.recipe.toDesignTokens().bg.toArgb(),
-        textColor = widget.recipe.textColorOnBackground().toArgb(),
-    )
+    private fun openMotifOnce(widget: WidgetCopy, day: LocalDate): RemoteViews {
+        val recipe = widget.recipeOn(day) ?: return message(R.string.widget_open_motif_once)
+        return message(
+            text = R.string.widget_open_motif_once,
+            background = recipe.toDesignTokens().bg.toArgb(),
+            textColor = recipe.textColorOnBackground().toArgb(),
+        )
+    }
 
-    private fun message(text: Int, background: Int, textColor: Int): RemoteViews =
-        root(R.layout.widget_message, background).apply {
-            setTextViewText(R.id.message, context.getString(text))
-            setTextColor(R.id.message, textColor)
-        }
+    private fun message(
+        text: Int,
+        background: Int = context.getColor(R.color.widget_empty_background),
+        textColor: Int = context.getColor(R.color.widget_empty_text),
+    ): RemoteViews = root(R.layout.widget_message, background).apply {
+        setTextViewText(R.id.message, context.getString(text))
+        setTextColor(R.id.message, textColor)
+    }
 
     private fun root(layout: Int, background: Int): RemoteViews = RemoteViews(context.packageName, layout).apply {
         setInt(android.R.id.background, "setBackgroundColor", background)

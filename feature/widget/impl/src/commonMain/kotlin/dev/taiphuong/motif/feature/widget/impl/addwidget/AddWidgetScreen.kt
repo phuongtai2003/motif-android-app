@@ -3,19 +3,12 @@ package dev.taiphuong.motif.feature.widget.impl.addwidget
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -24,7 +17,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,20 +31,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.taiphuong.motif.core.designsystem.MotifIcons
-import dev.taiphuong.motif.core.designsystem.component.DisplayOnly
 import dev.taiphuong.motif.core.designsystem.component.showMessage
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.core.navigation.CollectEffects
 import dev.taiphuong.motif.core.render.widget.HomeWidgetPage
 import dev.taiphuong.motif.domain.design.model.Recipe
-import dev.taiphuong.motif.domain.design.widget.WidgetSize
 import dev.taiphuong.motif.domain.design.widget.weekday
-import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.feature.widget.impl.Res
+import dev.taiphuong.motif.feature.widget.impl.component.ByHandSteps
+import dev.taiphuong.motif.feature.widget.impl.component.WideWidgetCard
+import dev.taiphuong.motif.feature.widget.impl.component.WidgetSheet
+import dev.taiphuong.motif.feature.widget.impl.component.byHandTexts
+import dev.taiphuong.motif.feature.widget.impl.component.sheetPadding
 import dev.taiphuong.motif.feature.widget.impl.widget_add
 import dev.taiphuong.motif.feature.widget.impl.widget_add_to_home_screen
 import dev.taiphuong.motif.feature.widget.impl.widget_cancel
@@ -62,15 +55,12 @@ import dev.taiphuong.motif.feature.widget.impl.widget_formatted_day
 import dev.taiphuong.motif.feature.widget.impl.widget_ok
 import dev.taiphuong.motif.feature.widget.impl.widget_pick_a_day
 import dev.taiphuong.motif.feature.widget.impl.widget_text
-import kotlin.math.roundToInt
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateRange
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val MILLIS_PER_DAY = 86_400_000L
-private val SheetHorizontalPadding = 24.dp
-private val WidgetCornerShape = RoundedCornerShape(26.dp)
 private val DayRowShape = RoundedCornerShape(16.dp)
 
 @Composable
@@ -96,25 +86,16 @@ internal fun AddWidgetContent(
     modifier: Modifier = Modifier,
 ) {
     val previewRecipe = state.previewRecipe ?: return
-    Box(modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .navigationBarsPadding()
-                .padding(horizontal = SheetHorizontalPadding)
-                .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+    WidgetSheet(snackbarHostState, modifier) {
+        Column(Modifier.sheetPadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             when (state.step) {
                 AddWidgetStep.COUNTDOWN -> CountdownForm(state, previewRecipe, onIntent)
-                AddWidgetStep.BY_HAND -> ByHandSteps(state, previewRecipe)
+
+                AddWidgetStep.BY_HAND -> ByHandSteps(byHandTexts(previewRecipe.title)) {
+                    WidgetPreviewCard(previewRecipe, state.today, state.previewDaysLeft)
+                }
             }
         }
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 16.dp),
-        )
     }
     if (state.isCalendarOpen) {
         CountdownCalendarDialog(
@@ -152,40 +133,8 @@ private fun CountdownForm(state: AddWidgetUiState, previewRecipe: Recipe, onInte
 }
 
 @Composable
-private fun ByHandSteps(state: AddWidgetUiState, previewRecipe: Recipe) {
-    val texts = byHandTexts(previewRecipe.title)
-    Text(
-        text = texts.title,
-        style = MaterialTheme.typography.titleLarge,
-        modifier = Modifier.semantics { heading() },
-    )
-    Text(
-        text = texts.body,
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    WidgetPreviewCard(previewRecipe, state.today, state.previewDaysLeft)
-    texts.steps.forEachIndexed { index, text ->
-        StepRow(number = index + 1, text = text)
-    }
-}
-
-@Composable
-private fun WidgetPreviewCard(recipe: Recipe, today: LocalDate, daysLeft: Int) {
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val width = maxWidth.value.roundToInt().coerceAtLeast(1)
-        val height = (width * WidgetSize.WIDE.height / WidgetSize.WIDE.width).coerceAtLeast(1)
-        DisplayOnly {
-            HomeWidgetPage(
-                recipe = recipe,
-                area = WidgetArea(width, height),
-                day = today,
-                liveTexts = null,
-                modifier = Modifier.clip(WidgetCornerShape),
-                daysLeft = daysLeft,
-            )
-        }
-    }
+private fun WidgetPreviewCard(recipe: Recipe, today: LocalDate, daysLeft: Int) = WideWidgetCard { area, modifier ->
+    HomeWidgetPage(recipe, area, day = today, liveTexts = null, modifier = modifier, daysLeft = daysLeft)
 }
 
 @Composable
@@ -222,33 +171,6 @@ private fun DayRow(day: LocalDate?, onClick: () -> Unit) {
             )
             Text(text = label, style = MaterialTheme.typography.bodyLarge)
         }
-    }
-}
-
-@Composable
-private fun StepRow(number: Int, text: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = number.withPhoneDigits(),
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-            )
-        }
-        Text(
-            text = text,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyLarge,
-        )
     }
 }
 

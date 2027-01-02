@@ -2,7 +2,7 @@
 
 Status: Approved on 1 January 2027
 
-Criteria and shared decisions are in `plan.md`, the screens in `design.md`. After each part both apps build and `./gradlew check` passes. Each part runs in its own worktree and branch, and is planned just before it is built. F11, F12 and F13 also belong to Milestone 11 and are not in here.
+Criteria and shared decisions are in `plan.md`, the screens in `design.md`. After each part both apps build and `./gradlew check` passes. Each part runs in its own worktree and branch, and is planned just before it is built. F11, F12 and F13 also belong to Milestone 11: parts 7 to 13 in `../milestone-11-picture/parts.md`.
 
 | Part | Goal | Completes | Depends on | Size | Status |
 |---|---|---|---|---|---|
@@ -11,7 +11,7 @@ Criteria and shared decisions are in `plan.md`, the screens in `design.md`. Afte
 | 3 | Widgets on the Android home screen | AC-4 | Part 1 | Big | Done, except the check on a real Android phone |
 | 4 | Widgets on the iPhone home screen | AC-5 to AC-9 | Part 3 | Big | Done, except the check on a real iPhone |
 | 5 | Live weather | AC-10, AC-11 | Parts 3 and 4 | Medium | To do |
-| 6 | Design of the day | AC-12 | Parts 3 and 4 | Small | To do |
+| 6 | Design of the day | AC-12 | Parts 3 and 4 | Small | Done, except the check on a real iPhone |
 
 ```
 1 ─┬─ 2

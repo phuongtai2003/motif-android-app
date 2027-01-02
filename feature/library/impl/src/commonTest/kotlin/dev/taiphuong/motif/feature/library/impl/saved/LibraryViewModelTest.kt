@@ -5,6 +5,7 @@ import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeScreen
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.core.ui.toCells
@@ -14,12 +15,14 @@ import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
+import dev.taiphuong.motif.feature.widget.api.DesignOfTheDayNavKey
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -59,7 +62,8 @@ class LibraryViewModelTest {
     fun `without a saved design there is no cell and nothing loads`() = runTest {
         val viewModel = libraryViewModel()
 
-        assertEquals(LibraryUiState(cells = emptyList(), isLoading = false), viewModel.state.value)
+        val nothingSaved = LibraryUiState(cells = emptyList(), isLoading = false, showsDesignOfTheDay = true)
+        assertEquals(nothingSaved, viewModel.state.value)
     }
 
     @Test
@@ -191,10 +195,28 @@ class LibraryViewModelTest {
         assertEquals(LibraryEffect.ShowView(CollectionListNavKey), viewModel.effects.first())
     }
 
-    private fun libraryViewModel() = LibraryViewModel(
+    @Test
+    fun `the design of the day asks for its sheet`() = runTest {
+        val viewModel = libraryViewModel()
+        assertTrue(viewModel.state.value.showsDesignOfTheDay)
+
+        viewModel.onIntent(LibraryIntent.OpenDesignOfTheDay)
+
+        assertEquals(LibraryEffect.Navigate(DesignOfTheDayNavKey), viewModel.effects.first())
+    }
+
+    @Test
+    fun `a phone without widgets has no design of the day`() = runTest {
+        val viewModel = libraryViewModel(FakeHomeScreen(kinds = emptySet()))
+
+        assertFalse(viewModel.state.value.showsDesignOfTheDay)
+    }
+
+    private fun libraryViewModel(homeScreen: FakeHomeScreen = FakeHomeScreen()) = LibraryViewModel(
         repository,
         templates,
         RateDesign(repository, FakeCollectionRepository(), templates, tasteRepository),
+        homeScreen,
     )
 
     private fun viewModelWithTwoTags(): LibraryViewModel {

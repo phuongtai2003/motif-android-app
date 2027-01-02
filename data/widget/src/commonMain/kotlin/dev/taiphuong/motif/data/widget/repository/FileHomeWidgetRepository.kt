@@ -6,25 +6,30 @@ import dev.taiphuong.motif.data.widget.mapper.StoredPiece
 import dev.taiphuong.motif.data.widget.mapper.daysToJson
 import dev.taiphuong.motif.data.widget.mapper.pageToJson
 import dev.taiphuong.motif.data.widget.mapper.parseHomeIndex
-import dev.taiphuong.motif.data.widget.mapper.parseHomeWidget
 import dev.taiphuong.motif.data.widget.mapper.parsePage
+import dev.taiphuong.motif.data.widget.mapper.parseWidgetCopy
 import dev.taiphuong.motif.data.widget.mapper.toJson
 import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.widget.model.DayDesign
+import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.TextPicture
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.WidgetDays
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
 import dev.taiphuong.motif.domain.widget.repository.WidgetAtPlace
+import dev.taiphuong.motif.domain.widget.rule.canHavePage
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
 import okio.BufferedSink
 import okio.FileSystem
 import okio.IOException
@@ -56,21 +61,44 @@ internal class FileHomeWidgetRepository(
 ) : HomeWidgetRepository {
     private val lock = Mutex()
 
-    override suspend fun makeReady(recipe: Recipe, setup: WidgetSetup): HomeWidget? = withContext(dispatcher) {
+    override suspend fun makeReady(recipe: Recipe, setup: WidgetSetup): HomeWidget? =
+        storeReady { _, newId -> HomeWidget(newId, recipe, setup) }
+
+    override suspend fun makeDesignOfTheDayReady(designs: List<DayDesign>, firstDay: LocalDate): DesignOfTheDay? =
+        storeReady { root, newId ->
+            copiesIn(root).filterIsInstance<DesignOfTheDay>().firstOrNull() ?: DesignOfTheDay(newId, designs, firstDay)
+        }
+
+    private suspend fun <T : WidgetCopy> storeReady(makeCopy: (Path, HomeWidgetId) -> T): T? = withContext(dispatcher) {
         lock.withLock {
             try {
                 val root = folder()
                 fileSystem.createDirectories(root)
                 val index = readIndex(root) ?: HomeIndex()
-                val id = HomeWidgetId(nextAvailableId(root, index))
-                val widget = HomeWidget(id, recipe, setup)
-                val widgetFolder = root / "${id.value}"
+                val newId = nextAvailableId(root, index)
+                val widget = makeCopy(root, HomeWidgetId(newId))
+                val widgetFolder = root / "${widget.id.value}"
                 fileSystem.createDirectories(widgetFolder)
                 writeTextAtomically(widgetFolder / WIDGET_FILE, widget.toJson())
-                writeTextAtomically(root / HOME_FILE, index.withReady(id).toJson())
+                writeTextAtomically(root / HOME_FILE, index.copy(nextId = newId).withReady(widget.id).toJson())
                 widget
             } catch (_: IOException) {
                 null
+            }
+        }
+    }
+
+    override suspend fun changeDesigns(widget: DesignOfTheDay): Boolean = withContext(dispatcher) {
+        lock.withLock {
+            try {
+                val root = folder()
+                val stored = readWidget(root, widget.id) as? DesignOfTheDay ?: return@withLock false
+                val widgetFolder = root / "${widget.id.value}"
+                if (!widget.designs.containsAll(stored.designs)) deleteRemovedDesigns(widget, widgetFolder)
+                writeTextAtomically(widgetFolder / WIDGET_FILE, widget.toJson())
+                true
+            } catch (_: IOException) {
+                false
             }
         }
     }
@@ -159,6 +187,7 @@ internal class FileHomeWidgetRepository(
         lock.withLock {
             try {
                 val root = folder()
+                if (readWidget(root, id)?.canHavePage(page.key) == false) return@withLock false
                 val widgetFolder = root / "${id.value}"
                 fileSystem.createDirectories(widgetFolder)
                 val base = pageBase(root, id, page.area, page.key)
@@ -214,14 +243,10 @@ internal class FileHomeWidgetRepository(
         }
     }
 
-    override suspend fun widgets(): List<HomeWidget> = withContext(dispatcher) {
+    override suspend fun widgets(): List<WidgetCopy> = withContext(dispatcher) {
         try {
             val root = folder()
-            if (!fileSystem.exists(root)) return@withContext emptyList()
-            fileSystem.list(root)
-                .mapNotNull { it.name.toLongOrNull() }
-                .sortedDescending()
-                .mapNotNull { readWidgetOrNull(root, HomeWidgetId(it)) }
+            if (fileSystem.exists(root)) copiesIn(root) else emptyList()
         } catch (_: IOException) {
             emptyList()
         }
@@ -232,6 +257,7 @@ internal class FileHomeWidgetRepository(
             try {
                 val root = folder()
                 val widget = readWidget(root, id) ?: return@withLock false
+                if (days.days.any { !widget.canHavePage(it.page) }) return@withLock false
                 writeTextAtomically(root / "${id.value}" / DAYS_FILE, daysToJson(widget, days))
                 true
             } catch (_: IOException) {
@@ -239,6 +265,21 @@ internal class FileHomeWidgetRepository(
             }
         }
     }
+
+    private fun copiesIn(root: Path): List<WidgetCopy> = fileSystem.list(root)
+        .mapNotNull { it.name.toLongOrNull() }
+        .sortedDescending()
+        .mapNotNull { readWidgetOrNull(root, HomeWidgetId(it)) }
+
+    private fun deleteRemovedDesigns(widget: DesignOfTheDay, widgetFolder: Path) {
+        fileSystem.delete(widgetFolder / DAYS_FILE, mustExist = false)
+        fileSystem.list(widgetFolder)
+            .filterNot { it.name == WIDGET_FILE || widget.canHavePage(pageKeyIn(it.name)) }
+            .forEach { fileSystem.deleteRecursively(it) }
+    }
+
+    private fun pageKeyIn(fileName: String): PageKey =
+        PageKey(fileName.substringAfter(' ').removeSuffix(PNG_EXTENSION).removeSuffix(JSON_EXTENSION))
 
     private fun rootOrNull(): Path? = try {
         folder()
@@ -295,13 +336,13 @@ internal class FileHomeWidgetRepository(
         }
     }
 
-    private fun readWidget(root: Path, id: HomeWidgetId): HomeWidget? {
+    private fun readWidget(root: Path, id: HomeWidgetId): WidgetCopy? {
         val path = root / "${id.value}" / WIDGET_FILE
         if (!fileSystem.exists(path)) return null
-        return parseHomeWidget(id, fileSystem.read(path) { readUtf8() })
+        return parseWidgetCopy(id, fileSystem.read(path) { readUtf8() })
     }
 
-    private fun readWidgetOrNull(root: Path, id: HomeWidgetId): HomeWidget? = try {
+    private fun readWidgetOrNull(root: Path, id: HomeWidgetId): WidgetCopy? = try {
         readWidget(root, id)
     } catch (_: IOException) {
         null

@@ -9,6 +9,7 @@ internal data class LibraryUiState(
     val tags: List<String> = emptyList(),
     val selectedTag: String? = null,
     val isLoading: Boolean = true,
+    val showsDesignOfTheDay: Boolean = false,
 )
 
 internal sealed interface LibraryIntent {
@@ -21,6 +22,8 @@ internal sealed interface LibraryIntent {
     data class SelectTag(val tag: String?) : LibraryIntent
 
     data class ShowView(val key: NavKey) : LibraryIntent
+
+    data object OpenDesignOfTheDay : LibraryIntent
 }
 
 internal sealed interface LibraryEffect {

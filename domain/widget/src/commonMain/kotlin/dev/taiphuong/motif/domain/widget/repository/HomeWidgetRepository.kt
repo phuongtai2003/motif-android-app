@@ -1,19 +1,27 @@
 package dev.taiphuong.motif.domain.widget.repository
 
 import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.widget.model.DayDesign
+import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.WidgetDays
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
+import kotlinx.datetime.LocalDate
 
 interface HomeWidgetRepository {
     suspend fun makeReady(recipe: Recipe, setup: WidgetSetup): HomeWidget?
 
-    suspend fun widgets(): List<HomeWidget>
+    suspend fun makeDesignOfTheDayReady(designs: List<DayDesign>, firstDay: LocalDate): DesignOfTheDay?
+
+    suspend fun changeDesigns(widget: DesignOfTheDay): Boolean
+
+    suspend fun widgets(): List<WidgetCopy>
 
     suspend fun widgetAt(place: PlaceId): WidgetAtPlace
 

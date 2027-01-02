@@ -4,12 +4,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
+import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.component.ChoiceChips
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.navigation.CollectEffects
@@ -21,9 +24,11 @@ import dev.taiphuong.motif.feature.library.impl.component.EmptyState
 import dev.taiphuong.motif.feature.library.impl.component.LibraryScaffold
 import dev.taiphuong.motif.feature.library.impl.component.LibraryView
 import dev.taiphuong.motif.feature.library.impl.component.LibraryViewSwitch
+import dev.taiphuong.motif.feature.library.impl.library_design_of_the_day
 import dev.taiphuong.motif.feature.library.impl.library_saved_empty
 import dev.taiphuong.motif.feature.library.impl.library_saved_empty_hint
 import dev.taiphuong.motif.feature.library.impl.library_tag_all
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -65,8 +70,25 @@ internal fun LibraryContent(
     modifier: Modifier = Modifier,
     designToShow: DesignId? = null,
 ) {
-    LibraryScaffold(modifier) { barPadding ->
+    LibraryScaffold(
+        modifier = modifier,
+        actions = {
+            if (state.showsDesignOfTheDay) {
+                DesignOfTheDayButton(onClick = { onIntent(LibraryIntent.OpenDesignOfTheDay) })
+            }
+        },
+    ) { barPadding ->
         SavedDesigns(state, selectedDesign, designToShow, onIntent, barPadding)
+    }
+}
+
+@Composable
+private fun DesignOfTheDayButton(onClick: () -> Unit) {
+    FilledTonalIconButton(onClick = onClick, modifier = Modifier.padding(end = 12.dp)) {
+        Icon(
+            painter = painterResource(MotifIcons.AddToHomeScreen),
+            contentDescription = stringResource(Res.string.library_design_of_the_day),
+        )
     }
 }
 

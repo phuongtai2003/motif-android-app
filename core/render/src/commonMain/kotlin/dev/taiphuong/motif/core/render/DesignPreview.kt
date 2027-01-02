@@ -25,24 +25,26 @@ internal val LocalDesignMoves = compositionLocalOf { true }
 
 private val CellSize = DpSize(360.dp, 450.dp)
 
+internal val Recipe.pageSize: DpSize get() = blocks?.let { designPageSize(it.type) } ?: CellSize
+
 fun designPageSize(type: ComponentType): DpSize = pageSizeOf(type).let { DpSize(it.width.dp, it.height.dp) }
 
 @Composable
 fun DesignPreview(recipe: Recipe, modifier: Modifier = Modifier, size: DpSize = CellSize) {
     DisplayOnly(modifier.aspectRatio(size.width / size.height)) {
         CompositionLocalProvider(LocalDesignMoves provides false) {
-            when (val type = recipe.blocks?.type) {
+            when (recipe.blocks?.type) {
                 null -> LiveDesign(recipe, size, Modifier.fillMaxSize())
                 ComponentType.SCREEN -> TopOfScreen(recipe)
                 ComponentType.WIDGET -> WidgetHomeScreen(recipe, Modifier.fillMaxSize(), showsLarge = false)
-                else -> LiveDesign(recipe, designPageSize(type), Modifier.fillMaxSize())
+                else -> LiveDesign(recipe, recipe.pageSize, Modifier.fillMaxSize())
             }
         }
     }
 }
 
 @Composable
-private fun TopOfScreen(recipe: Recipe) {
+internal fun TopOfScreen(recipe: Recipe) {
     val screenSize = designPageSize(ComponentType.SCREEN)
     Box(Modifier.fillMaxSize().clipToBounds()) {
         LiveDesign(

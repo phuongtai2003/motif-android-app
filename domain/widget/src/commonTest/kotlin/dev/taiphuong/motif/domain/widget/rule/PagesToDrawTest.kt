@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.domain.widget.rule
 
+import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fixture.slowMonth
 import dev.taiphuong.motif.core.testing.fixture.strawberryClock
 import dev.taiphuong.motif.domain.design.blocks.ARRANGED_TEMPLATE
@@ -8,6 +9,8 @@ import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.design.widget.WidgetSize
 import dev.taiphuong.motif.domain.design.widget.readWidget
+import dev.taiphuong.motif.domain.widget.model.DayDesign
+import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.PageKey
@@ -72,6 +75,28 @@ class PagesToDrawTest {
         assertEquals(6, toDraw.size)
         assertEquals(7, (existing + toDraw.map { quote.pageKeyOn(it, "en-US") }).size)
     }
+
+    @Test
+    fun `seven designs of the day need seven pages for four hundred days`() {
+        val widget = designOfTheDay(count = MAX_DESIGNS_OF_THE_DAY)
+
+        val toDraw = widget.daysToDrawAhead(today, existing = emptySet(), language = "en-US")
+
+        val keysOfLongList = List(400) { widget.pageKeyOn(today.plus(it, DateTimeUnit.DAY), "en-US") }.toSet()
+        assertEquals(7, toDraw.size)
+        assertEquals(keysOfLongList, toDraw.map { widget.pageKeyOn(it, "en-US") }.toSet())
+    }
+
+    @Test
+    fun `the design of the day without a design needs one page`() {
+        assertEquals(listOf(today), designOfTheDay(count = 0).daysToDrawAhead(today, emptySet(), "en-US"))
+    }
+
+    private fun designOfTheDay(count: Int) = DesignOfTheDay(
+        id = HomeWidgetId(3L),
+        designs = List(count) { DayDesign(DesignId(it + 1L), strawberryClock) },
+        firstDay = today,
+    )
 
     @Test
     fun `area picks wide small or large from its dimensions`() {

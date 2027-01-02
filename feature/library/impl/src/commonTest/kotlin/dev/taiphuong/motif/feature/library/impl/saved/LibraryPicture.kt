@@ -6,13 +6,14 @@ import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.feature.library.impl.savedCells
 
-internal val nothingSaved = LibraryUiState(isLoading = false)
+internal val nothingSaved = LibraryUiState(isLoading = false, showsDesignOfTheDay = true)
 
 internal val designsWithSelectedTag = LibraryUiState(
     cells = savedCells("Tidal Glass", "Slow Harbor", "Rising Tide"),
     tags = listOf("calm", "glassmorphism", "ocean"),
     selectedTag = "calm",
     isLoading = false,
+    showsDesignOfTheDay = true,
 )
 
 internal val tenSavedDesigns = LibraryUiState(
@@ -30,6 +31,7 @@ internal val tenSavedDesigns = LibraryUiState(
     ),
     tags = listOf("calm", "glassmorphism", "warm", "futuristic", "ocean", "playful"),
     isLoading = false,
+    showsDesignOfTheDay = true,
 )
 
 @Composable

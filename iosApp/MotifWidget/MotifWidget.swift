@@ -7,7 +7,7 @@ private let defaultWhiteArgb = -1
 private let defaultBlackArgb = -16_777_216
 
 func isPrivacySensitiveKind(_ kind: String?) -> Bool {
-    kind == "COUNTDOWN" || kind == "QUOTE"
+    kind == "COUNTDOWN" || kind == "QUOTE" || kind == "DESIGN_OF_THE_DAY"
 }
 
 private struct PlacedPiece: Identifiable {

@@ -25,3 +25,11 @@ public final class dev/taiphuong/motif/feature/widget/api/AddWidgetNavKey$Compan
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class dev/taiphuong/motif/feature/widget/api/DesignOfTheDayNavKey : androidx/navigation3/runtime/NavKey {
+	public static final field INSTANCE Ldev/taiphuong/motif/feature/widget/api/DesignOfTheDayNavKey;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+	public fun toString ()Ljava/lang/String;
+}
+

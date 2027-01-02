@@ -13,20 +13,25 @@ import android.widget.RemoteViews
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeWidgetRepository
+import dev.taiphuong.motif.core.testing.fake.widget.FakeWidgetPainter
 import dev.taiphuong.motif.core.testing.fixture.sampleWidgets
 import dev.taiphuong.motif.core.testing.fixture.slowMonth
 import dev.taiphuong.motif.core.testing.fixture.strawberryClock
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.widget.model.DesignOfTheDay
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
+import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
+import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
 import dev.taiphuong.motif.feature.widget.impl.R
 import dev.taiphuong.motif.feature.widget.impl.placeWidget
 import dev.taiphuong.motif.feature.widget.impl.pngBytes
 import dev.taiphuong.motif.feature.widget.impl.resizeWidget
+import dev.taiphuong.motif.feature.widget.impl.savedDesigns
 import dev.taiphuong.motif.feature.widget.impl.shownAt
 import java.util.Locale
 import kotlin.coroutines.CoroutineContext
@@ -215,6 +220,52 @@ class AndroidHomeScreenTest {
     }
 
     @Test
+    fun `a design of the day shows the picture of today's design and tomorrow that of the next one`() = runTest {
+        context.placeWidget(place, wide)
+        val widget = assertNotNull(repository.makeDesignOfTheDayReady(savedDesigns, LocalDate(2027, 5, 14)))
+        saveDesignPicture(widget, "design 7", pixels = 10)
+        saveDesignPicture(widget, "design 6", pixels = 20)
+
+        homeScreen().update(place)
+        assertEquals(10, widthOfPictureAt(place))
+
+        homeScreen(today = LocalDate(2027, 5, 15)).update(place)
+        assertEquals(20, widthOfPictureAt(place))
+    }
+
+    @Test
+    fun `the picture of a removed design stays on the home screen until the next one is drawn`() = runTest {
+        context.placeWidget(place, wide)
+        val today = LocalDate(2027, 5, 14)
+        val widget = assertNotNull(repository.makeDesignOfTheDayReady(savedDesigns, today))
+        saveDesignPicture(widget, "design 7", pixels = 10)
+        homeScreen().update(place)
+        val widthsWhileDrawing = mutableListOf<Int?>()
+        val painter = FakeWidgetPainter(onPaint = { copy, area, day ->
+            widthsWhileDrawing += widthOfPictureAt(place)
+            WidgetPage(area, copy.pageKeyOn(day, "en-US"), emptyList(), pngBytes(20, 20))
+        })
+
+        repository.changeDesigns(widget.copy(designs = savedDesigns.drop(1)))
+        KeepWidgetsRight(homeScreen(), repository, painter) { today }.showToday()
+
+        assertEquals(listOf<Int?>(10), widthsWhileDrawing)
+        assertEquals(20, widthOfPictureAt(place))
+    }
+
+    @Test
+    fun `a design of the day without a design shows its own picture`() = runTest {
+        context.placeWidget(place, wide)
+        val widget = assertNotNull(repository.makeDesignOfTheDayReady(emptyList(), LocalDate(2027, 5, 14)))
+        saveDesignPicture(widget, "none", pixels = 30)
+
+        homeScreen().update(place)
+
+        assertEquals(30, widthOfPictureAt(place))
+        assertEquals("Save a design first", "${context.shownAt(place)?.description()}")
+    }
+
+    @Test
     fun `a home screen that can not add widgets gets no question`() = runTest {
         val clock = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
         val preview = WidgetPage(wide, always, emptyList(), pngBytes(10, 10))
@@ -396,13 +447,14 @@ class AndroidHomeScreenTest {
         context: Context = this@AndroidHomeScreenTest.context,
         isInFront: StateFlow<Boolean> = MutableStateFlow(true),
         dispatcher: CoroutineDispatcher = UnconfinedTestDispatcher(testScheduler),
+        today: LocalDate = LocalDate(2027, 5, 14),
     ) = AndroidHomeScreen(
         context = context,
         repository = repository,
         views = WidgetViews(context),
         nextDayAlarm = NextDayAlarm(context),
         isInFront = isInFront,
-        today = { LocalDate(2027, 5, 14) },
+        today = { today },
         dispatcher = dispatcher,
     )
 
@@ -415,6 +467,14 @@ class AndroidHomeScreenTest {
     private suspend fun savePicture(widget: HomeWidget, area: WidgetArea, pixels: Int = 10) {
         assertTrue(repository.savePage(widget.id, WidgetPage(area, always, emptyList(), pngBytes(pixels, pixels))))
     }
+
+    private suspend fun saveDesignPicture(widget: DesignOfTheDay, key: String, pixels: Int) {
+        val page = WidgetPage(wide, PageKey(key), emptyList(), pngBytes(pixels, pixels))
+        assertTrue(repository.savePage(widget.id, page))
+    }
+
+    private fun widthOfPictureAt(place: PlaceId): Int? =
+        context.shownAt(place)?.findViewById<ImageView>(R.id.picture)?.drawable?.intrinsicWidth
 
     private fun messageAt(place: PlaceId): String =
         "${context.shownAt(place)?.findViewById<TextView>(R.id.message)?.text}"
