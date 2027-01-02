@@ -173,6 +173,6 @@ Approved: the first option of each. Pictures: `evidence/part-6/plan/`.
 
 ## Checks
 
-- [ ] Review
-- [ ] Testing
-- [ ] Security testing
+- [x] Review: eight problems, five fixed. A second look found rare cases that stay, such as a write that fails (2 January 2027, 9610cad1)
+- [x] Testing: T-1 to T-11 pass on both platforms, on an emulator and a simulator (2 January 2027, 9610cad1). Open: a real iPhone
+- [x] Security testing: eight points, the two serious ones fixed (2 January 2027, 9610cad1)
