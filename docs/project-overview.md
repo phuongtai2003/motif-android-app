@@ -143,7 +143,8 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 - On a real Android phone the nightly job runs only after changed phone settings, and only while Motif is still open in the background.
 
 **Widgets on Android**
-- A phone that stops an app which is swiped away from the recent apps also deletes its alarm. Clock and date go on, and the others keep the old day until Motif is opened.
+- Some phones delete Motif's alarm for midnight when it leaves the screen. Android's own hourly update then brings the new day, up to 1 hour 45 minutes late. Clock and date are never late.
+- A phone that stops an app which is swiped away from the recent apps stops this too: the other widgets keep the old day until Motif is opened.
 - Some launchers report a smaller area than they use and scale the widget down for its label, so the design has wide margins there.
 
 **Workarounds that stay until a library is fixed**
