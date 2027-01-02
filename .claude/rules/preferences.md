@@ -22,7 +22,7 @@ What the developer wants. These win over `conventions.md`.
 
 **App**
 - Room, encrypted: Keystore on Android, Keychain on iOS.
-- Material 3 Expressive, colorful, a little cartoon-like, light and dark. One theme list for each mode. iOS looks the same.
+- Calm, with a small cartoon touch, on Material 3, light and dark. The look is in `docs/features/redesign/`. One theme list for each mode. iOS looks the same.
 - Feed has a type bar and loads the next page by itself. "Load more" is a button only after "Cancel" or a problem.
 - `DesignTokens` may change when a template needs it.
 - A feature or part that needs a design is proposed with pictures first, and built only after the developer agrees.

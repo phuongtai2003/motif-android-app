@@ -8,9 +8,9 @@ A photo or a screenshot becomes a design. Motif picks the colors from it, and Ge
 
 1. Create has a picture button in the text box. It offers "Choose a picture" and "Take a picture".
 2. The picture shows as a small copy above the text. Words are optional.
-3. "Make it": Gemma sorts the picture into the four tiles, and the Colors tile says "From the picture".
+3. "Make it": Gemma sorts the picture into the four chips, and the chip "Colors" says "From the picture".
 4. Motif makes the design from its own blocks, saves it and opens it in the reel, as for a typed request.
-5. Back in Create, the tiles can be changed for another try with the same picture.
+5. Back in Create, the chips can be changed for another try with the same picture.
 
 - **From another app on Android:** Share, then Motif, opens Create with the picture, as in step 2.
 - **From another app on iPhone:** Share, then Motif, shows a small sheet: "Your picture is ready in Motif". iOS lets no share sheet open its app, so the user opens Motif, and Create shows the picture.
@@ -32,15 +32,15 @@ Adding a picture:
 The design:
 
 - **AC-8** Code picks the five colors, and the same picture always gives the same ones. Texts have a contrast of 4.5:1, and buttons stand out.
-- **AC-9** "From the picture" is the first choice of the Colors tile. Words win over the picture: "in pastel pink" gives pastel.
-- **AC-10** With a Gemma model a picture without words gives a design, and the tiles show what was found. Every tile can be changed.
+- **AC-9** "From the picture" is the first choice of the chip "Colors". Words win over the picture: "in pastel pink" gives pastel.
+- **AC-10** With a Gemma model a picture without words gives a design, and the chips show what was found. Every chip can be changed.
 - **AC-11** With Gemma 4 E2B, the theme fits in 8 of 10 photos. 9 of 10 screenshots are seen as an app, and in 7 of 10 at least half of the named parts are really there.
 - **AC-12** No name, brand or text from a screenshot is in the design or its prompt.
 - **AC-13** With a small model only the colors come from the picture, the text box says so, and "Make it" needs words.
 
 Time and privacy:
 
-- **AC-14** On a real Android phone the tiles are filled at most 15 seconds after "Make it", with the model not loaded before, and the design opens after at most 30 seconds.
+- **AC-14** On a real Android phone the chips are filled at most 15 seconds after "Make it", with the model not loaded before, and the design opens after at most 30 seconds.
 - **AC-15** Motif keeps neither the picture nor what Gemma says about it: not in the database and not in a log. Nothing leaves the phone, and the place where the photo was taken is never read.
 - **AC-16** Two ways need a file for a while, which no backup holds and only Motif can read:
   - *Camera on Android:* the camera app writes the full photo into it, until Motif has read it. After a crash, the next start deletes it.
