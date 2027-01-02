@@ -10,9 +10,11 @@ import androidx.compose.ui.graphics.toArgb
 import dev.taiphuong.motif.core.render.textColorOnBackground
 import dev.taiphuong.motif.core.render.toDesignTokens
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
+import dev.taiphuong.motif.domain.widget.model.WeatherTexts
 import dev.taiphuong.motif.domain.widget.model.WidgetCopy
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.rule.recipeOn
+import dev.taiphuong.motif.domain.widget.rule.weatherWithoutForecast
 import dev.taiphuong.motif.feature.widget.impl.R
 import kotlinx.datetime.LocalDate
 
@@ -72,7 +74,12 @@ internal class WidgetViews(private val context: Context) {
             RemoteViews(pages.associate { it.page.sizeInDp() to pageView(widget, it, day) })
         }
 
-    fun pageView(widget: WidgetCopy, decoded: DecodedPage, day: LocalDate): RemoteViews {
+    fun pageView(
+        widget: WidgetCopy,
+        decoded: DecodedPage,
+        day: LocalDate,
+        weather: WeatherTexts? = null,
+    ): RemoteViews {
         val area = decoded.page.area
         return root(R.layout.widget_root, decoded.picture.getPixel(0, 0)).apply {
             setContentDescription(android.R.id.background, context.descriptionOf(widget, day))
@@ -81,7 +88,10 @@ internal class WidgetViews(private val context: Context) {
             setImageViewBitmap(R.id.picture, decoded.picture)
             removeAllViews(R.id.texts)
             if (widget is HomeWidget) {
-                decoded.page.texts.forEach { addView(R.id.texts, context.writtenText(it, widget, area, day)) }
+                val shownWeather = weather ?: widget.weatherWithoutForecast()
+                decoded.page.texts.forEach {
+                    addView(R.id.texts, context.writtenText(it, widget, area, day, shownWeather))
+                }
             }
         }
     }

@@ -11,6 +11,6 @@ fun daysLeft(until: LocalDate, today: LocalDate): Int =
     (until.toEpochDays() - today.toEpochDays()).coerceIn(0L, MAX_DAYS_LEFT.toLong()).toInt()
 
 fun HomeWidget.daysLeftOn(day: LocalDate): Int = when (setup) {
-    WidgetSetup.None -> EXAMPLE_DAYS_LEFT
     is WidgetSetup.Countdown -> daysLeft(setup.day, day)
+    WidgetSetup.None, is WidgetSetup.Weather -> EXAMPLE_DAYS_LEFT
 }

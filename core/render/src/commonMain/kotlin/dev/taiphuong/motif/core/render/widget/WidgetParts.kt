@@ -51,23 +51,23 @@ internal fun Caption(design: WidgetDesign, look: BlockLook = design.lookOf(Block
 }
 
 @Composable
-internal fun Picture(design: WidgetDesign, size: Dp, modifier: Modifier = Modifier) {
-    Box(modifier.size(size)) { PictureOfSize(design, width = size, height = size) }
+internal fun Picture(design: WidgetDesign, size: Dp, modifier: Modifier = Modifier, live: LiveTextName? = null) {
+    Box(modifier.size(size)) { PictureOfSize(design, width = size, height = size, live) }
 }
 
 @Composable
 internal fun WidePicture(design: WidgetDesign, height: Dp) {
     if (design.lookOf(BlockKind.PICTURE) == BlockLook.PICTURE_SCENE) {
-        Box(Modifier.fillMaxWidth().height(height)) { PictureOfSize(design, SceneWidth, height) }
+        Box(Modifier.fillMaxWidth().height(height)) { PictureOfSize(design, SceneWidth, height, live = null) }
     } else {
         Picture(design, height)
     }
 }
 
 @Composable
-private fun PictureOfSize(design: WidgetDesign, width: Dp, height: Dp) {
+private fun PictureOfSize(design: WidgetDesign, width: Dp, height: Dp, live: LiveTextName?) {
     val look = design.lookOf(BlockKind.PICTURE)
-    PictureBlock(design.block(BlockKind.PICTURE), look, width, height, design.tokens, design.colors)
+    PictureBlock(design.block(BlockKind.PICTURE), look, width, height, design.tokens, design.colors, live)
 }
 
 @Composable
@@ -113,6 +113,7 @@ internal fun FittingLine(
     colorToken: String = "text",
     live: LiveTextName? = null,
     isCentered: Boolean = false,
+    number: Int = 0,
 ) {
     val widest = rememberOneLine(widestText, style)
     BoxWithConstraints {
@@ -122,7 +123,7 @@ internal fun FittingLine(
             text = text,
             style = scaledStyle,
             color = color,
-            modifier = Modifier.liveText(live, scaledStyle, color, isCentered = isCentered),
+            modifier = Modifier.liveText(live, scaledStyle, color, isCentered = isCentered, number = number),
             colorToken = colorToken,
         )
     }

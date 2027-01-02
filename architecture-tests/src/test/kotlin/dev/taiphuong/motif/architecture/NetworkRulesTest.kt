@@ -9,6 +9,11 @@ private const val ANDROID_TRANSFER =
     "data/generation/src/androidMain/$GENERATION_PACKAGE/download/HttpModelTransfer.android.kt"
 private const val IOS_TRANSFER =
     "data/generation/src/iosMain/$GENERATION_PACKAGE/download/UrlSessionModelTransfer.ios.kt"
+private const val WIDGET_PACKAGE = "kotlin/dev/taiphuong/motif/data/widget"
+private const val ANDROID_WEATHER =
+    "data/widget/src/androidMain/$WIDGET_PACKAGE/weather/HttpWeatherConnection.android.kt"
+private const val IOS_WEATHER =
+    "data/widget/src/iosMain/$WIDGET_PACKAGE/weather/UrlSessionWeatherConnection.ios.kt"
 private const val IOS_LIBRARIES = "build-logic/convention/src/main/kotlin/IosLibraries.kt"
 
 class NetworkRulesTest {
@@ -38,8 +43,14 @@ class NetworkRulesTest {
         Regex("""\bimport\s+(com\.google\.ai\.edge\.litertlm|android\.app|platform\.posix)\.\*""")
 
     private val swiftDownloaders = Regex(
-        """URLSession|\bimport\s+(\w+\s+)?Network\b|\bWebKit\b|\bAsyncImage\b""" +
+        """URLSession|NSURLConnection|\bimport\s+(\w+\s+)?(Network|CFNetwork)\b|\bWebKit\b|\bAsyncImage\b""" +
+            """|\bCF(HTTP|ReadStream|WriteStream|Stream|Socket)\w*|\b(Input|Output)?Stream\b|\bsocket\s*\(""" +
             """|\b[A-Z]\w*(\.init)?\s*\(\s*contentsOf:|\.(lines|resourceBytes)\b""",
+    )
+
+    private val phoneLocation = Regex(
+        """ACCESS_\w*LOCATION|\bandroid\.location\b|\bgms\.location\b|\bLocationManager\b|\bFusedLocation""" +
+            """|\bCoreLocation\b|\bCLLocation|NSLocation\w*UsageDescription""",
     )
 
     private val programsAndDownloadsOfTheBuild =
@@ -57,21 +68,22 @@ class NetworkRulesTest {
     )
 
     @Test
-    fun `only HttpModelTransfer names a network library`() {
+    fun `only HttpModelTransfer and HttpWeatherConnection name a network library`() {
         assertEquals(
-            listOf(ANDROID_TRANSFER),
-            filesThatName(networkLibraries, productionCode),
-            "The app opens a connection only to download a model. Leave that to HttpModelTransfer in :data:generation.",
+            setOf(ANDROID_TRANSFER, ANDROID_WEATHER),
+            filesThatName(networkLibraries, productionCode).toSet(),
+            "The app opens a connection only to download a model and for the weather. Leave that to " +
+                "HttpModelTransfer in :data:generation and HttpWeatherConnection in :data:widget.",
         )
     }
 
     @Test
-    fun `only UrlSessionModelTransfer names the network library of iOS`() {
+    fun `only UrlSessionModelTransfer and UrlSessionWeatherConnection name the network library of iOS`() {
         assertEquals(
-            listOf(IOS_TRANSFER),
-            filesThatName(urlSession, productionCode),
-            "The app opens a connection only to download a model. " +
-                "Leave that to UrlSessionModelTransfer in :data:generation.",
+            setOf(IOS_TRANSFER, IOS_WEATHER),
+            filesThatName(urlSession, productionCode).toSet(),
+            "The app opens a connection only to download a model and for the weather. Leave that to " +
+                "UrlSessionModelTransfer in :data:generation and UrlSessionWeatherConnection in :data:widget.",
         )
     }
 
@@ -80,7 +92,8 @@ class NetworkRulesTest {
         assertEquals(
             emptyList(),
             filesThatName(otherDownloaders, productionCode),
-            "These classes open a connection of their own. ModelTransfer in :data:generation is the only download code.",
+            "These classes open a connection of their own. Only ModelTransfer in :data:generation and " +
+                "WeatherConnection in :data:widget do that.",
         )
     }
 
@@ -116,8 +129,8 @@ class NetworkRulesTest {
         assertEquals(
             emptyList(),
             filesThatName(swiftDownloaders, readAll(swiftFiles)),
-            "The app opens a connection only to download a model. Leave that to UrlSessionModelTransfer in " +
-                ":data:generation, and call shared code from Swift.",
+            "The app opens a connection only to download a model and for the weather. Leave that to " +
+                "UrlSessionModelTransfer and UrlSessionWeatherConnection, and call shared code from Swift.",
         )
     }
 
@@ -190,6 +203,52 @@ class NetworkRulesTest {
     }
 
     @Test
+    fun `no file names the phone's location`() {
+        val manifests = productionFiles.filter { it.name == "AndroidManifest.xml" }
+
+        assertEquals(
+            emptyList(),
+            filesThatName(phoneLocation, productionCode + readAll(manifests) + readAll(swiftFiles + xcodeProjects)),
+            "The weather is of a city that the user types. Motif never asks where the phone is.",
+        )
+    }
+
+    @Test
+    fun `every way to ask for the phone's location is found, and another place is not`() {
+        val offenders = listOf(
+            "<uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\" />",
+            "<uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\" />",
+            "import android.location.Location",
+            "context.getSystemService(LocationManager::class.java)",
+            "import com.google.android.gms.location.LocationServices",
+            "val client: FusedLocationProviderClient",
+            "import platform.CoreLocation.CLLocation",
+            "import CoreLocation",
+            "let manager = CLLocationManager()",
+            "INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = \"For the weather\";",
+        )
+        val others = listOf(
+            "import androidx.compose.foundation.relocation.BringIntoViewRequester",
+            "range.useContents { location.toLong() != NSNotFound }",
+        )
+
+        assertEquals(offenders, (offenders + others).filter { phoneLocation.containsMatchIn(it) })
+    }
+
+    @Test
+    fun `a third file that names java net is found`() {
+        val thirdFile = "data/widget/src/androidMain/$WIDGET_PACKAGE/Planted.android.kt"
+        val files = mapOf(
+            ANDROID_TRANSFER to "import java.net.URI",
+            ANDROID_WEATHER to "import java.net.HttpURLConnection",
+            thirdFile to "val address = java.net.URL(text)",
+            "data/widget/src/androidMain/$WIDGET_PACKAGE/Other.android.kt" to "import java.io.IOException",
+        )
+
+        assertEquals(listOf(ANDROID_TRANSFER, ANDROID_WEATHER, thirdFile), filesThatName(networkLibraries, files))
+    }
+
+    @Test
     fun `a second file that names NSURLSession is found`() {
         val secondFile = "data/generation/src/iosMain/$GENERATION_PACKAGE/Planted.ios.kt"
         val files = mapOf(
@@ -231,6 +290,15 @@ class NetworkRulesTest {
             "try String(contentsOf: address, encoding: .utf8)",
             "for try await line in address.lines {",
             "for try await byte in address.resourceBytes {",
+            "NSURLConnection(request: request, delegate: self)",
+            "import CFNetwork",
+            "CFHTTPMessageCreateRequest(nil, method, address, version)",
+            "CFReadStreamCreateForHTTPRequest(nil, message)",
+            "CFStreamCreatePairWithSocketToHost(nil, host, port, &reading, &writing)",
+            "Stream.getStreamsToHost(withName: host, port: 443, inputStream: &reading, outputStream: &writing)",
+            "InputStream(url: address)",
+            "CFSocketCreate(nil, family, type, protocol, flags, callback, nil)",
+            "let connection = socket(AF_INET, SOCK_STREAM, 0)",
         )
         val others = listOf("import SwiftUI", "names.append(contentsOf: otherNames)", "Text(proof).lineLimit(2)")
 

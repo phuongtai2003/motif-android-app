@@ -68,10 +68,10 @@ internal fun BlockText(
 }
 
 @Composable
-internal fun Emoji(emoji: String, size: TextUnit, color: Color = Color.Unspecified) {
+internal fun Emoji(emoji: String, size: TextUnit, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
     Text(
         text = emoji,
-        modifier = Modifier.wrapContentHeight(unbounded = true),
+        modifier = modifier.wrapContentHeight(unbounded = true),
         color = color,
         fontSize = size,
         fontFamily = if (emoji.any(Char::isLetterOrDigit)) null else EmojiFont,

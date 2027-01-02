@@ -74,7 +74,7 @@ class WidgetDays(/* as today */ val weather: City? = null)
 
 // :data:widget, new
 internal interface WeatherConnection { suspend fun read(address: String): String? }
-internal class OpenMeteoWeatherService(connection, searchAddress, forecastAddress, clock) : WeatherService
+internal class OpenMeteoWeatherService(connection, now, searchAddress, forecastAddress) : WeatherService
 ```
 
 ```swift
@@ -135,15 +135,15 @@ Check of each step: the tests of the changed modules. Each pull request ends as 
 
 Hidden: `kinds` still leaves weather out.
 
-- [ ] 1. `:domain:widget`: `model/Weather.kt`, `repository/WeatherService.kt`, `rule/WeatherNow.kt` (new), `model/HomeWidget.kt`*, `model/LiveText.kt`, `rule/DaysLeft.kt`, `repository/HomeWidgetRepository.kt`*. In `core/testing` `FakeWeatherService.kt` (new), `FakeHomeWidgetRepository.kt`* (AC-10)
-- [ ] 2. `:data:widget`: `weather/` with `OpenMeteoWeatherService.kt`, `HttpWeatherConnection.android.kt`, `UrlSessionWeatherConnection.ios.kt` (new), `mapper/WidgetJson.kt`*, `repository/FileHomeWidgetRepository.kt`*, both `di/WidgetDataModule`. Without the backup flag the folder counts as missing (AC-10, AC-11)
-- [ ] 3. `:core:render`: `widget/` `WeatherWidget.kt` with the city's name (the folder is full), `WidgetView.kt`, `WidgetParts.kt`, `HomeWidgetPage.kt`, `pieces/TextPieces.kt` (sky in the emoji font, or the mono font shows a black sign on iPhone), `blocks/BlockText.kt`, `blocks/reading/` `PictureBlock.kt` and `CaptionBlock.kt`. Sizes come from the widest value, "000°", never from today's (AC-10)
-- [ ] 4. `:feature:widget:impl`: `homescreen/` `WidgetCopyPage.kt`*, `WrittenText.android.kt`, `IosWidgetPainter.ios.kt`*, and three layouts `widget_text_*_normal.xml` (new). The four next times share their small pictures, or the sheet of them needs 80 MB (AC-10)
-- [ ] 5. `NetworkRulesTest`: two more files may connect. New: no file names the phone's location. The Swift rule finds `NSURLConnection`, CFNetwork, streams and sockets. "Network" in `conventions.md`, the line of `:data:widget` in `project-overview.md` (AC-11)
+- [x] 1. `:domain:widget`: `model/Weather.kt`, `repository/WeatherService.kt`, `rule/WeatherNow.kt` (new), `model/HomeWidget.kt`*, `model/LiveText.kt`, `rule/DaysLeft.kt`, `repository/HomeWidgetRepository.kt`*. In `core/testing` `FakeHomeWidgetRepository.kt`* (AC-10)
+- [x] 2. `:data:widget`: `weather/` with `OpenMeteoWeatherService.kt`, `WeatherConnection.kt`, `HttpWeatherConnection.android.kt`, `UrlSessionWeatherConnection.ios.kt` (new), `mapper/` `JsonParts.kt`, `WeatherJson.kt`, `OpenMeteoJson.kt` (new), `WidgetJson.kt`*, `repository/FileHomeWidgetRepository.kt`*, both `di/WidgetDataModule`. Without the backup flag the folder counts as missing (AC-10, AC-11)
+- [x] 3. `:core:render`: `widget/` `WeatherWidget.kt` with the city's name (the folder is full), `WidgetView.kt`, `WidgetParts.kt`, `HomeWidgetPage.kt`, `pieces/TextPieces.kt` (sky in the emoji font, or the mono font shows a black sign on iPhone), `blocks/` `BlockText.kt`, `touching/NavigationBlock.kt`, `reading/` `PictureBlock.kt` and `CaptionBlock.kt`. Sizes come from the widest value, "000°", never from today's (AC-10)
+- [x] 4. `:feature:widget:impl`: `homescreen/` `WidgetCopyPage.kt`*, `WidgetViews.android.kt`*, `WrittenText.android.kt`, `IosWidgetPainter.ios.kt`*, and three layouts `widget_text_*_normal.xml` (new). The four next times share their small pictures: 73 MB, not 132 (AC-10)
+- [x] 5. `NetworkRulesTest`: two more files may connect. New: no file names the phone's location. The Swift rule finds `NSURLConnection`, CFNetwork, streams and sockets. "Network" in `conventions.md`, the line of `:data:widget` in `project-overview.md` (AC-11)
 
 ### Pull request 2: `milestone-11/5b-weather-sheet`, on top of 1
 
-- [ ] 6. `:domain:widget`: `usecase/KeepForecastsFresh.kt` (new, one run at a time), `KeepWidgetsRight.kt`*, `AddWidget.kt`*, `model/AddWidgetResult.kt`, `model/WidgetDays.kt`, `HomeScreen.kt`*, `di/WidgetDomainModule.kt`*. `FakeHomeScreen.kt`*. `:data:widget`: the city in `days.json`, `WidgetJson.kt`* (AC-10, AC-11)
+- [ ] 6. `:domain:widget`: `usecase/KeepForecastsFresh.kt` (new, one run at a time), `KeepWidgetsRight.kt`*, `AddWidget.kt`*, `model/AddWidgetResult.kt`, `model/WidgetDays.kt`, `HomeScreen.kt`*, `di/WidgetDomainModule.kt`*. `FakeHomeScreen.kt`*, `FakeWeatherService.kt` (new). `:data:widget`: the city in `days.json`, `WidgetJson.kt`* (AC-10, AC-11)
 - [ ] 7. Android: `homescreen/PhoneWeather.android.kt` (new), `AndroidHomeScreen`*, `WidgetViews`*, `WidgetDescription`*, `NextDayAlarm`, and `HomeWidgetReceiver` (AC-10, AC-11)
 - [ ] 8. iPhone, Kotlin: `IosHomeScreen`*, `PhoneLanguage.ios.kt` with unit and clock, because only this file may use Foundation (AC-10)
 - [ ] 9. iPhone, Swift: `MotifShared/WeatherPlace.swift`, `MotifWidget/WeatherForecast.swift` (new), `WidgetStorage.swift`, `Design.swift`* (the city tells two weather widgets apart), `WidgetEntries.swift`, `MotifWidget.swift`*. Stop while reading at 64 KB: the trial code checked it too late. Entries begin at the forecast's own hours, because those of Kolkata start at half past. `NetworkRulesTest` allows `WeatherForecast.swift`, and only it, and `ios.md` says so (AC-10, AC-11)

@@ -2,11 +2,16 @@ package dev.taiphuong.motif.core.render.widget
 
 import dev.taiphuong.motif.core.render.blocks.BlocksPicture
 import dev.taiphuong.motif.core.render.blocks.BlocksStyle
+import dev.taiphuong.motif.core.render.blocks.cool
 import dev.taiphuong.motif.core.render.blocks.warm
+import dev.taiphuong.motif.core.testing.fixture.copenhagen
+import dev.taiphuong.motif.core.testing.fixture.hottestWeather
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.widget.model.WeatherTexts
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.rule.weatherWithoutForecast
 
 private val homeWidgetAreas = listOf(
     "wide" to WidgetArea(406, 225),
@@ -34,15 +39,36 @@ private val homeWidgetSamples: List<Pair<WidgetKind, Recipe>> = listOf(
     WidgetKind.QUOTE to widgetSamples.getValue(WidgetKind.QUOTE),
 )
 
-internal val homeWidgetPictures: List<BlocksPicture> = homeWidgetSamples.flatMap { (kind, recipe) ->
+private val hotCityInChip: Recipe = widgetRecipe(
+    WidgetKind.WEATHER,
+    "label: Thành phố Hồ Chí Minh",
+    BlocksStyle.RETRO,
+    cool,
+    BlockLook.CAPTION_CHIP,
+)
+
+private val cityInCapitalsWithoutForecast: Recipe = widgetRecipe(
+    WidgetKind.WEATHER,
+    "label: Copenhagen",
+    BlocksStyle.PLAYFUL,
+    warm,
+    BlockLook.CAPTION_CAPITALS,
+    BlockLook.BIG_VALUE_COLORED,
+)
+
+internal val homeWidgetPictures: List<BlocksPicture> =
+    homeWidgetSamples.flatMap { (kind, recipe) -> picturesOf(kind.name.lowercase(), recipe) } +
+        picturesOf("weather_hot", hotCityInChip, hottestWeather) +
+        picturesOf("weather_unknown", cityInCapitalsWithoutForecast, weatherWithoutForecast(copenhagen.name))
+
+private fun picturesOf(name: String, recipe: Recipe, weather: WeatherTexts? = null): List<BlocksPicture> =
     homeWidgetAreas.map { (sizeName, area) ->
         BlocksPicture(
-            name = "${kind.name.lowercase()}_$sizeName",
+            name = "${name}_$sizeName",
             widthDp = area.width,
             heightDp = area.height,
             density = 2f,
         ) { modifier ->
-            HomeWidgetPage(recipe, area, sampleDay, liveTexts = null, modifier = modifier)
+            HomeWidgetPage(recipe, area, sampleDay, liveTexts = null, modifier = modifier, weather = weather)
         }
     }
-}

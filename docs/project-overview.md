@@ -44,7 +44,7 @@ graph TD
 | `:data:practice` | Past guesses in Room, without their text |
 | `:data:settings` | Appearance in DataStore |
 | `:data:taste` | Picks, answers and what the app learned about themes, styles and tones, in Room. Sliders and the step of onboarding in DataStore |
-| `:data:widget` | Home screen widgets and their drawn pages in `files/widgets/` on Android and `widgets/` inside App Group `group.dev.taiphuong.motif` on iOS (excluded from backup) |
+| `:data:widget` | Home screen widgets, their drawn pages and their forecasts in `files/widgets/` on Android and `widgets/` inside App Group `group.dev.taiphuong.motif` on iOS (excluded from backup). Cities and forecasts from Open-Meteo |
 | `:core:model` | Small types that several domains share |
 | `:core:database` | Encrypted Room database, DAOs, passphrase |
 | `:core:datastore` | `SavedPreferences`, which reads and saves DataStore values and goes on after a read error, and the folder of the files on iOS |

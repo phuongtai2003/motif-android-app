@@ -15,6 +15,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.core.view.children
+import dev.taiphuong.motif.core.testing.fixture.copenhagen
 import dev.taiphuong.motif.core.testing.fixture.sampleWidgets
 import dev.taiphuong.motif.core.testing.fixture.slowMonth
 import dev.taiphuong.motif.core.testing.fixture.strawberryClock
@@ -217,6 +219,16 @@ class WidgetViewsTest {
     }
 
     @Test
+    fun `a weather widget without a forecast says so and never shows the example`() {
+        val recipe = sampleWidgets.first { it.blocks?.widget == WidgetKind.WEATHER }
+        val withCity = HomeWidget(HomeWidgetId(1), recipe, WidgetSetup.Weather(copenhagen))
+        val withDamagedCity = HomeWidget(HomeWidgetId(2), recipe, WidgetSetup.None)
+
+        assertEquals(listOf("–", "No forecast", "", "Open-Meteo.com", "–", "", "–"), writtenWeather(withCity))
+        assertEquals(writtenWeather(withCity), writtenWeather(withDamagedCity))
+    }
+
+    @Test
     fun `TalkBack reads the title of today's design and of tomorrow's`() {
         val widget = DesignOfTheDay(HomeWidgetId(1), savedDesigns, firstDay = sampleDay)
         val noDesign = widget.copy(designs = emptyList())
@@ -246,6 +258,14 @@ class WidgetViewsTest {
         val applied = views.empty().apply(context, FrameLayout(context))
 
         assertEquals("Make a widget in Motif", applied.findViewById<TextView>(R.id.message).text.toString())
+    }
+
+    private fun writtenWeather(widget: HomeWidget): List<String> {
+        val names = LiveTextName.entries.filter { it >= LiveTextName.TEMPERATURE }
+        val texts = names.map { LiveText(it, 20f, 120f, 120f, 60f, false, 0f, -1, false, false, null) }
+        val page = decodedPage(WidgetPage(WidgetArea(406, 462), PageKey("always"), texts, pngBytes(10, 10)))
+        val applied = views.bestFirst(widget, listOf(page), sampleDay).first().apply(context, FrameLayout(context))
+        return applied.findViewById<ViewGroup>(R.id.texts).children.map { (it as TextView).text.toString() }.toList()
     }
 
     private fun descriptionOf(widget: DesignOfTheDay, day: LocalDate): String? {

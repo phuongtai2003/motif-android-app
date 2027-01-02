@@ -4,9 +4,12 @@ package dev.taiphuong.motif.feature.widget.impl.homescreen
 
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
+import dev.taiphuong.motif.core.render.widget.HomeWidgetPage
 import dev.taiphuong.motif.core.render.widget.pieces.PiecePlace
 import dev.taiphuong.motif.core.render.widget.pieces.TextPiece
 import dev.taiphuong.motif.core.render.widget.pieces.TextPieces
+import dev.taiphuong.motif.core.testing.fixture.copenhagen
+import dev.taiphuong.motif.core.testing.fixture.hottestWeather
 import dev.taiphuong.motif.domain.design.blocks.ARRANGED_TEMPLATE
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.blocks.defaultTokens
@@ -16,12 +19,18 @@ import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.design.widget.readWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
+import dev.taiphuong.motif.domain.widget.model.LiveText
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
+import dev.taiphuong.motif.domain.widget.model.Sky
+import dev.taiphuong.motif.domain.widget.model.TextPicture
+import dev.taiphuong.motif.domain.widget.model.WeatherTexts
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
+import dev.taiphuong.motif.domain.widget.rule.weatherWithoutForecast
 import kotlin.coroutines.CoroutineContext
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -48,6 +57,8 @@ class IosWidgetPainterTest {
     private val areas = listOf(WidgetArea(160, 160), WidgetArea(338, 160), WidgetArea(338, 354))
     private val fonts = listOf("sans", "serif", "mono")
     private val sampleDay = LocalDate(2027, 5, 14)
+    private val weatherWithoutValues =
+        weatherWithoutForecast(copenhagen.name).copy(highAndLow = hottestWeather.highAndLow)
 
     @Test
     fun `clock date and countdown put together from pieces sit within two pixels of the drawn widget`() = runTest {
@@ -190,6 +201,59 @@ class IosWidgetPainterTest {
     }
 
     @Test
+    fun `each pixel of weather put together from pieces lies within two pixels of drawn weather`() = runTest {
+        val painter = IosWidgetPainter(
+            scale = SCALE,
+            currentLanguage = { "en-US" },
+            drawing = Dispatchers.Unconfined,
+            encoding = Dispatchers.Unconfined,
+        )
+        val looks = listOf(
+            listOf(BlockLook.CAPTION_CHIP, BlockLook.BIG_VALUE_COLORED),
+            listOf(BlockLook.CAPTION_CAPITALS, BlockLook.BIG_VALUE_FILLED),
+        )
+        val problems = mutableListOf<String>()
+
+        looks.forEach { (caption, value) ->
+            val base = recipe(WidgetKind.WEATHER, "label: Copenhagen", caption, value)
+            fonts.forEach { font ->
+                val widget = HomeWidget(HomeWidgetId(6), base.withFont(font), WidgetSetup.Weather(copenhagen))
+                areas.forEach { area ->
+                    val page = assertNotNull(painter.paint(widget, area, sampleDay))
+                    listOf(hottestWeather, weatherWithoutValues).forEach { weather ->
+                        val strayPixels = strayPixels(page, draw(widget.recipe, area, weather), weather)
+                        problems += strayPixels.map { "${weather.temperature} $value $font $area: $it" }
+                    }
+                }
+            }
+        }
+
+        assertEquals(emptyList(), problems)
+    }
+
+    @Test
+    fun `weather has each sky once and the four next times share their pieces`() = runTest {
+        val painter = IosWidgetPainter(
+            scale = SCALE,
+            currentLanguage = { "en-US" },
+            drawing = Dispatchers.Unconfined,
+            encoding = Dispatchers.Unconfined,
+        )
+        val recipe = recipe(WidgetKind.WEATHER, "label: Copenhagen")
+        val widget = HomeWidget(HomeWidgetId(7), recipe, WidgetSetup.Weather(copenhagen))
+        val skies = Sky.entries.flatMap { listOf(it.day, it.night) }.toSet()
+
+        val page = assertNotNull(painter.paint(widget, WidgetArea(338, 354), sampleDay))
+
+        val textsOfPieces = page.pieces.groupBy({ it.name }) { it.text }
+        assertEquals(listOf(0, 1, 2, 3), page.texts.filter { it.name == LiveTextName.HOUR }.map { it.number })
+        assertEquals(page.texts.map { it.name }.toSet(), textsOfPieces.keys)
+        assertEquals(skies, textsOfPieces.getValue(LiveTextName.SKY).toSet())
+        assertEquals(skies, textsOfPieces.getValue(LiveTextName.HOUR_SKY).toSet())
+        textsOfPieces.forEach { (name, texts) -> assertEquals(texts.distinct(), texts, "$name") }
+    }
+
+    @Test
     fun `paint runs Compose on drawing dispatcher and leaves it between page and pieces`() = runTest {
         val events = mutableListOf<String>()
         val drawing = RecordingDispatcher("drawing", StandardTestDispatcher(testScheduler), events)
@@ -224,7 +288,7 @@ class IosWidgetPainterTest {
         val page = assertNotNull(painter.paint(widget, area, day))
         val preview = assertNotNull(painter.paintPreview(widget, area, day))
         val full = decodeBitmap(preview.picture)
-        val own = bitmapOf(compose(page, keys))
+        val own = bitmapOf(compose(page) { keys.getValue(it.name) })
         val blank = decodeBitmap(page.picture)
         val expectedInk = inkBounds(full, blank)
         val actualInk = inkBounds(own, blank)
@@ -243,13 +307,66 @@ class IosWidgetPainterTest {
         }
     }
 
-    private fun compose(page: WidgetPage, keys: Map<LiveTextName, List<String>>): Image {
+    private fun strayPixels(page: WidgetPage, drawn: Bitmap, weather: WeatherTexts): List<String> {
+        val own = compose(page) { live -> keysOf(weather.textOf(live), page.pieces.filter { it.name == live.name }) }
+        val blank = decodeBitmap(page.picture)
+        val drawnInk = inkOf(drawn, blank)
+        val ownInk = inkOf(bitmapOf(own), blank)
+        return listOfNotNull(
+            drawnInk.find { it.isFarFrom(ownInk) }?.let { "drawn at $it but not in the pieces" },
+            ownInk.find { it.isFarFrom(drawnInk) }?.let { "in the pieces at $it but not drawn" },
+        )
+    }
+
+    private fun inkOf(bitmap: Bitmap, blank: Bitmap): Set<Pair<Int, Int>> =
+        (0 until bitmap.height).flatMap { y ->
+            (0 until bitmap.width).filter { x -> colorDiffers(bitmap.getColor(x, y), blank.getColor(x, y)) }
+                .map { x -> x to y }
+        }.toSet()
+
+    private fun Pair<Int, Int>.isFarFrom(ink: Set<Pair<Int, Int>>): Boolean {
+        val offsets = -MAX_PIXEL_OFFSET..MAX_PIXEL_OFFSET
+        return offsets.none { down -> offsets.any { right -> first + right to second + down in ink } }
+    }
+
+    private fun WeatherTexts.textOf(live: LiveText): String = when (live.name) {
+        LiveTextName.TEMPERATURE -> temperature
+        LiveTextName.HIGH_AND_LOW -> highAndLow
+        LiveTextName.SKY -> sky
+        LiveTextName.SOURCE -> source
+        LiveTextName.HOUR -> hours[live.number].hour
+        LiveTextName.HOUR_SKY -> hours[live.number].sky
+        LiveTextName.HOUR_DEGREES -> hours[live.number].degrees
+        else -> error("Weather has no ${live.name}.")
+    }
+
+    private fun keysOf(text: String, pieces: List<TextPicture>): List<String> {
+        if (text.isEmpty()) return emptyList()
+        val longest = pieces.map { it.text }.filter(text::startsWith).maxBy { it.length }
+        return listOf(longest) + keysOf(text.drop(longest.length), pieces)
+    }
+
+    private fun draw(recipe: Recipe, area: WidgetArea, weather: WeatherTexts): Bitmap {
+        val width = (area.width * SCALE).roundToInt()
+        val height = (area.height * SCALE).roundToInt()
+        val scene = ImageComposeScene(width, height, Density(SCALE, 1f)) {
+            HomeWidgetPage(recipe, area, sampleDay, liveTexts = null, weather = weather)
+        }
+        return try {
+            scene.render(0).close()
+            bitmapOf(scene.render(16_000_000))
+        } finally {
+            scene.close()
+        }
+    }
+
+    private fun compose(page: WidgetPage, keysOf: (LiveText) -> List<String>): Image {
         val base = Image.makeFromEncoded(page.picture)
         val surface = Surface.makeRasterN32Premul(base.width, base.height)
         return try {
             surface.canvas.drawImage(base, 0f, 0f)
             for (live in page.texts) {
-                val row = keys.getValue(live.name).map { key ->
+                val row = keysOf(live).map { key ->
                     page.pieces.first { it.name == live.name && it.text == key }
                 }
                 val totalWidth = row.indices.sumOf { index ->

@@ -28,18 +28,13 @@ import dev.taiphuong.motif.domain.widget.model.WidgetDays
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import kotlinx.datetime.LocalDate
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.floatOrNull
-import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.longOrNull
 
-private const val FORMAT_VERSION = 1
+internal const val FORMAT_VERSION = 1
 private const val MAX_ASKED = 3
 private const val DESIGN_OF_THE_DAY = "DESIGN_OF_THE_DAY"
 
@@ -106,7 +101,11 @@ private fun HomeWidget.toWidgetJson() = JsonObject(
     buildMap {
         put("version", JsonPrimitive(FORMAT_VERSION))
         putAll(recipe.toJson())
-        (setup as? WidgetSetup.Countdown)?.let { put("day", JsonPrimitive(it.day.toString())) }
+        when (val setup = setup) {
+            WidgetSetup.None -> Unit
+            is WidgetSetup.Countdown -> put("day", JsonPrimitive(setup.day.toString()))
+            is WidgetSetup.Weather -> put("city", setup.city.toJson())
+        }
     },
 )
 
@@ -144,8 +143,14 @@ internal fun parseWidgetCopy(id: HomeWidgetId, json: String): WidgetCopy? = pars
 private fun parseHomeWidget(id: HomeWidgetId, root: JsonObject) = HomeWidget(
     id = id,
     recipe = parseRecipe(root),
-    setup = root["day"]?.asText()?.let { WidgetSetup.Countdown(LocalDate.parse(it)) } ?: WidgetSetup.None,
+    setup = parseSetup(root),
 )
+
+private fun parseSetup(root: JsonObject): WidgetSetup {
+    val day = root["day"]?.asText()
+    if (day != null) return WidgetSetup.Countdown(LocalDate.parse(day))
+    return parseStoredCity(root)?.let(WidgetSetup::Weather) ?: WidgetSetup.None
+}
 
 private fun parseDesignOfTheDay(id: HomeWidgetId, root: JsonObject) = DesignOfTheDay(
     id = id,
@@ -295,6 +300,7 @@ private fun LiveText.toJson(): JsonObject {
             put("isCentered", JsonPrimitive(text.isCentered))
             put("isCapitals", JsonPrimitive(text.isCapitals))
             text.plate?.let { put("plate", it.toJson()) }
+            put("number", JsonPrimitive(text.number))
         },
     )
 }
@@ -321,6 +327,7 @@ private fun parseLiveText(root: JsonObject): LiveText = LiveText(
     isCentered = root.member("isCentered").asBoolean(),
     isCapitals = root.member("isCapitals").asBoolean(),
     plate = root["plate"]?.asObject()?.let(::parsePlate),
+    number = root["number"]?.asInt() ?: 0,
 )
 
 private fun parsePlate(root: JsonObject): TextPlate = TextPlate(
@@ -367,42 +374,3 @@ private fun WidgetDay.toJson(): JsonObject = JsonObject(
         "sentence" to JsonPrimitive(sentence),
     ),
 )
-
-private inline fun <T> parseSafely(parse: () -> T): T? = try {
-    parse()
-} catch (_: SerializationException) {
-    null
-} catch (_: IllegalArgumentException) {
-    null
-}
-
-private fun <T : Enum<T>> List<T>.named(name: String): T =
-    requireNotNull(find { it.name == name }) { "Unknown name \"$name\"" }
-
-private fun JsonObject.member(name: String): JsonElement = requireNotNull(this[name]) { "\"$name\" is missing" }
-
-private fun JsonObject.text(name: String): String = member(name).asText()
-
-private fun JsonObject.obj(name: String): JsonObject = member(name).asObject()
-
-private fun JsonObject.list(name: String): JsonArray = member(name).asList()
-
-private fun JsonElement.asObject(): JsonObject = requireNotNull(this as? JsonObject) { "Not an object" }
-
-private fun JsonElement.asList(): JsonArray = requireNotNull(this as? JsonArray) { "Not a list" }
-
-private fun JsonElement.asText(): String =
-    requireNotNull((this as? JsonPrimitive)?.takeIf { it.isString }?.content) { "Not text" }
-
-private fun JsonElement.asBoolean(): Boolean =
-    requireNotNull((this as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull) { "Not boolean" }
-
-private fun JsonElement.asInt(): Int =
-    requireNotNull((this as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull) { "Not int" }
-
-private fun JsonElement.asLong(): Long = requireNotNull(asLongOrNull()) { "Not long" }
-
-private fun JsonElement.asLongOrNull(): Long? = (this as? JsonPrimitive)?.takeUnless { it.isString }?.longOrNull
-
-private fun JsonElement.asFloat(): Float =
-    requireNotNull((this as? JsonPrimitive)?.takeUnless { it.isString }?.floatOrNull) { "Not float" }
