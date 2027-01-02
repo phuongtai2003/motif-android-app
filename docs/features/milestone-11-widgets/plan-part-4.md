@@ -208,7 +208,7 @@ Pull request 1:
 
 - [x] Review: nine problems, six fixed, three left on purpose (2 January 2027, d2531419)
 - [x] Testing: T-1 to T-10 pass for clock and date, on a simulator (2 January 2027, d2531419). Open: a real iPhone
-- [x] Security testing: nothing that must be fixed for a clock and a date (2 January 2027, d2531419)
+- [x] Security testing: six points. The caption of a clock stays visible on a locked iPhone, as decided above (2 January 2027, d2531419)
 
 Pull request 2:
 
