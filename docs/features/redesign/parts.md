@@ -114,6 +114,6 @@ A rule changes only when it is already true for the next builder.
 |---|---|---|
 | `docs/motif.md`: progress, milestones, "App look", F15 | Done | This plan |
 | `.claude/rules/preferences.md`: the look | Done | This plan |
-| `.claude/rules/conventions.md`, and section 8 of `docs/motif.md` | Blur also for the bar and the round buttons, and no thumbnails only on the disk | Done, part 1 |
+| `.claude/rules/conventions.md`, and section 8 of `docs/motif.md` | Blur also for the bar and the round buttons, and kept pictures in memory | Done, part 1 |
 | `CLAUDE.md`: the row of Appearance | It has no screen of its own | Part 8 |
 | `docs/motif.md`: 6.2 and F12 | The token `depth` | Part 9 |
