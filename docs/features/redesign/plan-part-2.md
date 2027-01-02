@@ -180,6 +180,14 @@ Approved: the first option of each. Pictures: `evidence/part-2/plan/`.
 
 ## Checks
 
+Pull request 1:
+
+- [x] Review: no problem (2 January 2027, ebcc253c)
+- [x] Testing: no picture of 798 and 785 changed (2 January 2027, ebcc253c). Open: the release app on a device
+- [x] Security testing: no problem (2 January 2027, ebcc253c)
+
+Pull request 2:
+
 - [ ] Review
 - [ ] Testing
 - [ ] Security testing
