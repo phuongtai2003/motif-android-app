@@ -9,6 +9,6 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 
 internal actual val widgetHomeScreenModule: Module = module {
-    single { IosHomeScreen() } bind HomeScreen::class
+    single { IosHomeScreen(get(), get()) } bind HomeScreen::class
     single { IosWidgetPainter() } bind WidgetPainter::class
 }

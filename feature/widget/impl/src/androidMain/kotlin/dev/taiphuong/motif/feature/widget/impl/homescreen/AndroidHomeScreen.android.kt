@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.util.SizeF
 import android.widget.RemoteViews
 import androidx.core.os.BundleCompat
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.widget.HomeScreen
 import dev.taiphuong.motif.domain.widget.model.HomeWidget
 import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
@@ -44,7 +45,8 @@ internal class AndroidHomeScreen(
     private val manager: AppWidgetManager get() = checkNotNull(managerOrNull) { "This phone has no widgets." }
     private val oneUpdateAtATime = Mutex()
 
-    override val showsWidgets: Boolean = managerOrNull != null
+    override val kinds: Set<WidgetKind> =
+        if (managerOrNull != null) WidgetKind.entries.toSet() - WidgetKind.WEATHER else emptySet()
 
     override val language: String get() = phoneLanguage()
 
@@ -77,6 +79,8 @@ internal class AndroidHomeScreen(
             showFirstThatFits(place, contents)
         }
     }
+
+    override suspend fun showUpdates() = Unit
 
     private fun showFirstThatFits(place: PlaceId, contents: Sequence<RemoteViews>) {
         for (content in contents) {

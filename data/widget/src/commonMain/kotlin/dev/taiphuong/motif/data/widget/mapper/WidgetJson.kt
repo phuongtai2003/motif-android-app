@@ -17,7 +17,11 @@ import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.LiveText
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.PlaceId
+import dev.taiphuong.motif.domain.widget.model.TextPicture
 import dev.taiphuong.motif.domain.widget.model.TextPlate
+import dev.taiphuong.motif.domain.widget.model.WidgetDay
+import dev.taiphuong.motif.domain.widget.model.WidgetDays
+import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.SerializationException
@@ -119,17 +123,48 @@ internal fun parseHomeWidget(id: HomeWidgetId, json: String): HomeWidget? = pars
     )
 }
 
-internal fun liveTextsToJson(texts: List<LiveText>): String = JsonObject(
+internal data class StoredPiece(
+    val name: LiveTextName,
+    val text: String,
+    val file: String,
+    val left: Float,
+    val top: Float,
+    val width: Float,
+    val height: Float,
+    val advance: Float,
+    val advances: Map<String, Float>,
+)
+
+internal data class ParsedPage(val texts: List<LiveText>, val pieces: List<StoredPiece>)
+
+internal fun pageToJson(page: WidgetPage): String = JsonObject(
     mapOf(
         "version" to JsonPrimitive(FORMAT_VERSION),
-        "texts" to JsonArray(texts.map { it.toJson() }),
+        "texts" to JsonArray(page.texts.map { it.toJson() }),
+        "pieces" to JsonArray(page.pieces.mapIndexed { index, piece -> piece.toJson("$index.png") }),
     ),
 ).toString()
 
-internal fun parseLiveTexts(json: String): List<LiveText>? = parseSafely {
+internal fun parsePage(json: String): ParsedPage? = parseSafely {
     val root = Json.parseToJsonElement(json).asObject()
-    root.list("texts").map { parseLiveText(it.asObject()) }
+    val texts = root.list("texts").map { parseLiveText(it.asObject()) }
+    val pieces = root["pieces"]?.asList()?.map { parseStoredPiece(it.asObject()) }.orEmpty()
+    ParsedPage(texts, pieces)
 }
+
+internal fun daysToJson(widget: HomeWidget, days: WidgetDays): String = JsonObject(
+    mapOf(
+        "version" to JsonPrimitive(FORMAT_VERSION),
+        "title" to JsonPrimitive(widget.recipe.title),
+        "kind" to JsonPrimitive(widget.kind.name),
+        "background" to JsonPrimitive(days.background),
+        "textColor" to JsonPrimitive(days.textColor),
+        "areas" to JsonArray(
+            days.areas.map { JsonArray(listOf(JsonPrimitive(it.width), JsonPrimitive(it.height))) },
+        ),
+        "days" to JsonArray(days.days.map { it.toJson() }),
+    ),
+).toString()
 
 private fun BlockArrangement.toJson(): JsonObject = JsonObject(
     buildMap {
@@ -243,6 +278,43 @@ private fun parsePlate(root: JsonObject): TextPlate = TextPlate(
     left = root.member("left").asFloat(),
     top = root.member("top").asFloat(),
     height = root.member("height").asFloat(),
+)
+
+private fun TextPicture.toJson(file: String): JsonObject = JsonObject(
+    mapOf(
+        "name" to JsonPrimitive(name.name),
+        "text" to JsonPrimitive(text),
+        "file" to JsonPrimitive(file),
+        "left" to JsonPrimitive(left),
+        "top" to JsonPrimitive(top),
+        "width" to JsonPrimitive(width),
+        "height" to JsonPrimitive(height),
+        "advance" to JsonPrimitive(advance),
+        "advances" to JsonObject(advances.mapValues { (_, width) -> JsonPrimitive(width) }),
+    ),
+)
+
+private fun parseStoredPiece(root: JsonObject): StoredPiece = StoredPiece(
+    name = LiveTextName.entries.named(root.text("name")),
+    text = root.text("text"),
+    file = root.text("file"),
+    left = root.member("left").asFloat(),
+    top = root.member("top").asFloat(),
+    width = root.member("width").asFloat(),
+    height = root.member("height").asFloat(),
+    advance = root.member("advance").asFloat(),
+    advances = root["advances"]?.asObject()?.mapValues { (_, width) -> width.asFloat() }.orEmpty(),
+)
+
+private fun WidgetDay.toJson(): JsonObject = JsonObject(
+    mapOf(
+        "day" to JsonPrimitive(day.toString()),
+        "page" to JsonPrimitive(page.value),
+        "texts" to JsonObject(
+            texts.entries.associate { (name, parts) -> name.name to JsonArray(parts.map(::JsonPrimitive)) },
+        ),
+        "sentence" to JsonPrimitive(sentence),
+    ),
 )
 
 private inline fun <T> parseSafely(parse: () -> T): T? = try {

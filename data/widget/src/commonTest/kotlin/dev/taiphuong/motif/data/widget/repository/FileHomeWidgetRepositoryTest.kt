@@ -12,8 +12,11 @@ import dev.taiphuong.motif.domain.widget.model.LiveText
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.PlaceId
+import dev.taiphuong.motif.domain.widget.model.TextPicture
 import dev.taiphuong.motif.domain.widget.model.TextPlate
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetDay
+import dev.taiphuong.motif.domain.widget.model.WidgetDays
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
@@ -32,6 +35,10 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import okio.FileHandle
 import okio.FileSystem
 import okio.ForwardingFileSystem
@@ -476,6 +483,165 @@ class FileHomeWidgetRepositoryTest {
         repository.deletePage(widget.id, area, keptKey)
         failDelete = false
         assertNotNull(repository.page(widget.id, area, keptKey))
+    }
+
+    @Test
+    fun `pieces are stored before json and replaced cleanly while pages without json lose their pieces`() = runTest {
+        val widget = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val area = WidgetArea(338, 160)
+        val key = PageKey("always")
+        val firstPieces = listOf(
+            TextPicture(
+                name = LiveTextName.TIME,
+                text = "1",
+                left = -4f,
+                top = -20f,
+                width = 18f,
+                height = 30f,
+                advance = 14f,
+                advances = mapOf("1" to 12.5f, ":" to 13f),
+                picture = byteArrayOf(10, 11),
+            ),
+            TextPicture(
+                name = LiveTextName.TIME,
+                text = ":",
+                left = -4f,
+                top = -20f,
+                width = 12f,
+                height = 30f,
+                advance = 8f,
+                advances = mapOf("1" to 7.5f),
+                picture = byteArrayOf(20, 21),
+            ),
+        )
+        operations.clear()
+
+        assertTrue(repository.savePage(widget.id, WidgetPage(area, key, emptyList(), byteArrayOf(1, 2), firstPieces)))
+
+        val pieceMove = operations.indexOf("move:1.png.tmp->1.png")
+        val jsonMove = operations.indexOf("move:338x160 always.json.tmp->338x160 always.json")
+        assertTrue(pieceMove >= 0, "Missing piece move in $operations")
+        assertTrue(jsonMove > pieceMove, "Expected json move after pieces in $operations")
+
+        val loaded = assertNotNull(repository.page(widget.id, area, key))
+        assertEquals(2, loaded.pieces.size)
+        assertEquals("1", loaded.pieces[0].text)
+        assertEquals(mapOf("1" to 12.5f, ":" to 13f), loaded.pieces[0].advances)
+        assertContentEquals(byteArrayOf(10, 11), loaded.pieces[0].picture)
+        assertEquals(":", loaded.pieces[1].text)
+        assertContentEquals(byteArrayOf(20, 21), loaded.pieces[1].picture)
+
+        val replacement = listOf(
+            TextPicture(LiveTextName.TIME, "9", -4f, -20f, 18f, 30f, 15f, emptyMap(), byteArrayOf(30)),
+        )
+        assertTrue(repository.savePage(widget.id, WidgetPage(area, key, emptyList(), byteArrayOf(3, 4), replacement)))
+
+        val replaced = assertNotNull(repository.page(widget.id, area, key))
+        assertEquals(1, replaced.pieces.size)
+        assertEquals("9", replaced.pieces.single().text)
+        assertContentEquals(byteArrayOf(30), replaced.pieces.single().picture)
+        val piecesFolder = folder / "${widget.id.value}" / "338x160 always"
+        assertFalse(rawFileSystem.exists(piecesFolder / "1.png"))
+
+        rawFileSystem.delete(folder / "${widget.id.value}" / "338x160 always.json")
+        assertNull(repository.page(widget.id, area, key))
+        assertEquals(emptySet(), repository.keysOf(widget.id, area))
+
+        repository.keepPages(widget.id, emptyMap())
+        assertFalse(rawFileSystem.exists(piecesFolder))
+
+        assertTrue(repository.savePage(widget.id, WidgetPage(area, key, emptyList(), byteArrayOf(5), replacement)))
+        assertTrue(rawFileSystem.exists(piecesFolder / "0.png"))
+        repository.deletePage(widget.id, area, key)
+        assertFalse(rawFileSystem.exists(piecesFolder))
+    }
+
+    @Test
+    fun `days are stored and replaced and kept by keepPages`() = runTest {
+        val widget = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val first = WidgetDays(
+            areas = listOf(WidgetArea(160, 160), WidgetArea(338, 160)),
+            background = -1,
+            textColor = -16777216,
+            days = listOf(
+                WidgetDay(
+                    day = LocalDate(2027, 5, 14),
+                    page = PageKey("always"),
+                    texts = mapOf(LiveTextName.DAY to listOf("1", "4")),
+                    sentence = "Friday, 14 May",
+                ),
+            ),
+        )
+
+        assertTrue(repository.saveDays(widget.id, first))
+        assertFalse(repository.saveDays(HomeWidgetId(999), first))
+
+        val daysFile = folder / "${widget.id.value}" / "days.json"
+        val firstJson = Json.parseToJsonElement(rawFileSystem.read(daysFile) { readUtf8() }).jsonObject
+        assertEquals("Strawberry O'Clock", firstJson["title"]?.jsonPrimitive?.content)
+        assertEquals("CLOCK", firstJson["kind"]?.jsonPrimitive?.content)
+        assertEquals(2, firstJson["areas"]?.jsonArray?.size)
+        assertEquals(
+            "2027-05-14",
+            firstJson["days"]?.jsonArray?.single()?.jsonObject?.get("day")?.jsonPrimitive?.content,
+        )
+
+        val second = first.copy(
+            days = listOf(
+                WidgetDay(LocalDate(2027, 5, 15), PageKey("always"), emptyMap(), "Saturday, 15 May"),
+            ),
+        )
+        assertTrue(repository.saveDays(widget.id, second))
+        val secondJson = Json.parseToJsonElement(rawFileSystem.read(daysFile) { readUtf8() }).jsonObject
+        assertEquals(
+            "2027-05-15",
+            secondJson["days"]?.jsonArray?.single()?.jsonObject?.get("day")?.jsonPrimitive?.content,
+        )
+
+        repository.keepPages(widget.id, emptyMap())
+        assertTrue(rawFileSystem.exists(daysFile))
+    }
+
+    @Test
+    fun `widgets lists copies newest first and works inside keepOnly without deadlocking`() = runTest {
+        assertEquals(emptyList(), repository.widgets())
+        val first = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val second = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        val third = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        listOf(first, second, third).forEach { assertTrue(repository.put(it.id, PlaceId(it.id.value.toInt()))) }
+
+        assertEquals(listOf(third, second, first), repository.widgets())
+
+        repository.keepOnly {
+            repository.widgets().take(2).map { PlaceId(it.id.value.toInt()) }.toSet()
+        }
+
+        assertEquals(listOf(third, second), repository.widgets())
+    }
+
+    @Test
+    fun `unreachable folder fails without throwing`() = runTest {
+        val unreachable = FileHomeWidgetRepository(
+            folder = { throw IOException("No shared folder") },
+            fileSystem = rawFileSystem,
+            dispatcher = Dispatchers.Unconfined,
+        )
+        val id = HomeWidgetId(1)
+        val area = WidgetArea(160, 160)
+        val key = PageKey("always")
+
+        assertNull(unreachable.makeReady(strawberryClock, WidgetSetup.None))
+        assertEquals(emptyList(), unreachable.widgets())
+        assertNull(unreachable.widgetAt(PlaceId(1)))
+        assertFalse(unreachable.put(id, PlaceId(1)))
+        unreachable.keepOnly { emptySet() }
+        assertNull(unreachable.page(id, area, key))
+        assertEquals(emptySet(), unreachable.keysOf(id, area))
+        assertEquals(emptySet(), unreachable.areasOf(id, key))
+        assertFalse(unreachable.savePage(id, WidgetPage(area, key, emptyList(), byteArrayOf(1))))
+        assertFalse(unreachable.saveDays(id, WidgetDays(listOf(area), -1, -16777216, emptyList())))
+        unreachable.deletePage(id, area, key)
+        unreachable.keepPages(id, emptyMap())
     }
 
     private fun newTestFolder(): Path {

@@ -421,24 +421,31 @@ class ReelViewModelTest {
     }
 
     @Test
-    fun `there is no Add to home screen for weather and a card and without a home screen that shows widgets`() {
+    fun `there is no Add to home screen for a card or for a widget kind that the phone does not show`() {
         val weather = Design(DesignId(10), sampleWidgets.first { it.blocks?.widget == WidgetKind.WEATHER })
         val clock = Design(DesignId(11), strawberryClock)
-        designs.setDesigns(listOf(fiveDesigns.first(), weather, clock))
+        val month = Design(DesignId(12), sampleWidgets.first { it.blocks?.widget == WidgetKind.MONTH })
+        designs.setDesigns(listOf(fiveDesigns.first(), weather, clock, month))
 
         val cardState = reel(opened = 1).state.value
-        assertFalse(checkNotNull(cardState.shownDesign).showsAddToHomeScreen(cardState.showsWidgets))
+        assertFalse(checkNotNull(cardState.shownDesign).showsAddToHomeScreen(cardState.widgetKinds))
 
         val weatherState = reel(opened = 10).state.value
-        assertFalse(checkNotNull(weatherState.shownDesign).showsAddToHomeScreen(weatherState.showsWidgets))
+        assertFalse(checkNotNull(weatherState.shownDesign).showsAddToHomeScreen(weatherState.widgetKinds))
 
         val clockState = reel(opened = 11).state.value
-        assertTrue(checkNotNull(clockState.shownDesign).showsAddToHomeScreen(clockState.showsWidgets))
+        assertTrue(checkNotNull(clockState.shownDesign).showsAddToHomeScreen(clockState.widgetKinds))
 
-        homeScreen.showsWidgets = false
-        val iosClockState = reel(opened = 11).state.value
-        assertFalse(iosClockState.showsWidgets)
-        assertFalse(checkNotNull(iosClockState.shownDesign).showsAddToHomeScreen(iosClockState.showsWidgets))
+        homeScreen.kinds = setOf(WidgetKind.CLOCK, WidgetKind.DATE)
+        val clockOnlyState = reel(opened = 11).state.value
+        val hiddenMonthState = reel(opened = 12).state.value
+        assertTrue(checkNotNull(clockOnlyState.shownDesign).showsAddToHomeScreen(clockOnlyState.widgetKinds))
+        assertFalse(checkNotNull(hiddenMonthState.shownDesign).showsAddToHomeScreen(hiddenMonthState.widgetKinds))
+
+        homeScreen.kinds = emptySet()
+        val noWidgetsState = reel(opened = 11).state.value
+        assertEquals(emptySet(), noWidgetsState.widgetKinds)
+        assertFalse(checkNotNull(noWidgetsState.shownDesign).showsAddToHomeScreen(noWidgetsState.widgetKinds))
     }
 
     @Test

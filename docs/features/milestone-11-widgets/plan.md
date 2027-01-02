@@ -92,7 +92,7 @@ data class BlockArrangement(/* as today */ val widget: WidgetKind? = null)
 data class DesignWishes(/* as today */ val widget: WidgetKind? = null)
 
 // :domain:widget (new)
-// The rest is in plan-part-3.md
+// The rest is in plan-part-3.md and plan-part-4.md
 sealed interface WidgetSetup {
     data object None : WidgetSetup
     data class Countdown(val day: LocalDate) : WidgetSetup
@@ -104,7 +104,7 @@ sealed interface WidgetSetup {
 // The design of the day comes with part 6, which adds its own kind and key
 ```
 
-Files and weather are in `:data:widget`, the drawing in `:core:render`, the Android widget in `:feature:widget:impl`. On iOS a second target in `iosApp/` holds one small Swift file that shows pictures and texts.
+Files and weather are in `:data:widget`, the drawing in `:core:render`, the widget code of both platforms in `:feature:widget:impl`. On iOS a second target in `iosApp/` holds one small Swift file that shows pictures and texts.
 
 ## Behavior
 
@@ -112,8 +112,8 @@ Files and weather are in `:data:widget`, the drawing in `:core:render`, the Andr
 - **A tap opens Motif's first screen.** Today a rule and its test forbid opening a screen from outside.
 - **Quotes** are the model's own words, without names, so it can't put false words into a real person's mouth.
 - **Weather** is an hourly forecast for 7 days. Motif gets a new one when it opens and, as far as the system allows, in the background, at most every 3 hours.
-- **Another area:** the picture is drawn for the area the phone reports, on Android also while Motif is closed. Until it is drawn, the nearest picture stands centered on the widget's color.
-- **More than 40 days without Motif:** month and progress say "Open Motif once" in place of a wrong day.
+- **Another area:** on Android the picture is drawn for the area the phone reports, also while Motif is closed; until it is drawn, the nearest picture stands centered on the widget's color. On iOS Motif draws three fixed sizes (160 x 160, 338 x 160, 338 x 354 pt) and scales the nearest one to fill the widget.
+- **More than 40 days without Motif:** month and progress say "Open Motif once" in place of a wrong day. A clock on iOS without new entries shows "––:––" in the design's own digits.
 - **A new time zone or language:** the clock follows at once, the rest with the next update.
 - **The model** runs only in Create, never for a widget that is already on the home screen.
 - **After "Add" on Android,** Motif goes to the home screen. The user sees the widget, and the home screen gets time to place it: on the emulator it crashed at the fourth widget added in a row, and lost all four.
@@ -157,7 +157,7 @@ On 1 January 2027, on an Android emulator, an iOS simulator and a computer, with
 ## Risks
 
 - **A phone that stops background work** may refuse "Add to home screen", or change month and countdown late. Not tried, needs a real Android phone. Clock and date don't depend on it.
-- **iOS decides when it asks for new entries.** They reach two hours ahead and are asked for after one. If iOS waits longer, the clock must not show a wrong time: part 4 decides what it shows then. Only a real iPhone can prove a whole day, and its memory limit for widgets, about 30 MB by reports of developers.
+- **iOS decides when it asks for new entries.** They reach two hours ahead and are asked for after one. If iOS waits longer, the last entry shows "––:––" in the design's own digits instead of a wrong time. Only a real iPhone can prove a whole day, and its memory limit for widgets, about 30 MB by reports of developers.
 - **A real iPhone** needs a signing team, which is still open in the brief.
 - **Some new Android phones** make widgets from a typed request themselves, since November 2026. Motif's work offline, on every phone and on iOS, and show the prompt.
 

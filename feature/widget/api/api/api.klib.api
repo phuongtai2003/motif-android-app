@@ -6,6 +6,11 @@
 // - Show declarations: true
 
 // Library unique name: <Motif.feature.widget:api>
+abstract interface dev.taiphuong.motif.feature.widget.api/PhoneWidgets { // dev.taiphuong.motif.feature.widget.api/PhoneWidgets|null[0]
+    abstract fun findPicked(kotlin/Function1<kotlin.collections/List<kotlin/Long>?, kotlin/Unit>) // dev.taiphuong.motif.feature.widget.api/PhoneWidgets.findPicked|findPicked(kotlin.Function1<kotlin.collections.List<kotlin.Long>?,kotlin.Unit>){}[0]
+    abstract fun reload() // dev.taiphuong.motif.feature.widget.api/PhoneWidgets.reload|reload(){}[0]
+}
+
 final class dev.taiphuong.motif.feature.widget.api/AddWidgetNavKey : androidx.navigation3.runtime/NavKey { // dev.taiphuong.motif.feature.widget.api/AddWidgetNavKey|null[0]
     constructor <init>(dev.taiphuong.motif.core.model/DesignId) // dev.taiphuong.motif.feature.widget.api/AddWidgetNavKey.<init>|<init>(dev.taiphuong.motif.core.model.DesignId){}[0]
 

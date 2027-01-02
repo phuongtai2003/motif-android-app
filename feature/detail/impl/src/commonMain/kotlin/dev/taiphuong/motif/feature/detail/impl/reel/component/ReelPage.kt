@@ -33,6 +33,7 @@ import dev.taiphuong.motif.core.render.textColorOnBackground
 import dev.taiphuong.motif.core.render.toDesignTokens
 import dev.taiphuong.motif.core.render.widget.WidgetHomeScreen
 import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.feature.detail.impl.component.NotFound
 import dev.taiphuong.motif.feature.detail.impl.component.isLowWindow
 import dev.taiphuong.motif.feature.detail.impl.reel.ReelDesign
@@ -46,7 +47,7 @@ private const val SMALLEST_SCALE = 0.1f
 internal fun ReelPage(
     reelDesign: ReelDesign,
     showsBack: Boolean,
-    showsWidgets: Boolean,
+    widgetKinds: Set<WidgetKind>,
     pageActions: List<CustomAccessibilityAction>,
     onIntent: (ReelIntent) -> Unit,
     onSaveClick: () -> Unit,
@@ -55,7 +56,7 @@ internal fun ReelPage(
     val background = remember(recipe) { recipe.toDesignTokens().bg }
     val textColor = remember(recipe) { recipe.textColorOnBackground() }
     val description = "${reelDesign.design.title}, ${reelDesign.typeStyleAndTone()}"
-    val showsAddButton = reelDesign.showsAddToHomeScreen(showsWidgets)
+    val showsAddButton = reelDesign.showsAddToHomeScreen(widgetKinds)
     val isLow = isLowWindow()
     Column(Modifier.fillMaxSize().background(background)) {
         FittingDesign(

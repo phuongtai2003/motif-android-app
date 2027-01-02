@@ -108,7 +108,7 @@ struct PickDesign: WidgetConfigurationIntent { @Parameter(title: "Design") var d
 | All others | 40, one for each day | At midnight | After 40 days "Open Motif once" |
 
 - The last entry never has a time or day, so a widget never shows a wrong one.
-- Clock, date, countdown and quote are listed for 400 days, month and progress for 40.
+- Days start two days before today (for westward travel), then list 400 days ahead for clock, date, countdown and quote, and 40 for month and progress.
 
 **Drawing**
 
@@ -128,7 +128,7 @@ home.json, 7/widget.json            as on Android
 7/338x160 vi-VN/0.png, 1.png ...    its digits and words
 ```
 
-- The `.json` is written last.
+- The `.json` is written last. `IosHomeScreen.update` writes `days.json` only once today's page exists in all three areas. Swift never reads `home.json`: it picks the highest-numbered folder with a readable `days.json`, so an undrawn copy never blanks existing widgets.
 - **Real flush:** okio calls only `fflush` on iOS, which doesn't reach the storage. So iOS calls `NSFileHandle.synchronizeAndReturnError` before the rename.
 - **Kept:** the ready copy, the newest ten, and each one that a widget was set to. If iOS doesn't answer, nothing is deleted.
 - **Out of the backup:** `widgets/` gets `NSURLIsExcludedFromBackupKey` each time Motif opens it.
@@ -148,13 +148,13 @@ Check of each step: the tests of the changed modules. Each pull request ends wit
 
 All Motif widgets show the design made ready last.
 
-- [ ] 1. `:domain:widget`: `WidgetPage.kt` (pieces), `WidgetDays.kt` (new), `HomeScreen.kt`, `HomeWidgetRepository.kt`, `KeepWidgetsRight.kt` (`showUpdates`). The fakes in `core/testing`. `kinds` in `AndroidHomeScreen`, `ReelContract.kt` and `ReelViewModel.kt` (AC-8)
-- [ ] 2. `:data:widget`: pieces and `days.json` in `FileHomeWidgetRepository.kt` and `mapper/`, `FlushToStorage.kt` (`expect`, Android as before). `WidgetDataModule.ios.kt`: the shared folder, out of the backup (AC-9)
-- [ ] 3. `:core:render`: `widget/pieces/TextPieces.kt` (AC-6)
-- [ ] 4. `:feature:widget`, `iosMain`: `PhoneWidgets.kt` in `api`, `IosWidgetPainter`, `IosHomeScreen` with the days, `PhoneLanguage.ios.kt` in `impl`. Until then a date throws on iOS, because `language` is empty. `MotifApplication.ios.kt`, `IosGraphTest`. `SharedCodeRulesTest` lets `PhoneLanguage.ios.kt` use Foundation (AC-5, AC-7, AC-8)
-- [ ] 5. `addwidget/`: `ByHandTexts.kt` for each platform, `strings.xml`, and `AddWidgetViewModel` runs `KeepWidgetsRight` while the steps show (AC-5)
-- [ ] 6. `iosApp/`: target `MotifWidget` in the project (bundle `dev.taiphuong.motif.widget`, iOS 18, embedded in Motif, only extension API), `Motif.entitlements` for both, `MotifWidget/Info.plist`, `MotifWidget.swift` with entries, view and gallery text, `MotifApp.swift` with `PhoneWidgets`. Swift reads files with `FileManager.contents(atPath:)`, because `NetworkRulesTest` forbids `Data(contentsOf:)`. `IosProjectRulesTest` knows the second property list and allows only the App Group (AC-5 to AC-9)
-- [ ] 7. Pictures of the sheet on iOS. `plan.md`: the iOS row of the table. `conventions.md`, `ios.md`, `project-overview.md`: the lines about Swift and the folder of the widgets
+- [x] 1. `:domain:widget`: `WidgetPage.kt` (pieces), `WidgetDays.kt` (new), `HomeScreen.kt`, `HomeWidgetRepository.kt`, `KeepWidgetsRight.kt` (`showUpdates`). The fakes in `core/testing`. `kinds` in `AndroidHomeScreen`, `ReelContract.kt` and `ReelViewModel.kt` (AC-8)
+- [x] 2. `:data:widget`: pieces and `days.json` in `FileHomeWidgetRepository.kt` and `mapper/`, `FlushToStorage.kt` (`expect`, Android as before). `WidgetDataModule.ios.kt`: the shared folder, out of the backup (AC-9)
+- [x] 3. `:core:render`: `widget/pieces/TextPieces.kt` (AC-6)
+- [x] 4. `:feature:widget`, `iosMain`: `PhoneWidgets.kt` in `api`, `IosWidgetPainter`, `IosHomeScreen` with the days, `PhoneLanguage.ios.kt` in `impl`. Until then a date throws on iOS, because `language` is empty. `MotifApplication.ios.kt`, `IosGraphTest`. `SharedCodeRulesTest` lets `PhoneLanguage.ios.kt` use Foundation (AC-5, AC-7, AC-8)
+- [x] 5. `addwidget/`: `ByHandTexts.kt` for each platform, `strings.xml`, and `AddWidgetViewModel` runs `KeepWidgetsRight` while the steps show (AC-5)
+- [x] 6. `iosApp/`: target `MotifWidget` in the project (bundle `dev.taiphuong.motif.widget`, iOS 18, embedded in Motif, only extension API), `Motif.entitlements` for both, `MotifWidget/Info.plist`, `MotifWidget.swift` with entries, view and gallery text, `MotifApp.swift` with `PhoneWidgets`. Swift reads files with `FileManager.contents(atPath:)`, because `NetworkRulesTest` forbids `Data(contentsOf:)`. `IosProjectRulesTest` knows the second property list and allows only the App Group (AC-5 to AC-9)
+- [x] 7. Pictures of the sheet on iOS. `plan.md`: the iOS row of the table. `conventions.md`, `ios.md`, `project-overview.md`: the lines about Swift and the folder of the widgets
 
 ### Pull request 2: `milestone-11/4b-iphone-edit-widget`
 

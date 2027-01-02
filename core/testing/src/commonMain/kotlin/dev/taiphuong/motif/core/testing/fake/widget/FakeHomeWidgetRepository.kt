@@ -6,6 +6,7 @@ import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.PageKey
 import dev.taiphuong.motif.domain.widget.model.PlaceId
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetDays
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
@@ -18,6 +19,7 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
     private val places = mutableMapOf<PlaceId, HomeWidgetId>()
     private val asked = mutableListOf<HomeWidgetId>()
     private val pages = mutableMapOf<Triple<HomeWidgetId, WidgetArea, PageKey>, WidgetPage>()
+    val savedDays: MutableMap<HomeWidgetId, WidgetDays> = mutableMapOf()
 
     var readyWidget: HomeWidget? = null
         private set
@@ -35,6 +37,8 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
         while (asked.size > MAX_ASKED) asked.removeAt(0)
         return widget
     }
+
+    override suspend fun widgets(): List<HomeWidget> = widgets.values.sortedByDescending { it.id.value }
 
     override suspend fun widgetAt(place: PlaceId): HomeWidget? {
         val existing = places[place]
@@ -59,6 +63,7 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
         val keptIds = (this.places.values + listOfNotNull(readyWidget?.id) + asked).toSet()
         widgets.keys.retainAll(keptIds)
         pages.keys.retainAll { it.first in keptIds }
+        savedDays.keys.retainAll(keptIds)
     }
 
     override suspend fun page(id: HomeWidgetId, area: WidgetArea, key: PageKey): WidgetPage? =
@@ -73,6 +78,12 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
     override suspend fun savePage(id: HomeWidgetId, page: WidgetPage): Boolean {
         if (!canStore) return false
         pages[Triple(id, page.area, page.key)] = page
+        return true
+    }
+
+    override suspend fun saveDays(id: HomeWidgetId, days: WidgetDays): Boolean {
+        if (!canStore || id !in widgets) return false
+        savedDays[id] = days
         return true
     }
 

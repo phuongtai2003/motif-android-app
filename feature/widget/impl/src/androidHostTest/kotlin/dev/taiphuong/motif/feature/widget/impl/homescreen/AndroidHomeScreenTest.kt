@@ -131,7 +131,7 @@ class AndroidHomeScreenTest {
 
         val homeScreen = homeScreen(phoneWithoutWidgets)
 
-        assertFalse(homeScreen.showsWidgets)
+        assertEquals(emptySet(), homeScreen.kinds)
         assertFailsWith<IllegalStateException> { homeScreen.places() }
     }
 

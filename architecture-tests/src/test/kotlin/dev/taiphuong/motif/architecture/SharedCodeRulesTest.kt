@@ -7,6 +7,8 @@ import org.junit.Test
 private const val IOS_START_VIEW = "shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/MainViewController.ios.kt"
 private const val IOS_NUMBERS =
     "core/designsystem/src/iosMain/kotlin/dev/taiphuong/motif/core/designsystem/Decimals.ios.kt"
+private const val IOS_WIDGET_LANGUAGE =
+    "feature/widget/impl/src/iosMain/kotlin/dev/taiphuong/motif/feature/widget/impl/homescreen/PhoneLanguage.ios.kt"
 
 class SharedCodeRulesTest {
     private val modulesThatAreNotShared = listOf("app/build.gradle.kts", "architecture-tests/build.gradle.kts")
@@ -101,9 +103,10 @@ class SharedCodeRulesTest {
             otherIosLibraries(codeIn(iosSource)),
             "A domain module and :shared use only platform.Foundation, with kotlinx.cinterop, and a module of " +
                 "screens uses only Compose. Only MainViewController.ios.kt of :shared uses platform.UIKit, and only " +
-                "Decimals.ios.kt of :core:designsystem uses platform.Foundation, to write numbers as the phone " +
-                "does. Move code that needs more of iOS to a data module or to the app. A library that the model " +
-                "code or the database needs goes into the list of this rule.",
+                "Decimals.ios.kt of :core:designsystem and PhoneLanguage.ios.kt of :feature:widget:impl use " +
+                "platform.Foundation, to follow the phone's numbers and language. Move code that needs more of iOS " +
+                "to a data module or to the app. A library that the model code or the database needs goes into the " +
+                "list of this rule.",
         )
     }
 
@@ -301,16 +304,23 @@ class SharedCodeRulesTest {
     @Test
     fun `a screen module that uses more of iOS than Compose is found`() {
         val screenFile = "core/designsystem/src/iosMain/kotlin/Planted.ios.kt"
+        val widgetFile = "feature/widget/impl/src/iosMain/kotlin/Planted.ios.kt"
         val sources = mapOf(
             screenFile to "import kotlinx.cinterop.useContents\nimport platform.Foundation.NSString",
+            widgetFile to "import platform.Foundation.NSLocale",
             "core/navigation/src/iosMain/kotlin/Keyboard.ios.kt" to
                 "import androidx.compose.foundation.layout.WindowInsets\n" +
                 "import androidx.compose.ui.platform.LocalDensity",
             IOS_NUMBERS to "import platform.Foundation.NSNumberFormatter",
+            IOS_WIDGET_LANGUAGE to "import platform.Foundation.NSDateFormatter\nimport platform.UIKit.UIDevice",
         )
 
         assertEquals(
-            mapOf(screenFile to setOf("kotlinx.cinterop", "platform.Foundation")),
+            mapOf(
+                screenFile to setOf("kotlinx.cinterop", "platform.Foundation"),
+                widgetFile to setOf("platform.Foundation"),
+                IOS_WIDGET_LANGUAGE to setOf("platform.UIKit"),
+            ),
             otherIosLibraries(sources),
         )
     }
@@ -329,7 +339,7 @@ class SharedCodeRulesTest {
 
     private fun allowedIosLibraries(path: String): Set<String> = when {
         path == IOS_START_VIEW -> setOf("platform.UIKit")
-        path == IOS_NUMBERS -> setOf("platform.Foundation")
+        path == IOS_NUMBERS || path == IOS_WIDGET_LANGUAGE -> setOf("platform.Foundation")
         path.startsWith("data/generation/") -> iosLibrariesOfTheModelCode
         path.startsWith("core/database/") -> iosLibrariesOfTheDatabase
         pathInScreenModule.matches(path) -> emptySet()

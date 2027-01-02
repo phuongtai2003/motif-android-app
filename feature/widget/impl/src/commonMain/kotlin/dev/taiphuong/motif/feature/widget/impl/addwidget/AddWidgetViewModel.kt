@@ -14,7 +14,9 @@ import dev.taiphuong.motif.domain.widget.model.AddWidgetResult
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.model.today
 import dev.taiphuong.motif.domain.widget.usecase.AddWidget
+import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
 import dev.taiphuong.motif.feature.widget.api.AddWidgetNavKey
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +36,7 @@ internal class AddWidgetViewModel(
     private val designRepository: DesignRepository,
     private val templateRepository: TemplateRepository,
     private val addWidget: AddWidget,
+    private val keepWidgetsRight: KeepWidgetsRight,
     private val savedState: SavedStateHandle,
     private val key: AddWidgetNavKey,
     today: () -> LocalDate = ::today,
@@ -43,6 +46,8 @@ internal class AddWidgetViewModel(
 
     private val _effects = Channel<AddWidgetEffect>(Channel.BUFFERED)
     val effects: Flow<AddWidgetEffect> = _effects.receiveAsFlow()
+
+    private var drawing: Job? = null
 
     init {
         viewModelScope.launch { loadDesign() }
@@ -65,14 +70,16 @@ internal class AddWidgetViewModel(
         val needsDay = recipe.blocks?.widget == WidgetKind.COUNTDOWN
         val isByHand = savedState.get<Boolean>(KEY_BY_HAND) == true
         val savedDay = savedState.get<String>(KEY_DAY)?.let { LocalDate.parse(it) }
+        val step = if (needsDay && !isByHand) AddWidgetStep.COUNTDOWN else AddWidgetStep.BY_HAND
         _state.update {
             it.copy(
                 recipe = recipe.resolved(manifest),
-                step = if (needsDay && !isByHand) AddWidgetStep.COUNTDOWN else AddWidgetStep.BY_HAND,
+                step = step,
                 text = savedState[KEY_TEXT] ?: recipe.caption().asCountdownText(),
                 day = savedDay?.takeIf { day -> day in it.selectableDays },
             )
         }
+        if (step == AddWidgetStep.BY_HAND) drawForHomeScreen()
     }
 
     private fun setText(typed: String) {
@@ -101,11 +108,17 @@ internal class AddWidgetViewModel(
                 AddWidgetResult.BY_HAND -> {
                     savedState[KEY_BY_HAND] = true
                     _state.update { it.copy(step = AddWidgetStep.BY_HAND) }
+                    drawForHomeScreen()
                 }
 
                 AddWidgetResult.FAILED, AddWidgetResult.NEEDS_DAY -> send(AddWidgetEffect.ShowFailure)
             }
         }
+    }
+
+    private fun drawForHomeScreen() {
+        if (drawing?.isActive == true) return
+        drawing = viewModelScope.launch { keepWidgetsRight() }
     }
 
     private fun Recipe.caption(): String = blocks?.rows

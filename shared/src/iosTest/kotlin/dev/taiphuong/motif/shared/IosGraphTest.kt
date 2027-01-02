@@ -12,6 +12,7 @@ import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import dev.taiphuong.motif.feature.onboarding.api.ChangeTasteNavKey
 import dev.taiphuong.motif.feature.onboarding.api.TastePart
 import dev.taiphuong.motif.feature.widget.api.AddWidgetNavKey
+import dev.taiphuong.motif.feature.widget.api.PhoneWidgets
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -43,7 +44,8 @@ class IosGraphTest {
 
     @Test
     fun `every part of the app can be built`() {
-        val builtParts = buildEveryPart(sharedModules)
+        val phoneWidgetsModule = module { single<PhoneWidgets> { NoOpPhoneWidgets } }
+        val builtParts = buildEveryPart(sharedModules + phoneWidgetsModule)
 
         val modulesWithoutABuiltPart = sharedModules.filter { module ->
             definitionsOf(module.mappings.values).none { it in builtParts }
@@ -94,3 +96,9 @@ class IosGraphTest {
 private class MissingPart
 
 private class ClassWithMissingPart(val part: MissingPart)
+
+private object NoOpPhoneWidgets : PhoneWidgets {
+    override fun reload() = Unit
+
+    override fun findPicked(answer: (List<Long>?) -> Unit) = answer(emptyList())
+}

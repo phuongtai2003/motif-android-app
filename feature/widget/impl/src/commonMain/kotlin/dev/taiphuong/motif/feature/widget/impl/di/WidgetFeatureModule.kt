@@ -7,5 +7,5 @@ import org.koin.dsl.module
 
 val widgetFeatureModule: Module = module {
     includes(widgetHomeScreenModule)
-    viewModel { AddWidgetViewModel(get(), get(), get(), get(), get()) }
+    viewModel { AddWidgetViewModel(get(), get(), get(), get(), get(), get()) }
 }
