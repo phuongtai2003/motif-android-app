@@ -2,11 +2,11 @@
 
 Status: Approved on 2 January 2027
 
-A word such as "glassmorphism" opens a page that says what it means, what is typical for it, and which saved designs use it. It is part 8 of Milestone 11, one pull request.
+A word such as "glassmorphism" opens a page that says what it means, what is typical for it, and which saved designs use it. It is part 8 of Milestone 11, one pull request, and starts after parts 6 and 11 of Milestone 12.
 
 ## Flow
 
-1. The Prompt sheet of the reel shows one chip for each word of the design: its theme, its styles and its colors. The same chips are in the Prompt panel of Customize.
+1. The Prompt sheet of the reel shows one chip for each word of the design: its theme, its styles and its colors. Customize opens the same sheet.
 2. A tap opens the glossary at that word.
 3. Three buttons switch between "Styles", "Colors" and "Themes", and chips switch between the words of each.
 4. A saved design opens in the reel, which then swipes through the designs with that word.
@@ -19,7 +19,7 @@ A word such as "glassmorphism" opens a page that says what it means, what is typ
 | | Styles | Colors | Themes |
 |---|---|---|---|
 | Top | A sample, the name, two sentences | The same | The sticker of the theme, the name, two sentences |
-| Middle | The usual values, such as "Corners, very rounded: 16 to 36 px" | Three palettes with their hex values | The same card in three styles |
+| Middle | The usual values, such as "Corners, very rounded: 24 to 36 px", also for depth | Three palettes with their hex values | The same card in three styles |
 | Below | The saved designs with that word | The same | The same |
 
 A theme is a subject and has no values. So its page says which parts belong to it, and shows that the look comes from the style: one card with a text of this theme in Minimal, Retro and Playful, always these three. A tap on one opens the page of that style.
@@ -28,7 +28,7 @@ Pictures: `evidence/1-flow.png`, `2-library-empty-dark.png` and `3-theme.png`, o
 
 ## Acceptance criteria
 
-- **AC-1** The Prompt sheet and Customize show a chip for each theme, style and color word of the design. A tap opens the page of that word, and Back returns to the same place, also to the open sheet.
+- **AC-1** The Prompt sheet, opened from the reel or from Customize, shows a chip for each theme, style and color word of the design. A tap opens the page of that word, and Back returns to the same place, also to the open sheet.
 - **AC-2** In Saved, every picked word shows the button to its page.
 - **AC-3** Each of the 26 words has a page with its two sentences. A style shows the ranges that Motif uses for new designs, in the words of the prompt. A color word shows its three palettes.
 - **AC-4** A theme shows the same card in three styles, and a tap on one opens that style.

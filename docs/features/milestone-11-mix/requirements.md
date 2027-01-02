@@ -2,11 +2,11 @@
 
 Status: Approved on 2 January 2027
 
-In Customize, a design takes the look of another one: colors, motion, corners, border, font, blur and see-through panels. Its texts, its order and its spacing stay. It is part 9 of Milestone 11, one pull request.
+In Customize, a design takes the look of another one: colors, motion, corners, border, depth, font, blur and see-through panels. Its texts, its order and its spacing stay. It is part 9 of Milestone 11, one pull request.
 
 ## Flow
 
-1. Customize has a new panel, "Mix", below "Remix": "Take the look of another design. Texts, order and spacing stay."
+1. The tab "Remix" in Customize has a new row, "Mix": "Take the look of another design. Texts, order and spacing stay."
 2. A row shows "Its own", then the saved designs, then the newest designs of the Feed.
 3. A tap gives the design the look of that one. The next tap replaces it, and "Its own" brings back the first look.
 4. Save works as after every other change: a new design, and the original stays.
@@ -19,7 +19,7 @@ Pictures: `evidence/1-flow.png` and `3-result.png`, only on the developer's Mac.
 |---|---|
 | The five colors | Texts, blocks and their order, or the template |
 | Press animation and its duration | The look of each block, such as a marker behind the heading |
-| Corner radius, border width, font | Spacing |
+| Corner radius, border width, depth, font | Spacing |
 | Surface opacity and blur, always together | The theme word |
 | The style words and the color word | |
 
@@ -45,7 +45,7 @@ Pictures: `evidence/1-flow.png` and `3-result.png`, only on the developer's Mac.
 
 Possible, without a new library. All designs have the same tokens, so any two can be mixed, also a widget with a screen.
 
-**Same code as the running tickets:** none. Part 8 changes the pictures of Customize too, so this part starts after part 8 is merged.
+**Same code as the running tickets:** none. This part starts after part 8, which waits for the new Customize and the depth of Milestone 12.
 
 ## Out of scope
 
