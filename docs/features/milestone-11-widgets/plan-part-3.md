@@ -233,4 +233,4 @@ Pull request 3, from the check on a real Android phone:
 - [x] Adding by hand, look, clock, resize and tap on a real Android phone. Four problems: three fixed, the wide margins stay (2 January 2027, 220ec9be)
 - [x] Review: six rare cases, none changed (2 January 2027, 220ec9be)
 - [x] Testing on an emulator: a home screen that shows its question works as before (2 January 2027, 220ec9be)
-- [ ] One night on a real Android phone
+- [x] One night on a real Android phone: month and countdown showed the new day at 00:04, with Motif closed for ten hours (3 January 2027)

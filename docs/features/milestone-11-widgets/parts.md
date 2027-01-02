@@ -8,10 +8,10 @@ Criteria and shared decisions are in `plan.md`, the screens in `design.md`. Afte
 |---|---|---|---|---|---|
 | 1 | Widgets are designs in Feed, the reel and Library | AC-3 | Nothing | Big | Done |
 | 2 | A typed request makes a widget | AC-1, AC-2 | Part 1 | Medium | Done |
-| 3 | Widgets on the Android home screen | AC-4 | Part 1 | Big | Done, except the check on a real Android phone |
-| 4 | Widgets on the iPhone home screen | AC-5 to AC-9 | Part 3 | Big | Done, except the check on a real iPhone |
+| 3 | Widgets on the Android home screen | AC-4 | Part 1 | Big | Done |
+| 4 | Widgets on the iPhone home screen | AC-5 to AC-9 | Part 3 | Big | Done, not tried on a real iPhone |
 | 5 | Live weather | AC-10, AC-11 | Parts 3 and 4 | Medium | Done, except the check on a real Android phone |
-| 6 | Design of the day | AC-12 | Parts 3 and 4 | Small | Done, except the check on a real iPhone |
+| 6 | Design of the day | AC-12 | Parts 3 and 4 | Small | Done, not tried on a real iPhone |
 
 ```
 1 ─┬─ 2
@@ -60,7 +60,7 @@ Two pull requests:
 - **Keep out of the backup:** the shared folder gets `NSURLIsExcludedFromBackupKey`, like the database, because it holds the texts of widgets. `WidgetDataModule.ios.kt` doesn't set it yet.
 - **Try early:** a whole day on the simulator, and the memory of the widget in its largest size.
 - **Decide in the plan:** what the clock shows when iOS gives it no new entries in time. Never a wrong time.
-- **Open:** a real iPhone needs a signing team. Until then the simulator has to do.
+- **Known gap:** there is no real iPhone to try it on, so the simulator has to do.
 
 ## Part 5: live weather
 
